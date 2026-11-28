@@ -1,0 +1,8 @@
+{
+  "exclude": ["reviewer"],
+  "entries": [
+    {
+      "path": "antigravity/agents"
+    }
+  ]
+}

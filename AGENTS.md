@@ -1,13 +1,13 @@
 # Agent instructions — lifecycle-kit
 
-You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle — the method in `method/`, the `lifecycle` command in `tools/`, and the skills, reviewer and Claude Code adapter over them ([docs/guide.md](docs/guide.md#how-the-kit-is-built)). Every repository on the kit runs what lands here, so a change here is a change to all of them.
+You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle — the method in `method/`, the `lifecycle` command in `tools/`, and the skills, reviewer and Claude Code and Antigravity adapters over them ([docs/guide.md](docs/guide.md#how-the-kit-is-built)). Every repository on the kit runs what lands here, so a change here is a change to all of them.
 
 **Hard gates:** never commit, push or tag without the maintainer's explicit go-ahead; never bypass hooks with `--no-verify`; never commit or print secrets.
 
 ## Commands
 
 - Test: `python -m pytest tests -q -p no:cacheprovider`
-- Validate the plugin: `claude plugin validate . --strict`
+- Validate the plugin: `claude plugin validate . --strict` (where `agy` is installed, `agy plugin validate --json .` checks the Antigravity plugin too, ignoring multi-tool warnings on `AGENTS.md`, `hooks/hooks.json` and `.claude-plugin/`)
 - Lint: `ruff check tools tests && ruff format --check tools tests`
 - The gate, all of the above: `.githooks/pre-push` (`git config core.hooksPath .githooks` once per clone)
 - Run the command from a checkout: `bin/lifecycle <subcommand>` (`bin/lifecycle.cmd` from cmd or PowerShell)
@@ -17,14 +17,14 @@ You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle —
 - **Tools are standard-library Python 3.11+.** No dependency: they run in every repository, in its git hooks and CI, whatever its stack.
 - **Mechanics live in the tools, words in the skills.** A step a skill would have an agent re-derive each time — a board move, a version check, a guard — is a `lifecycle` subcommand with a test, and the skill calls it.
 - **Skills keep to the portable Agent Skills subset**: `name`, `description`, and the body. A Claude-only field is harmless where others ignore it (`argument-hint`, `disable-model-invocation`), but no step may depend on one.
-- **The adapter stays thin.** `.claude-plugin/`, `hooks/` and `bin/` wire the tools into Claude Code and hold no logic of their own.
+- **The adapters stay thin.** `.claude-plugin/`, `hooks/`, `.antigravity-plugin/`, `hooks.json`, `hooks-reviewer.json`, `agents.json`, `antigravity/agents/` and `bin/` wire the tools into Claude Code and Antigravity and hold no logic of their own.
 - **A new file in `method/` needs the justification of a new dependency.** Extend an existing guide first.
 - **Repository specifics never enter the kit.** A skill reads them from the repository: structured values from `.lifecycle.toml`, everything else from its `AGENTS.md`.
 - Every new behaviour gets a test in `tests/` that fails without it.
 
 ## Task workflow
 
-A kit issue runs the two review rounds every repository on the kit runs (`method/task_review.md`), by the kit's own skills: clarify writes the plan into the issue and runs the plan round, review runs the work round, and complete lands the task on the maintainer's go-ahead (Claude: `/lifecycle:clarify <N>`, `/lifecycle:review <N>`, `/lifecycle:complete <N>`). They read this repository's settings from `.lifecycle.toml`, and the method from the installed kit's `method/` (the folder `lifecycle where` prints), the release the rounds run on.
+A kit issue runs the two review rounds every repository on the kit runs (`method/task_review.md`), by the kit's own skills: clarify writes the plan into the issue and runs the plan round, review runs the work round, and complete lands the task on the maintainer's go-ahead (Claude: `/lifecycle:clarify <N>`, `/lifecycle:review <N>`, `/lifecycle:complete <N>`; Antigravity: `/clarify <N>`, `/review <N>`, `/complete <N>`). They read this repository's settings from `.lifecycle.toml`, and the method from the installed kit's `method/` (the folder `lifecycle where` prints), the release the rounds run on.
 
 - **The plan** takes the shape of `method/issue_template_task.md`'s *Plan*: the kit keeps no `.github/` copy of it.
 - **Labels:** an issue split off or deferred takes `enhancement`, `bug` or `documentation`.
@@ -51,7 +51,7 @@ Work lands on `next`, from a worktree branch or directly, and reaches `main` onl
 
 ## Releases
 
-The version's one home is `.claude-plugin/plugin.json`, and every change that should reach repositories is a release, tagged `v<version>`. The marketplace serves `main`, so `main` holds only released commits. A release ships everything that has landed on `next` since the last one, at the end of a working session or at once for a bug that reaches repositories, and the largest change among them sets its version:
+The version lives in `.claude-plugin/plugin.json` and `.antigravity-plugin/plugin.json` (kept identical, enforced by `tests/test_antigravity.py`), and every change that should reach repositories is a release, tagged `v<version>`. The marketplace serves `main`, so `main` holds only released commits. A release ships everything that has landed on `next` since the last one, at the end of a working session or at once for a bug that reaches repositories, and the largest change among them sets its version:
 
 - **patch** — guide wording, a skill or the tools, fixed or clarified: every repository reads it at once, and none owes an upgrade.
 - **minor** — a new skill, subcommand or settings-schema change, or anything a repository owes an upgrade for: a template's text or a step in `UPGRADING.md`.
@@ -66,7 +66,7 @@ A change that requires a change in every repository beyond its templates — a s
 The release skill runs these steps, in order, on the release branch: `next`, or, for a fix that must ship without what `next` holds, a `hotfix/<name>` branch cut from the last release's tag, wherever the steps name `next`.
 
 1. **The version:** on a branch brought onto `origin/next` as a task starts (§ Task workflow), `git fetch --tags origin`, then by the list above, over what landed since the last tag (`git log v<last>..origin/next`).
-2. **The release commit:** the version in `.claude-plugin/plugin.json`; `## Unreleased` renamed `## [<version>] — <date>`, dated the day of this commit, in `CHANGELOG.md` and, where it holds one, `UPGRADING.md`; those files committed by name as `chore(release): v<version>` and pushed with `git push origin HEAD:next`, which ships nothing.
+2. **The release commit:** the version in `.claude-plugin/plugin.json` and `.antigravity-plugin/plugin.json`; `## Unreleased` renamed `## [<version>] — <date>`, dated the day of this commit, in `CHANGELOG.md` and, where it holds one, `UPGRADING.md`; those files committed by name as `chore(release): v<version>` and pushed with `git push origin HEAD:next`, which ships nothing.
 3. **The review** reads the compare link from `v<last>` to the release commit, given as a full SHA. The head it shows holds no `## Unreleased` (`git show <sha>:CHANGELOG.md`, and the same for `UPGRADING.md`): where a correction or a task landed after the release commit, one more commit folds its entries into the release and picks the version again, never a second release commit, and the review reads the new head.
 4. **— Checkpoint —** An assistant stops here for the maintainer's explicit "proceed": step 5 ships to every repository on the kit.
 5. **Ship the reviewed commit,** not `next`'s head, so whatever landed since waits for the next release: `git tag v<version> <sha>`, then `git push --atomic origin <sha>:refs/heads/main v<version>`. `main` only fast-forwards; a push refused because `main` holds a commit `next` lacks ships nothing, its tag included: delete the local tag (`git tag -d v<version>`), which every worktree shares, and stop for the maintainer.

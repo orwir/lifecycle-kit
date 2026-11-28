@@ -112,6 +112,15 @@ def test_claude_settings_are_committed_and_local_settings_and_os_files_are_not(t
     assert not home.OS_FILES & set(tracked)
 
 
+def test_agents_and_gemini_folders_are_allowed_in_an_empty_home_folder(tmp_path):
+    folder = tmp_path / "ideas"
+    (folder / ".agents").mkdir(parents=True)
+    (folder / ".gemini").mkdir(parents=True)
+    assert home.refusal(folder) is None
+    made = home.setup(folder)
+    assert made.made and made.committed == EXPECTED
+
+
 def test_an_empty_git_repository_becomes_a_home_on_main(tmp_path):
     folder = tmp_path / "ideas"
     folder.mkdir()

@@ -10,7 +10,7 @@ You are the developer and you run the whole round here. The maintainer reads onl
 
 ## 0. Before anything
 
-1. `lifecycle` is the kit's command: on PATH where the kit's Claude plugin is on, otherwise `bin/lifecycle` in a checkout of the kit.
+1. `lifecycle` is the kit's command: on PATH when the kit's plugin is enabled (Claude Code or Antigravity), otherwise `bin/lifecycle` (`bin/lifecycle.cmd` on Windows) in a checkout of the kit.
 2. `lifecycle doctor --json`:
    - a finding whose fix is `upgrade` waits: the task's edits are in the tree, and the round needs nothing a port brings; the session start carries it to the next task;
    - a `block` whose fix is `adopt` or `update-kit`, or a failure of the command: stop and tell the maintainer what it printed;
@@ -58,8 +58,8 @@ The packet follows § Hand-off packet's shape and rules.
 
 One reviewer per lens, all at once, in the background, each with the packet carrying its lens on the `Lens:` line as its whole task; the reviewer definition carries the rules. The first of these the agent can do:
 
-1. **The kit's reviewer agent:** in Claude Code, one `Agent` call per lens in one message, `subagent_type: "lifecycle:reviewer"`, `run_in_background: true`. The kit's hook holds it to commands that read.
-2. **A general-purpose subagent** per lens, whose task is the definition — `agents/reviewer.md` in the folder `lifecycle where` prints, without its front matter — above the packet. Use it where the first is not listed: a plugin installed in this session is not always picked up at once. No guard fires for it: the brief marks that lens `(read-only guard off)`, and the plan round's mark `(no guard)`.
+1. **The kit's reviewer agent:** in Claude Code, one `Agent` call per lens in one message, `subagent_type: "lifecycle:reviewer"`, `run_in_background: true`; in Antigravity, one `invoke_subagent` call per lens in one turn, `TypeName: "lifecycle-reviewer"`, `Workspace: "inherit"` (never `"branch"` or `"share"`, so it reads the uncommitted tree), then end the turn to wait for the reactive wakeup. The kit's hook holds it to commands that read.
+2. **A general-purpose subagent** per lens, whose task is the definition — in Antigravity, `antigravity/agents/lifecycle-reviewer.md`, otherwise `agents/reviewer.md`, in the folder `lifecycle where` prints, without its front matter — above the packet (in Antigravity, `TypeName: "self"`, `Workspace: "inherit"`, since built-in `research` has no network for `gh`). Use it where the first is not listed: a plugin installed in this session is not always picked up at once. No guard fires for it: the brief marks that lens `(read-only guard off)`, and the plan round's mark `(no guard)`.
 3. **A fresh session per lens the maintainer opens:** the definition and that lens's packet in one file in a scratch folder outside the tree, which the maintainer pastes into a new session, pasting the return back. The brief marks that lens `(pasted)`.
 
 The clarify skill launches its one plan reviewer by this list too.
@@ -76,7 +76,7 @@ By § The work round, step 3, and § Return packet's table:
 - a fix that leaves the accepted plan is a departure, by § Developer rules;
 - an exploitable finding is fixed here or goes by the private route (§ Return packet) — where the project the finding is in names no private channel, to the brief as a D-row — never into an issue;
 - a follow-up a return asks for goes by the bar (§ Developer rules): one that passes is filed first, labelled as the repository's `AGENTS.md` says, and, where the settings name a board, `lifecycle board <new> Backlog`, the brief's row carrying `<new>`'s number, title and link; one that does not goes as § Developer rules sends it;
-- a `Real bug` buys its reviewer a second pass: after the fixes, send the same reviewer the reply per finding id — `fixed <how>` / `disputed: the evidence does not hold — <what the locations show>` / `disputed: <why it is not yours to act on>` / `deferred #<new>` / `watch: <trigger>` / `reported privately` — and act on its second return the same way, never buying a third (§ Terms, *Pass*); in Claude Code, `SendMessage` to the subagent; for a pasted session, a second file the maintainer pastes into the same session;
+- a `Real bug` buys its reviewer a second pass: after the fixes, send the same reviewer the reply per finding id — `fixed <how>` / `disputed: the evidence does not hold — <what the locations show>` / `disputed: <why it is not yours to act on>` / `deferred #<new>` / `watch: <trigger>` / `reported privately` — and act on its second return the same way, never buying a third (§ Terms, *Pass*); in Claude Code, `SendMessage` to the subagent; in Antigravity, `send_message` to the idle subagent's `conversationId`; for a pasted session, a second file the maintainer pastes into the same session;
 - re-run the gate after the last edit; a red gate is fixed before the hand-back.
 
 ## 4. Hand back

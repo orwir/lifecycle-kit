@@ -252,6 +252,26 @@ def _hook(args: argparse.Namespace) -> int:
             print(reason, file=sys.stderr)
             return 2
         return 0
+    if args.event == "agy-pre-command":
+        try:
+            verdict = hook.agy_pre_command(json.loads(raw.decode("utf-8")))
+        except Exception as error:
+            verdict = {
+                "decision": "deny",
+                "reason": f"BLOCKED for the reviewer: the guard failed ({error})",
+            }
+        print(json.dumps(verdict, ensure_ascii=False))
+        return 0
+    if args.event == "agy-session-start":
+        try:
+            payload = json.loads(raw.decode("utf-8") or "{}")
+            reply = hook.agy_session_start(payload)
+        except Exception as error:
+            reply = {
+                "injectSteps": [{"systemMessage": {"systemMessage": f"lifecycle kit: {error}"}}]
+            }
+        print(json.dumps(reply, ensure_ascii=False))
+        return 0
     text = hook.session_start(json.loads(raw.decode("utf-8") or "{}"))
     if text:
         print(text)
@@ -419,7 +439,9 @@ def parser() -> argparse.ArgumentParser:
         "the maintainer's word, since a session may still have a worktree open",
     )
     p = sub.add_parser("hook", help="an agent hook: the event as JSON on stdin")
-    p.add_argument("event", choices=("pre-bash", "session-start"))
+    p.add_argument(
+        "event", choices=("pre-bash", "session-start", "agy-pre-command", "agy-session-start")
+    )
     return root
 
 

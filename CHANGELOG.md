@@ -8,6 +8,18 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 
 ---
 
+## Unreleased
+
+### Added
+- A Google Antigravity plugin adapter wires skills, session-start checks and a read-only reviewer (#80)
+- `lifecycle hook agy-session-start` and `agy-pre-command` speak Antigravity's fail-closed JSON hook protocol (#80)
+
+### Changed
+- The reviewer's read-only guard enforces a strict PowerShell mode for Antigravity and accepts `.cmd` and `.bat` (#80)
+- `bin/lifecycle.cmd` checks for Python 3.11+ and fails closed for reviewer hooks when Python is missing (#80)
+- `lifecycle home` accepts an empty folder that already holds `.agents/` or `.gemini/` (#80)
+- The skills, `doctor` and guides cover Antigravity beside Claude Code (#80)
+
 ## [0.19.1] — 2026-11-25
 
 ### Changed

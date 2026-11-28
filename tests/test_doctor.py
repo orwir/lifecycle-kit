@@ -439,3 +439,8 @@ def test_a_primary_checkout_that_cannot_fast_forward_is_not_noted(clone_of, stat
     if state == "no-origin":
         git(clone.primary, "update-ref", "-d", "refs/remotes/origin/next")
     assert tidy_notes(tree) == [] and tidy_notes(clone.primary) == []
+
+
+def test_doctor_messages_name_antigravity_beside_claude():
+    assert "Antigravity:" in doctor.UPGRADE_SKILL and "/upgrade" in doctor.UPGRADE_SKILL
+    assert "Antigravity:" in doctor.UPDATE_COMMAND and "agy plugin install" in doctor.UPDATE_COMMAND

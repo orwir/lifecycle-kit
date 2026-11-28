@@ -1,8 +1,12 @@
 import pytest
 from lifecycle.readonly import (
+    BACKSLASH,
+    COMMENT,
     HEREDOC,
     OPTION_AFTER_ALLOWED,
+    PARENTHESIS,
     SUBSTITUTION,
+    UNICODE_QUOTE,
     UNKNOWN,
     WRITE_REDIRECT,
     check,
@@ -142,3 +146,62 @@ def test_an_allow_entry_never_refuses_a_read_the_guard_knows():
 
 def test_a_continued_line_reads_as_one_command():
     assert check("git log \\\n--oneline -5") is None
+
+
+@pytest.mark.parametrize(
+    ("command", "reason"),
+    [
+        (r"git status \; git stash", BACKSLASH),
+        (r"git log \> out.txt", BACKSLASH),
+        (r"git log \$(id)", BACKSLASH),
+        (r'git log "\" ; git stash #"', BACKSLASH),
+        ("echo (git stash)", PARENTHESIS),
+        ("git log 2>/dev/null", WRITE_REDIRECT),
+        ("git log >/dev/null 2>&1", WRITE_REDIRECT),
+        ("git diff <# ' #> ; git stash # '", COMMENT),
+        ("git diff @'\n' \"\n'@ ; git stash # \"", HEREDOC),
+        ('git diff @"\n" \'\n"@ ; git stash # \'', HEREDOC),
+        ("git diff\rgit stash", UNKNOWN),
+        ("git diff ' \u2019 ; git stash # '", UNICODE_QUOTE),
+        ("git diff \u201c ' \u201d ; git stash # '", UNICODE_QUOTE),
+        ("git diff # '\n; git stash # '", COMMENT),
+        ("git diff 'a'#'\ngit stash # '", COMMENT),
+        ("git diff a'b'# ; git stash", COMMENT),
+        ('git diff a"b"# ; git stash', COMMENT),
+        ("git diff a,# '\nb ; git stash # '", COMMENT),
+    ],
+)
+def test_pwsh_strict_mode_blocks_power_shell_bypass_constructs(command, reason):
+    assert check(command, pwsh=True) == reason
+
+
+def test_refusal_messages_name_pwsh_parenthesis_and_file_reader():
+    assert "(" in PARENTHESIS and "single quotes" in PARENTHESIS
+    assert "#" in COMMENT and "quotes" in COMMENT
+    assert "file reader" in UNKNOWN and "git grep" in UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git log --format='(%h)'",
+        r"git grep 'a\b' tools/",
+        "git diff tools/lifecycle/hook.py",
+        "git log 2>&1 | tail -5",
+        "git diff\r\ngit status",
+        "git log --grep='foo#bar'",
+        'git log --grep="foo#bar"',
+        "bin/lifecycle.cmd config",
+        "lifecycle.cmd where",
+        "LIFECYCLE.BAT version",
+        "GIT.EXE diff",
+    ],
+)
+def test_pwsh_strict_mode_and_windows_wrappers_allow_safe_reads(command):
+    assert check(command, pwsh=True) is None
+    assert check(command, pwsh=False) is None
+
+
+def test_windows_wrapper_writes_are_still_refused():
+    assert check("LIFECYCLE.CMD upgrade", pwsh=True) == UNKNOWN
+    assert check("bin/lifecycle.bat board 1 Done", pwsh=False) == UNKNOWN

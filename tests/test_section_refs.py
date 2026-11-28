@@ -29,6 +29,7 @@ def sources():
     yield from METHOD.glob("*.md")
     yield from ROOT.glob("skills/*/SKILL.md")
     yield from ROOT.glob("agents/*.md")
+    yield from ROOT.glob("antigravity/agents/*.md")
     yield from (ROOT / "docs" / "guide.md", ROOT / "README.md", ROOT / "AGENTS.md")
     yield from (ROOT / "UPGRADING.md", ROOT / "CHANGELOG.md")
 
@@ -122,7 +123,9 @@ def test_every_section_reference_names_a_heading_that_exists():
 
 
 def test_the_tree_holds_the_references_it_is_meant_to_read():
-    assert len(list(refs(sources()))) >= 120
+    paths = list(sources())
+    assert ROOT / "antigravity" / "agents" / "lifecycle-reviewer.md" in paths
+    assert len(list(refs(paths))) >= 120
 
 
 @pytest.mark.parametrize(

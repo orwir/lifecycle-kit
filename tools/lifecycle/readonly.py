@@ -37,20 +37,39 @@ FIND_WRITES = {
     "-exec", "-execdir", "-ok", "-okdir", "-delete", "-fprint", "-fprint0", "-fprintf", "-fls",
 }  # fmt: skip
 _SAFE_TARGET = re.compile(r">?[ \t]*(/dev/null|&\d)(?=[\s|;&)]|$)")
+_SAFE_PWSH_TARGET = re.compile(r"[ \t]*(&\d)(?=[\s|;&)]|$)")
 _FD = re.compile(r"(^|\s)\d$")
 _SED_PRINT = re.compile(r"^(\d+|\$)(,(\d+|\$))?p$")
 _ASSIGNMENT = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=")
+_PWSH_UNICODE_QUOTES = "\u2018\u2019\u201a\u201b\u201c\u201d\u201e"
 
 SUBSTITUTION = (
     "the shell would rewrite this before it runs ($VAR, $(...), backticks, <(...), {a,b}): "
     "write the command out literally, with a literal $ or brace inside single quotes"
 )
-HEREDOC = "no heredocs: read a file with Read, or an older version with `git show <rev>:<path>`"
+BACKSLASH = (
+    "no backslashes outside single quotes in PowerShell: use forward slashes in paths, "
+    "or put a literal backslash inside single quotes"
+)
+PARENTHESIS = (
+    "no unquoted parentheses in PowerShell: write the command out literally, "
+    "with a literal ( inside single quotes"
+)
+UNICODE_QUOTE = "no curly/typographic quotes in PowerShell: use straight ASCII ' or \" quotes"
+COMMENT = (
+    "no unquoted # or PowerShell block comments (<# ... #>): write the command without "
+    "comments, or put a literal # inside quotes"
+)
+HEREDOC = (
+    "no heredocs or PowerShell here-strings (@' / @\"): read a file with your file reader, "
+    "or an older version with `git show <rev>:<path>`"
+)
 WRITE_REDIRECT = "no redirection into a file: the reviewer writes nothing"
 UNKNOWN = (
-    "the reviewer runs only commands that read: git's read commands, gh issue/pr view, plain "
-    "readers (cat, head, grep, ls, find without -exec) and the repository's own checks in "
-    ".lifecycle.toml [review] allow. Read the same thing another way; a refusal is not a finding"
+    "the reviewer runs only commands that read: git's read commands (including git grep), "
+    "gh issue/pr view, plain readers (cat, head, grep, ls, find without -exec) and the "
+    "repository's own checks in .lifecycle.toml [review] allow. Read files with your file "
+    "reader or read the same thing another way; a refusal is not a finding"
 )
 OPTION_AFTER_ALLOWED = (
     "an option after a check .lifecycle.toml [review] allow lists: each entry runs as listed, "
@@ -58,18 +77,27 @@ OPTION_AFTER_ALLOWED = (
 )
 
 
-def _scan(command: str) -> tuple[list[str], str | None]:
+def _scan(command: str, *, pwsh: bool = False) -> tuple[list[str], str | None]:
     """Split on unquoted ``|``, ``&&``, ``||``, ``;``, ``&`` and newlines.
 
     Refuses substitutions and heredocs, and drops the redirections that write
     nothing (``2>/dev/null``, ``2>&1``); any other output redirection is refused.
+    In ``pwsh`` mode, also refuses typographic/curly quotes anywhere, backslashes
+    outside single quotes, unquoted ``(``, ``#`` (line or ``<# ... #>`` block
+    comments), ``@'``/``@"`` here-strings, and ``/dev/null`` redirects, and splits
+    on bare ``\\r`` as PowerShell does.
     """
+    if pwsh and any(ch in _PWSH_UNICODE_QUOTES for ch in command):
+        return [], UNICODE_QUOTE
+    separators = "|;&\n\r" if pwsh else "|;&\n"
     segments, current, quote, i = [], "", None, 0
     while i < len(command):
         char = command[i]
         if quote == "'":
             quote = None if char == "'" else quote
         elif char == "\\":
+            if pwsh:
+                return [], BACKSLASH
             # A backslash-newline is a line continuation: the shell drops both characters.
             joined = next((e for e in ("\n", "\r\n") if command.startswith(e, i + 1)), None)
             current += "" if joined else command[i : i + 2]
@@ -83,18 +111,23 @@ def _scan(command: str) -> tuple[list[str], str | None]:
             quote = char
         elif char == "{":
             return [], SUBSTITUTION
-        elif command.startswith("<<", i):
+        elif pwsh and char == "(":
+            return [], PARENTHESIS
+        elif command.startswith("<<", i) or (pwsh and command.startswith(("@'", '@"'), i)):
             return [], HEREDOC
+        elif pwsh and char == "#":
+            return [], COMMENT
         elif command.startswith(("<(", ">("), i):
             return [], SUBSTITUTION
         elif char == ">" or command.startswith("&>", i):
-            safe = _SAFE_TARGET.match(command, i + (2 if char == "&" else 1))
+            pattern = _SAFE_PWSH_TARGET if pwsh else _SAFE_TARGET
+            safe = pattern.match(command, i + (2 if char == "&" else 1))
             if not safe:
                 return [], WRITE_REDIRECT
             current = _FD.sub(r"\1", current)
             i = safe.end()
             continue
-        elif char in "|;&\n":
+        elif char in separators:
             segments.append(current)
             current = ""
             i += 2 if char in "|&" and command[i + 1 : i + 2] == char else 1
@@ -196,9 +229,18 @@ def _allowed_extra(segment: str, allow: Sequence[str]) -> bool | str:
     return OPTION_AFTER_ALLOWED if refused else False
 
 
-def check(command: str, allow: Sequence[str] = ()) -> str | None:
+def _command_name(word: str) -> str:
+    """Lowercase command basename with Windows executable/wrapper suffixes stripped."""
+    name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    for suffix in (".exe", ".cmd", ".bat"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
+def check(command: str, allow: Sequence[str] = (), *, pwsh: bool = False) -> str | None:
     """None when every part of ``command`` only reads; otherwise why it is refused."""
-    segments, reason = _scan(command)
+    segments, reason = _scan(command, pwsh=pwsh)
     if reason:
         return reason
     for segment in segments:
@@ -213,7 +255,7 @@ def check(command: str, allow: Sequence[str] = ()) -> str | None:
             return reason
         if not words:
             continue
-        name = words[0].replace("\\", "/").rsplit("/", 1)[-1].removesuffix(".exe")
+        name = _command_name(words[0])
         ok = (
             _git(words[1:])
             if name == "git"

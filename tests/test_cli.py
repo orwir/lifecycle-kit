@@ -119,6 +119,47 @@ def test_an_unreadable_reviewer_event_still_blocks(monkeypatch, capsys):
     assert code == 2 and "guard failed" in err
 
 
+def test_agy_pre_command_cli_prints_json_and_fails_closed_with_exit_0(monkeypatch, capsys, repo):
+    cwd = str(repo.root)
+    allow_ev = json.dumps({"toolCall": {"args": {"CommandLine": "git diff"}}, "cwd": cwd})
+    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin=allow_ev)
+    assert code == 0 and json.loads(out) == {"decision": "allow"}
+
+    deny_ev = json.dumps({"toolCall": {"args": {"CommandLine": "git stash"}}, "cwd": cwd})
+    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin=deny_ev)
+    data = json.loads(out)
+    assert code == 0 and data["decision"] == "deny" and "BLOCKED for the reviewer" in data["reason"]
+
+    for malformed in ("", "{not json"):
+        code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin=malformed)
+        data = json.loads(out)
+        assert code == 0 and data["decision"] == "deny" and "guard failed" in data["reason"]
+
+    def broken(event):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(hook, "agy_pre_command", broken)
+    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin=allow_ev)
+    data = json.loads(out)
+    assert code == 0 and data["decision"] == "deny" and "guard failed" in data["reason"]
+
+
+def test_agy_session_start_cli_prints_json_and_exits_0(monkeypatch, capsys, repo, tmp_path):
+    code, out, _ = run(
+        monkeypatch, capsys, ["hook", "agy-session-start"], stdin=json.dumps({"cwd": str(tmp_path)})
+    )
+    assert code == 0 and json.loads(out) == {}
+
+    event = json.dumps({"cwd": str(repo.root)})
+    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-session-start"], stdin=event)
+    msg = json.loads(out)["injectSteps"][0]["systemMessage"]["systemMessage"]
+    assert code == 0 and "lifecycle upgrade" in msg
+
+    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-session-start"], stdin="{not json")
+    msg = json.loads(out)["injectSteps"][0]["systemMessage"]["systemMessage"]
+    assert code == 0 and "lifecycle kit:" in msg
+
+
 def test_where_names_the_folder_holding_the_reviewer(monkeypatch, capsys):
     code, out, _ = run(monkeypatch, capsys, ["where"])
     assert code == 0 and (Path(out.strip()) / "agents" / "reviewer.md").is_file()

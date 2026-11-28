@@ -10,7 +10,7 @@ You are the developer and you run the whole round here, before any code. The mai
 
 ## 0. Before anything
 
-1. `lifecycle` is the kit's command: on PATH where the kit's Claude plugin is on, otherwise `bin/lifecycle` in a checkout of the kit.
+1. `lifecycle` is the kit's command: on PATH when the kit's plugin is enabled (Claude Code or Antigravity), otherwise `bin/lifecycle` (`bin/lifecycle.cmd` on Windows) in a checkout of the kit.
 2. Where the settings name a board (`lifecycle config`), `lifecycle board <N> "In Progress"`.
 3. `lifecycle doctor --json`:
    - a finding whose fix is `upgrade`, with no task's edits in the tree: run the upgrade skill now, alone; it lands by its own *Complete*, and this round starts after it;

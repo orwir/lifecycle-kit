@@ -1,6 +1,6 @@
 # AGENTS.md template
 
-A copy-and-fill skeleton for the operating contract that AI coding assistants (Claude Code, OpenAI Codex CLI, Cursor, Gemini, Copilot, Aider) read on every change. Drop this into the root of a new repo as `AGENTS.md`, replace the `{{placeholder}}` tokens, and delete sections that don't apply to your project type.
+A copy-and-fill skeleton for the operating contract that AI coding assistants (Claude Code, Antigravity, OpenAI Codex CLI, Cursor, Gemini, Copilot, Aider) read on every change. Drop this into the root of a new repo as `AGENTS.md`, replace the `{{placeholder}}` tokens, and delete sections that don't apply to your project type.
 
 Companion to `project_kickstart.md`: the kickstart explains *why* each rule exists; this file is the *rule itself*, compressed to the form the assistant actually reads.
 
@@ -11,7 +11,7 @@ Companion to `project_kickstart.md`: the kickstart explains *why* each rule exis
 1. **Copy** the section under "Template" (everything inside the fenced block) into a new `AGENTS.md` at your repo root.
 2. **Fill placeholders.** Every named `{{TOKEN}}` has a row in the *Placeholder reference* below, with example values. A choice token, `{{a | b}}`, keeps one option; an example token, `{{e.g., …}}`, takes the repository's own value.
 3. **Prune by project type.** Some sections include alternative paragraphs marked `[web-service]`, `[desktop]`, `[mobile]`, `[cli]`, `[library]` — keep the one that matches and delete the others. Sections with no marker apply to all project types.
-4. **No vendor shims.** `AGENTS.md` is read natively by most tools (Claude Code from v2.1.277, Codex, Cursor, Windsurf, Gemini CLI, Copilot). Don't add a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`: any one of them makes Claude Code read `CLAUDE.md` only. Put Claude-only additions in `.claude/rules/`; a one-line `CLAUDE.md` containing `@AGENTS.md` is only for sessions that can't read `AGENTS.md` directly (an older Claude Code). Tool support shifts quarterly, so check the current docs of each assistant you adopt.
+4. **No vendor shims.** `AGENTS.md` is read natively by most tools (Claude Code from v2.1.277, Antigravity, Codex, Cursor, Windsurf, Gemini CLI, Copilot). Don't add a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`: any one of them makes Claude Code read `CLAUDE.md` only. Put Claude-only additions in `.claude/rules/`; a one-line `CLAUDE.md` containing `@AGENTS.md` is only for sessions that can't read `AGENTS.md` directly (an older Claude Code). Tool support shifts quarterly, so check the current docs of each assistant you adopt.
 5. **Keep it under ~200 lines.** Longer files get skimmed instead of read. Rationale lives in the kickstart and ADRs, setup and release steps in `CONTRIBUTING.md`; keep `AGENTS.md` as the compressed contract.
 
 ### What belongs in AGENTS.md (and what doesn't)

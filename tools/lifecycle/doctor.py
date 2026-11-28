@@ -29,11 +29,13 @@ UPDATE_KIT = "update-kit"
 REBASE = "rebase"
 TIDY = "tidy"
 CHANGES_SHOWN = 8
-UPGRADE_SKILL = "the upgrade skill (Claude: `/lifecycle:upgrade`)"
+UPGRADE_SKILL = "the upgrade skill (Claude: `/lifecycle:upgrade`, Antigravity: `/upgrade`)"
 IN_THE_TREE = "a task whose edits are in the tree lands before the upgrade"
 UPDATE_COMMAND = (
     "Claude: `claude plugin marketplace update lifecycle-kit` and "
-    "`claude plugin update lifecycle@lifecycle-kit`, then `/reload-plugins` in a running session"
+    "`claude plugin update lifecycle@lifecycle-kit`, then `/reload-plugins` in a running session; "
+    "Antigravity: `agy plugin install https://github.com/orwir/lifecycle-kit`, or "
+    "`git -C ~/.gemini/config/plugins/lifecycle pull --ff-only` for a cloned install"
 )
 #: The changelog's marker for a change every repository makes; its steps are UPGRADING.md's.
 REPOSITORIES = "Repositories: "

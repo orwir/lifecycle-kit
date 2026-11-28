@@ -184,7 +184,7 @@ def refusal(folder: Path) -> str | None:
             entry.name
             for entry in folder.iterdir()
             if entry.name not in OS_FILES
-            and not (entry.name in (".claude", ".git") and entry.is_dir())
+            and not (entry.name in (".claude", ".agents", ".gemini", ".git") and entry.is_dir())
         )
         if others:
             shown = ", ".join(others[:5]) + (

@@ -464,14 +464,14 @@ What to verify before a task is called done is the AGENTS template's Definition 
 
 ### AI agent instructions
 
-If you use AI assistants to write code (Claude Code, Codex, Cursor, Gemini CLI, Copilot), codify the rules once in a file assistants will read. `AGENTS.md` has become the cross-vendor standard, and Claude Code reads it natively too (v2.1.277+):
+If you use AI assistants to write code (Claude Code, Antigravity, Codex, Cursor, Gemini CLI, Copilot), codify the rules once in a file assistants will read. `AGENTS.md` has become the cross-vendor standard, and Claude Code reads it natively too (v2.1.277+):
 
 | Tool                                                          | File it reads                                  |
 | ------------------------------------------------------------- | ---------------------------------------------- |
-| Claude Code / OpenAI Codex / Cursor / Windsurf / Gemini CLI / Copilot / most newer tools | `AGENTS.md` (cross-vendor standard) |
+| Claude Code / Antigravity / OpenAI Codex / Cursor / Windsurf / Gemini CLI / Copilot / most newer tools | `AGENTS.md` (cross-vendor standard) |
 | Aider                                                         | `CONVENTIONS.md` (passed via `--read`)         |
 
-**Pattern:** put the canonical rules in `AGENTS.md` at the repo root, and nothing beside it. Claude Code reads `AGENTS.md` only while no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` sits in the working directory or above it — any one of them switches it to `CLAUDE.md` only — so don't add one. Claude-only additions go in `.claude/rules/`, which loads alongside `AGENTS.md`. A session that can't read `AGENTS.md` directly (an older Claude Code, or its built-in AGENTS.md plugin turned off) needs a one-line `CLAUDE.md` containing `@AGENTS.md`. Tool support shifts quarterly — when adopting a new assistant, check its current docs for which file it reads.
+**Pattern:** put the canonical rules in `AGENTS.md` at the repo root, and nothing beside it. Claude Code reads `AGENTS.md` only while no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` sits in the working directory or above it — any one of them switches it to `CLAUDE.md` only — so don't add one. Claude-only additions go in `.claude/rules/`, which loads alongside `AGENTS.md`. Antigravity reads `AGENTS.md` and `GEMINI.md` cumulatively, so keep canonical rules in `AGENTS.md` alone rather than duplicating them into `GEMINI.md`. A session that can't read `AGENTS.md` directly (an older Claude Code, or its built-in AGENTS.md plugin turned off) needs a one-line `CLAUDE.md` containing `@AGENTS.md`. Tool support shifts quarterly — when adopting a new assistant, check its current docs for which file it reads.
 
 **What belongs in the rules file** (keep it under ~200 lines — longer files get ignored by humans and models alike):
 
@@ -492,7 +492,7 @@ If you use AI assistants to write code (Claude Code, Codex, Cursor, Gemini CLI, 
 
 - `.lifecycle.toml` at the root names its integration branch, its board where it keeps one, gate commands, release workflow and review lenses — the structured values the skills read. Everything else they need stays in `AGENTS.md`.
 - The kit's upgrade skill makes the first move: it compares any guide named like one of the kit's, runs `lifecycle upgrade --adopt` (which deletes each copy that is the kit's text, keeps the rest for the comparison, and writes `.lifecycle.lock`, the release and the text of each template the repository follows), ports the templates and makes every upgrade step up to the installed release.
-- The agent's adapter: for Claude Code, the kit's marketplace and plugin turned on in the committed `.claude/settings.json`, by the kit's `docs/guide.md` (*Put a repository on the kit*).
+- The agent's adapter: for Claude Code, the kit's marketplace and plugin turned on in the committed `.claude/settings.json`; for Antigravity, the global plugin in `~/.gemini/config/plugins/lifecycle`, by the kit's `docs/guide.md` (*Put a repository on the kit*).
 
 ---
 

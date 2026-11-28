@@ -1,0 +1,11 @@
+{
+  "lifecycle": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "\"./bin/lifecycle\" hook agy-session-start",
+        "timeout": 15
+      }
+    ]
+  }
+}

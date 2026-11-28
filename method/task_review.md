@@ -2,7 +2,7 @@
 
 A task's two review rounds, each read by a reviewer agent with no author context, and the two briefs the maintainer reads; written for those agents and that maintainer. It does not cover the maintainer's own read of the diff, the comprehensive reviews (`codebase_review.md`, `ia_review.md`, `ux_review.md`, `design_review.md`, `llm_review.md`, all on `review_machinery.md`), or a release gate.
 
-The kit's `clarify` skill runs the plan round, its `review` skill the work round, its `handback` skill the hand-back brief and its `complete` skill the close-out; the reviewer's instructions are the kit's `agents/reviewer.md`.
+The kit's `clarify` skill runs the plan round, its `review` skill the work round, its `handback` skill the hand-back brief and its `complete` skill the close-out; the reviewer's instructions are the kit's `agents/reviewer.md` (`antigravity/agents/lifecycle-reviewer.md` in Antigravity).
 
 ## Terms
 
@@ -272,7 +272,7 @@ The hand-back brief's *Reviewed* names the reviewers that read the tree and says
 
 ## Reviewer rules
 
-- A fresh agent with no author context, read-only on files: the developer's session shares the tree. Commands that read are allowed, the linter and the formatter in check mode among them. Anything that rewrites the tree or its index is not: a formatter or fixer that writes, a stash, a checkout, any edit. The test suite is the developer's: two coverage runs on one tree share their coverage files. `agents/reviewer.md` and the repository's `review.allow` name the commands. In the plan round the issue is read-only too.
+- A fresh agent with no author context, read-only on files: the developer's session shares the tree. Commands that read are allowed, the linter and the formatter in check mode among them. Anything that rewrites the tree or its index is not: a formatter or fixer that writes, a stash, a checkout, any edit. The test suite is the developer's: two coverage runs on one tree share their coverage files. `agents/reviewer.md` (`antigravity/agents/lifecycle-reviewer.md` in Antigravity) and the repository's `review.allow` name the commands. In the plan round the issue is read-only too.
 - In the work round the packet is the map; the tree is the territory. Read the whole diff by the command the packet gives and every new file it lists, in full. The base reviewer verifies every claim against them: reads the test the packet says fails without the change, opens the doc it says it updated, checks the ticket box it says landed. A lens reviewer verifies only the claims its own questions rest on.
 - In the plan round the plan is the map and the code is the territory. Read the plan in full and every path it names, check each fact the packet says it rests on, and look for what the plan does not name: the rule's other callers, the other transports and write paths, whatever depends on the behaviour it changes.
 - In the plan round, ask, in this order:
