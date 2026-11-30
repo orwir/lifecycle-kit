@@ -38,6 +38,11 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - The AGENTS template sends a mid-task choice to a `Taken after go:` line, not to *Departures* alone (#78)
 - The PR template's *Verification* asks for what ran, what was checked by hand and what was not run, not four checkboxes (#83)
 - A plan's writer asks it the plan round's questions, *Scale* to *Reuse*, before the reviewer reads it (#79)
+- The AGENTS template's *Complete* gate names `lifecycle merge`, which lands a pull request, not `gh pr merge` (#74)
+- The AGENTS template asks a guard keyed on a command's spelling to catch `lifecycle merge` under any path (#74)
+- Repositories: a permission rule or hook that guards `gh pr merge` catches `lifecycle merge` too, under any path (#74)
+- Repositories: a guard on `lifecycle release` catches it under any path, as one on `lifecycle merge` does (#74)
+- Repositories: a refusal message or doc that sends an agent to merge with `gh pr merge` names `lifecycle merge` (#74)
 
 ## [0.19.1] — 2026-11-25
 

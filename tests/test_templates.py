@@ -40,6 +40,23 @@ def test_a_token_with_no_row_is_found_and_choices_and_examples_need_none():
     assert missing(template) == {"NEW_CMD"}
 
 
+def test_the_complete_gate_names_the_commands_the_complete_skill_lands_with():
+    """A repository keys its guards on the gate's commands, so one the complete skill no
+    longer runs, or a spelling of the kit's command left out, lets a landing through
+    unasked."""
+    phase = next(line for line in read(AGENTS).splitlines() if line.startswith("3. **Complete"))
+    gate = phase.split("The same gate holds ", 1)[1].split(":", 1)[0]
+    commands = re.findall(r"`([^`]+)`", gate)
+    land = section(read(SKILLS / "complete" / "SKILL.md"), "## 4. Land")
+    assert commands and [command for command in commands if f"`{command}" not in land] == []
+    assert "gh pr merge" not in read(AGENTS)
+    # The kit's command, read as its own guard reads it (readonly._command_name).
+    by_name = "by the command's name, `lifecycle` or `lifecycle.cmd` in any case, whatever path"
+    for command in commands:
+        if command.startswith("lifecycle "):
+            assert f"catches `{command}` {by_name}" in phase
+
+
 # The issue templates: a slot per fact, and a rule kept once, in task_review.md, for the
 # templates to point at instead of a copy that costs every repository an upgrade to change.
 

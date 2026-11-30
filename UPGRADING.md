@@ -10,6 +10,11 @@ holds beside it. The release's `Repositories:` entries in [CHANGELOG.md](CHANGEL
 say in one claim each what its steps do. A task's steps wait under `## Unreleased`
 at the top until a release dates them.
 
+## Unreleased
+
+- in `.claude/settings.json` or any other assistant's tracked permission settings, and in any tracked hook that guards a command by its spelling, a rule that asks before or denies `gh pr merge` also catches `lifecycle merge` by the command's name, `lifecycle` or `lifecycle.cmd` in any case, whatever path leads to it and with either slash (`bin/lifecycle merge`, `.\bin\lifecycle.cmd merge`), since the complete skill lands a pull request with `lifecycle merge`; a rule that asks before or denies `lifecycle release` catches it by the command's name the same way.
+- in a tracked hook's refusal messages and in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and the other tracked docs, a sentence that sends an agent to land a pull request with `gh pr merge` names `lifecycle merge` in its place, and one that says a guard asks before `gh pr merge` names `lifecycle merge` beside it (`git grep -n -F "gh pr merge"` lists them).
+
 ## [0.18.0] — 2026-11-23
 
 - on GitHub, where the repository is public and its `SECURITY.md` (at the root, in `.github/` or in `docs/`) sends reporters to GitHub's private vulnerability reporting, on the maintainer's go-ahead: where `gh api repos/{owner}/{repo}/private-vulnerability-reporting` prints `"enabled":false`, turn it on with `gh api -X PUT repos/{owner}/{repo}/private-vulnerability-reporting` and read it back; a private repository has no such setting (the read returns 404), and nothing changes there.
