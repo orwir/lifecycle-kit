@@ -30,7 +30,7 @@ A gap this task found in a kit guide was filed by `lifecycle gap` when it was fo
 ## 3. Commit
 
 1. Stage the task's files by name; never `git add -A`.
-2. One Conventional Commit (AGENTS.md § Branching and commits): the body says why, names every decision taken alone with its reason (the plan's `Taken:` lines, the hand-off's and the hand-back's), every departure, every `Watch:` line still standing, each answer to the hand-back and each spend with its amount, and ends `Closes #<issue>` on a tracked task. A fix for an exploitable finding in released code keeps its location and detail out of every public record `task_review.md` § Return packet lists, until its fix ships.
+2. One Conventional Commit (AGENTS.md § Branching and commits): the body says why, names every decision taken alone with its reason (the plan's `Taken:` and `Taken after go:` lines, the hand-off's and the hand-back's), every departure, every `Watch:` line still standing, each answer to the hand-back and each spend with its amount, and ends `Closes #<issue>` on a tracked task. A fix for an exploitable finding in released code keeps its location and detail out of every public record `task_review.md` § Return packet lists, until its fix ships.
 3. The message goes in a file in a scratch folder outside the tree, passed with `-F`.
 4. A failing hook is fixed at its cause and the commit made again; never `--no-verify`, never amend a pushed commit.
 5. A hook that passed but printed that a check did not run, its tool missing, is no failure: here or at the push, its line is kept for the report (§ 8).
@@ -40,7 +40,7 @@ A gap this task found in a kit guide was filed by `lifecycle gap` when it was fo
 Where the shell's interpreter is not the project's, put the project's environment first on `PATH` for the commit and the push: its hooks run its own tools (AGENTS.md § Commands).
 
 - **On the integration branch, or a worktree branch whose work lands on it directly:** `git push origin HEAD:<integration>`, or the push AGENTS.md § Task workflow gives in its place. The pre-push hook runs the gate. A push refused because the branch moved: `git fetch origin`, rebase onto `origin/<integration>`, push again; a conflict stops for the maintainer. Then *The primary checkout follows*, and the push's CI, below, on `<integration>`.
-- **On a `hotfix/<name>` branch:** `git push -u origin <branch>`, then the push's CI, below, on the branch, and nothing more: no PR and no merge. Write § 5's comment, naming the branch and the CI's last line, and skip the rest of §§ 5 to 7: the release reads that CI again and ships the branch, its merge into the integration branch closes the issue by its `Closes #<issue>`, and the release skill moves the card and deletes the branch.
+- **On a `hotfix/<name>` branch:** `git push -u origin <branch>`, then the push's CI, below, on the branch, and nothing more: no PR and no merge. Write § 5's comment, naming the branch and the CI's last line, and skip the rest of §§ 5 to 7: the release reads that CI again and ships the branch, its merge into the integration branch closes the issue by its `Closes #<issue>`, and the release skill runs each step at *Complete* by § 5 step 3, moves the card and deletes the branch.
 - **On a feature branch:**
   1. `git push -u origin <branch>`.
   2. `gh pr view <branch> --json number,state`: an `OPEN` PR is `<PR>`. With none, or only a closed or merged one from an earlier use of the branch name, `gh pr create --base <integration> --title "<subject>" --body-file <file>`, the body `.github/pull_request_template.md` filled for a reader who never saw the review rounds; `<PR>` is the number in the URL it prints.
@@ -65,8 +65,9 @@ Where the shell's interpreter is not the project's, put the project's environmen
 
 1. A pushed `Closes #<issue>` closes the issue only when it lands on the repository's default branch (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`), and a PR merge only into it. Where the work landed on another branch, `gh issue close <issue>` too.
 2. Comment with `gh issue comment <issue> --body-file <file>`, quoting at most the hand-back brief's *What changed*: no round tally or finding id.
+3. Each `[STEP]` box the plan holds open for *Complete*, which the hand-back's *For you* named: its step runs now, then its box is ticked, the body to a file in a scratch folder outside the tree and `gh issue edit <issue> --body-file <file>`. A step that fails holds the task, its box left open: `gh issue reopen <issue>`, a comment naming the step and how it failed, and, where the settings name a board, `lifecycle board <issue> "In Progress"`; §§ 6 and 7 are skipped. Once the step has run, on the maintainer's go-ahead, its box is ticked, `gh issue close <issue>` runs, and this skill goes on from § 6.
 
-**A red push** holds the task, landed but not done, whether its own change turned CI red or it landed on a branch red already. In place of steps 1 and 2 (an untracked task has no issue or card: its report names the failure):
+**A red push** holds the task, landed but not done, whether its own change turned CI red or it landed on a branch red already. In place of steps 1 to 3 (an untracked task has no issue or card: its report names the failure):
 
 1. Where its `Closes #<issue>` closed the issue on the default branch, `gh issue reopen <issue>`.
 2. Comment, as in step 2, with each failed job, step and link from `lifecycle ci`'s line.
@@ -85,4 +86,4 @@ Where the settings name a board, `lifecycle board <issue> Done` puts the card in
 
 ## 8. Report
 
-One line per step with its coordinates: the named `Watch:` lines and the kit gaps filed, each where it landed, and any left unfiled with why, the commit, each line a hook printed saying a check did not run, where it was pushed, the PR and `lifecycle merge`'s lines, `lifecycle tidy`'s first and last lines, `lifecycle ci`'s last line on the push or the PR's checks, the issue's state, the board column. Anything skipped says why.
+One line per step with its coordinates: the named `Watch:` lines and the kit gaps filed, each where it landed, and any left unfiled with why, each step at *Complete* and how it ended, the commit, each line a hook printed saying a check did not run, where it was pushed, the PR and `lifecycle merge`'s lines, `lifecycle tidy`'s first and last lines, `lifecycle ci`'s last line on the push or the PR's checks, the issue's state, the board column. Anything skipped says why.

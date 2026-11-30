@@ -63,5 +63,5 @@ The "proceed" authorizes the whole phase as one batch, with no prompt between st
    - a conflict only in `CHANGELOG.md`: keep both sections, the integration branch's unreleased one above;
    - any other conflict: stop for the maintainer.
 
-   Push it, then `lifecycle ci <the merge commit> --ref <integration branch>`, its last line in the report: nothing stops on it, as the release has shipped, and a red one is the maintainer's next task. Then delete the hotfix branch, remote and local. The merge carries the fix's `Closes #N` to the default branch; where the settings name a board, `lifecycle board <N> Done`.
+   Push it, then `lifecycle ci <the merge commit> --ref <integration branch>`, its last line in the report: nothing stops on it, as the release has shipped, and a red one is the maintainer's next task. Then delete the hotfix branch, remote and local. The merge carries the fix's `Closes #N` to the default branch. Each `[STEP]` box the fix's plan holds open for *Complete* runs now, by the complete skill's § 5 step 3 (`skills/complete/SKILL.md` in the folder `lifecycle where` prints), a step that fails holding the issue as that step says; otherwise, where the settings name a board, `lifecycle board <N> Done`.
 4. **The checklist's other ship steps:** its milestone steps on the integration branch only, the deploy's verification, and whatever else it lists.

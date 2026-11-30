@@ -538,8 +538,8 @@ If you're working with an AI coding assistant, give it explicit ownership of the
 
 Two markdown templates in `.github/ISSUE_TEMPLATE/`:
 
-- **`bug.md`** — at capture: Goal, Context, Reproduction, Expected vs actual, and Root cause once known. At *Clarify*: the root cause confirmed, and the Plan.
-- **`task.md`** — at capture: Goal, Context, Related. At *Clarify*: the Plan — Status, Behaviour (scenarios, what changes or goes, the seams), Technical details (file-path checkboxes with `[NEW]` / `[MODIFY]` / `[DELETE]` markers — the marker carries the change type, the checkbox carries progress), Decisions, Verification, Departures.
+- **`bug.md`** — at capture: Goal, Context opening with the bug's impact, Reproduction, Expected vs actual, Related, and Root cause once known. At *Clarify*: the root cause confirmed or kept a hypothesis, and the Plan.
+- **`task.md`** — at capture: Goal, Context, Related. At *Clarify*: the Plan — Status, Behaviour (scenarios, what changes or goes, the seams), Technical details (a checkbox per file path or step, its marker carrying the change type and the checkbox the progress), Decisions, Verification, Departures.
 
 An issue is captured without a plan: one written at capture is stale by the time the work starts, and was written without the code in front of it. The plan is written when the issue is picked up and stays in the issue, so the task survives the end of any one session, and the work round reads the tree against what the maintainer accepted.
 

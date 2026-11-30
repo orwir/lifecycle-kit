@@ -4,14 +4,15 @@ about: Defect or regression — behavior differs from what is documented or expe
 labels: ["type/bug"]
 ---
 
-<!-- Installs to .github/ISSUE_TEMPLATE/bug.md. Keep prose tight; delete optional
-     sections that don't apply. Note for agents: non-interactive
-     `gh issue create --body` bypasses this template — read this file and
-     reproduce its structure.
-     Written in two stages. At capture: what was observed, Goal through Expected
-     vs actual, plus Root cause when it is already known. At Clarify, whoever picks
-     the issue up confirms the root cause, adds the Plan, and keeps it true until
-     the issue closes. -->
+<!-- Installs to .github/ISSUE_TEMPLATE/bug.md. Keep prose tight. Note for agents:
+     non-interactive `gh issue create --body` bypasses this template — read this
+     file and reproduce its structure.
+     Written in two stages. At capture: what was observed, Goal through Related,
+     each section filled or reading `none`, and Root cause, the one section a
+     capture may leave out, when it is already known. Replace each `<…>` with
+     your own words, and of `a | b` keep one. At Clarify, whoever picks the issue
+     up confirms the root cause or keeps it a hypothesis, adds the Plan, and keeps
+     it true until the issue closes. -->
 
 ## Goal
 
@@ -19,9 +20,11 @@ One sentence: what does "fixed" look like?
 
 ## Context
 
+**Impact:** <who is affected>, <how often>; <blocks | hinders | annoys>
+
 State of the **system**, not of the work — work state lives on the project board
 where the repository keeps one, otherwise in the issue's state and its plan.
-Version where it happens, environment, when it started, who or what is affected.
+Version where it happens, environment, when it started.
 
 ## Reproduction
 
@@ -35,15 +38,22 @@ Numbered steps from a clean state. Exact commands and inputs.
 - **Expected:** …
 - **Actual:** … (paste the relevant log lines or output, trimmed)
 
+## Related
+
+Issues, ADRs, PRs, external docs. | none
+
 ## Root cause
 
-Optional at capture, confirmed at Clarify. Name the file (`path/to/file.py`), the
-invariant that breaks, and why.
+<!-- Left out at capture unless already known. At Clarify it is confirmed, or
+     kept a hypothesis until the plan's evidence lands. -->
+
+**Hypothesis:** <the evidence that would confirm it> | **Confirmed YYYY-MM-DD:** <the evidence, as coordinates>
+
+Name the file (`path/to/file.py`), the invariant that breaks, and why.
 
 ## Plan
 
-Added at Clarify. A session that picks the issue up cold continues from this
-section, its ticked boxes and the tree.
+<!-- Written at Clarify, from the code as it stands then; left as it is at capture. -->
 
 **Status:** proposed | accepted YYYY-MM-DD
 
@@ -57,24 +67,36 @@ section, its ticked boxes and the tree.
 
 ### Technical details
 
+A task-list checkbox per file path or step. The marker carries the change type:
+`[NEW]`, `[MODIFY]`, `[DELETE]`, or `[STEP]` for a step with no file (evidence to
+gather, a setting, a run, a step at *Complete*). The checkbox carries progress
+(GitHub renders it as a progress bar on the issue list — never edit prose to
+track progress).
+
 - [ ] `[MODIFY]` `path/to/file.py` — what changes
+- [ ] `[STEP]` <the step> — why
 
 ### Decisions
 
-The fix options that are the maintainer's to pick: the one-way doors
-(user-visible behaviour, hard to undo, scope or spend) and any reviewer finding
-the developer disputes, each as **(A) / (B)** with a recommendation. The pick and its reason replace the recommendation before
-implementation starts. Below them, a `Taken:` line for each choice made without
-the maintainer, with its reason; the maintainer may veto any of them.
+D-rows for the maintainer and `Taken:` lines for the choices made without them, as
+the lifecycle kit's [task_review.md § Terms](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md#terms)
+and [task_review.md § Developer rules](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md#developer-rules)
+set them.
 
-- **D1.** <question> (A) <fix> · (B) <fix> — recommended A | picked A: <why>
+- **D1.** (<part> | none) <question> (A) <option> · (B) <option> — recommended A | picked A: <why>
 - Taken: <what> — <why>
+- Taken after go: <what> — <why>
 
 ### Verification
 
 The test that reproduces the bug and fails before the fix, the neighbours' tests,
-the command to run, the observable behaviour that flips.
+and the observable behaviour that flips; a command only beyond the gate the
+repository's `AGENTS.md` holds.
 
 ### Departures
 
-Where the work left the accepted plan, and why, written when it happens. | none
+Where the work left the accepted plan, each written when it happens, as
+[task_review.md § Developer rules](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md#developer-rules)
+sets them. | none
+
+- <the section or box it amends>: <what changed> — <why>

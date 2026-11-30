@@ -19,6 +19,23 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - `bin/lifecycle.cmd` checks for Python 3.11+ and fails closed for reviewer hooks when Python is missing (#80)
 - `lifecycle home` accepts an empty folder that already holds `.agents/` or `.gemini/` (#80)
 - The skills, `doctor` and guides cover Antigravity beside Claude Code (#80)
+- The bug template opens *Context* with an impact line: who is affected, how often, and how much it gets in the way (#78)
+- The bug template gains a *Related* section (#78)
+- Every section of a capture is filled or says `none`, save a bug's *Root cause* (#78)
+- A bug's *Root cause* opens with whether it is a hypothesis or confirmed, and by what evidence (#78)
+- A departure opens with the section or box of the accepted plan it amends (#78)
+- A choice taken alone after a plan's acceptance is written `Taken after go:` (#78)
+- The hand-back finds the choices taken after acceptance by their `Taken after go:` lines, not the session's memory (#78)
+- A plan's box for a step with no file, a step at *Complete* among them, takes the `[STEP]` marker (#78)
+- The complete skill runs each `[STEP]` box left for *Complete* and ticks it (#78)
+- A step at *Complete* that fails holds the task as a red push does: issue reopened, card back to In Progress (#78)
+- On a hotfix, the release skill runs each step left for *Complete* once the branch lands (#78)
+- A bug's *Root cause* turns `**Confirmed**` when the evidence its plan gathers confirms it (#78)
+- The issue templates tell a reporter how to fill a slot and which sections wait for Clarify (#78)
+- A D-row names the part it touches in a slot of its own (#78)
+- The issue templates' *Decisions* and *Departures* hints point at task_review.md instead of restating it (#78)
+- The issue templates drop two lines plans copied as content: "Added at Clarify…" and the gate's command (#78)
+- The AGENTS template sends a mid-task choice to a `Taken after go:` line, not to *Departures* alone (#78)
 
 ## [0.19.1] — 2026-11-25
 

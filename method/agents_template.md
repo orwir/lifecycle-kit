@@ -71,7 +71,7 @@ Every tracked task moves through three phases. **Do not collapse them**: each ga
 The rounds, their packets and the briefs are the lifecycle kit's [task_review.md](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md); its `clarify`, `review` and `handback` skills run them, and its `complete` skill the close-out. Where `.lifecycle.toml` names a board, the card moves by `lifecycle board`: to `In Progress` at *Clarify*, to `Done` at *Complete*.
 
 1. **Clarify.** Read the ticket and the code it touches, ask for any missing detail, and surface scope or constraint conflicts *before* writing code. Write the issue's *Plan* and run the plan round where it applies. Implementation begins only once the plan is accepted: by the maintainer's "go", or by you where [task_review.md](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md) § The plan round awaits none. Accepting a plan opens implementation and nothing more.
-2. **Implement & stop.** Do the work in full to the *Definition of Done*, ticking each Technical-details box as its path lands and recording a departure under the plan's *Departures* when you make it. Run the local gate in this session, say what could not run, and run the work round. Then **stop and hand back** with the hand-back brief, the changes **uncommitted** outside a feature branch. Corrections, and answers to the brief given without the go-ahead, are worked here, then you stop again. A gap found in one of the kit's guides is filed with `lifecycle gap` (task_review.md § Developer rules).
+2. **Implement & stop.** Do the work in full to the *Definition of Done*, ticking each Technical-details box as its path or step lands and recording a departure under the plan's *Departures* when you make it. Run the local gate in this session, say what could not run, and run the work round. Then **stop and hand back** with the hand-back brief, the changes **uncommitted** outside a feature branch. Corrections, and answers to the brief given without the go-ahead, are worked here, then you stop again. A gap found in one of the kit's guides is filed with `lifecycle gap` (task_review.md § Developer rules).
 3. **Complete — on explicit approval only.** An explicit go-ahead ("complete the task", "lgtm", or equivalent) is the *only* trigger to commit the task work, push, close the ticket and delete a merged feature branch. Answers to the brief given with it are made first, within the size the brief stated; a veto, or a bigger change, renders the brief again and waits for a new go-ahead. The same gate holds `git push`, `gh pr create` and `gh pr merge`: auto mode is permission to write code without re-asking, not permission to land it.
 
 What the kit's skills read here:
@@ -165,7 +165,7 @@ If a row points at a doc the project doesn't have yet (extension guide, design r
 ## Issues and pull requests
 
 - New issues use the templates in `.github/ISSUE_TEMPLATE/`: `bug.md` for defects and regressions, `task.md` for features, refactors, docs, infra.
-- An issue is captured with no plan; its *Plan* is written at *Clarify*, and changes after acceptance only through its *Departures*. Tick a Technical-details box when its path lands; never edit prose to track progress.
+- An issue is captured with no plan; its *Plan* is written at *Clarify*, and changes after acceptance only as [task_review.md](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md) § Developer rules says. Tick a Technical-details box when its path or step lands; never edit prose to track progress.
 - **Labels:** {{LABELS}}.
 - **The board,** where `.lifecycle.toml` names one: every write is `lifecycle board`, and `lifecycle board <N> <column>` puts the card at the top of its column: **Backlog** when you file an issue; the other moves are *Task workflow*'s, and `Backlog → Ready` is the maintainer's triage. Ready's order is the plan: the top card is next. On the maintainer's explicit triage call, `lifecycle board <N>... Ready [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it. The columns, the workflows the board keeps on, two-stage issues and the label taxonomy: [project_kickstart.md § GitHub tracking setup](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md).
 - **A `kit-gap` issue** is the lifecycle kit's work, filed here by `lifecycle gap` for its maintainer to lift: it takes none of these rules (no template, no label from the list, no card on the board).
@@ -218,7 +218,7 @@ If a row points at a doc the project doesn't have yet (extension guide, design r
 ## When in doubt
 
 1. Check if an existing file already solves the problem. Reuse before creating.
-2. Mid-task fork: internal and easily reversible → decide, record it under the plan's *Departures*, continue. User-visible, hard to undo, or scope-changing → stop and ask.
+2. Mid-task fork: internal and easily reversible → decide, write it into the plan as a `Taken after go:` line, and as a departure where it changes the plan ([task_review.md](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md) § Developer rules), continue. User-visible, hard to undo, or scope-changing → stop and ask.
 3. Otherwise ask the user. A 30-second clarification beats a 30-minute undo.
 ````
 
