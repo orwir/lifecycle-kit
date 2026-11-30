@@ -19,12 +19,12 @@ You are the developer and you run the whole round here, before any code. The mai
    - a `note` whose fix is `tidy`: run `lifecycle tidy`, which fast-forwards the primary checkout's integration branch to origin's, and never its `--remove`, which is the maintainer's word; a refusal it prints (exit 1) is no failure of the command; where this session is in the primary checkout, read AGENTS.md again;
    - anything else: carry on.
 4. `lifecycle config` prints the settings. Below, `<method>` is `method/` in the folder `lifecycle where` prints, and *§* a section of `<method>/task_review.md`.
-5. Read `<method>/task_review.md`: the plan round, the plan packet, the plan return, the Clarify brief, the brief rules and the developer rules are there; the plan's sections are the repository's issue templates (`.github/ISSUE_TEMPLATE/`). Read `AGENTS.md` § Task workflow too, and do any step it adds to this round (a drawing, an evidence source) where it says.
+5. Read `<method>/task_review.md`: the plan round, the plan packet, the plan return, the Clarify brief, the brief rules, the developer rules and the plan questions (§ Reviewer rules) are there; the plan's sections are the repository's issue templates (`.github/ISSUE_TEMPLATE/`). Read `AGENTS.md` § Task workflow too, and do any step it adds to this round (a drawing, an evidence source) where it says.
 
 ## 1. Write the plan into the issue — gather, don't recall
 
 1. **The ticket.** `gh issue view <N>` and the code the change touches: every path, caller and entry point it meets. A *Plan* already in the issue is where this session continues:
-   - `proposed`, unmarked: check it against the code, then run its round;
+   - `proposed`, unmarked: check it against the code and ask it the plan questions (§ The plan round, step 1), then run its round;
    - `proposed, plan round …` (§ The plan round, step 4): the round ran; render the Clarify brief (§ 5) from the mark and the plan;
    - `accepted`: *Clarify* is over, and the work continues from its ticked boxes and the tree.
 2. **The root cause.** A bug's root cause is a hypothesis until real data confirms it, from the evidence sources AGENTS.md § Task workflow names (logs, the database, a live probe). The issue's *Root cause* opens with its status, as the bug template's slot gives it: `**Confirmed <YYYY-MM-DD>:**` with the evidence as coordinates, or, where the data does not confirm it, `**Hypothesis:**` with the evidence that would, which the plan's first box, a `[STEP]`, takes; where how to get that evidence is a one-way door (§ Terms), a D-row asks. When that box lands, the lead becomes `**Confirmed <YYYY-MM-DD>:**` with what it found; evidence that refutes the hypothesis leaves the lead as it is, and a departure says what replaced it.
@@ -33,6 +33,7 @@ You are the developer and you run the whole round here, before any code. The mai
    - Every D-row names the part it touches in its slot, `(<part> | none)`: one AGENTS.md § Task workflow names, your own words where it names none, or `none` for a docs or process choice.
    - *Verification* names a test per WHEN line; a scenario no test can score names how it is scored, or says `not covered: <why>`. That each test fails without the change is the work round's to prove.
    - Coordinates, never payload: an attack is described by its shape and where the evidence sits. No live person is named: invent a name of the same shape, or give a count.
+   - Then ask the plan the plan questions, as § The plan round, step 1 says, and write each answer where the plan holds it.
 4. **Write it.** `gh issue view <N> --json body -q .body`, fresh; the whole new body, everything outside the plan as it stands, to a file in a scratch folder outside the tree; then `gh issue edit <N> --body-file <file>`. Every later change to the plan is written the same way.
 5. **The drawing.** Where AGENTS.md § Task workflow names drawn surfaces and the change touches one, draw it now, as part of the plan, by `design_workflow.md`. Each open decision is a D-row, and the brief's *You see* links the drawing. The reviewer cannot see it, so the packet states its region and decisions in words.
 6. **The shape:** which of § When it runs' four shapes the plan has, and where it meets it.

@@ -37,6 +37,7 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - The issue templates drop two lines plans copied as content: "Added at Clarify…" and the gate's command (#78)
 - The AGENTS template sends a mid-task choice to a `Taken after go:` line, not to *Departures* alone (#78)
 - The PR template's *Verification* asks for what ran, what was checked by hand and what was not run, not four checkboxes (#83)
+- A plan's writer asks it the plan round's questions, *Scale* to *Reuse*, before the reviewer reads it (#79)
 
 ## [0.19.1] — 2026-11-25
 

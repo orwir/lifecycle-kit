@@ -293,6 +293,45 @@ def test_the_pr_template_says_to_leave_out_a_line_that_does_not_apply():
     assert "leave out a line that does not apply" in comment(PR)
 
 
+PLAN_QUESTIONS = ["Scale", "Seams", "Defaults", "State", "Changes", "Decisions", "Reuse"]
+PACKET_FIELDS = ["Plan review", "Ticket", "Shape", "Read first", "Rests on", "Taken alone", "Open"]
+
+
+def test_the_plans_writer_asks_the_plan_questions_before_the_round():
+    guide = read(TASK_REVIEW)
+    plan_round = section(guide, "## The plan round")
+    step = flat(plan_round)
+    asks = "Then the developer asks the plan the plan questions, *Scale* to *Reuse*"
+    assert f"{asks} (*Reviewer rules*)" in step
+    assert "the plan keeps no record of the asking" in step
+    # A plan the skill picks up already written is asked too, before its round.
+    picked_up = "A plan the developer did not write, found `proposed` with no round's mark"
+    assert f"{picked_up}, is asked the same before its round" in step
+    # A skipped round still runs step 1, so its writer has asked as well.
+    assert "A skipped round runs steps 1 and 5" in step
+    skill = read(SKILLS / "clarify" / "SKILL.md")
+    before = flat(section(skill, "## 0. Before anything"))
+    assert "the plan questions (§ Reviewer rules) are there" in before
+    write = flat(section(skill, "## 1. Write the plan into the issue — gather, don't recall"))
+    assert (
+        "`proposed`, unmarked: check it against the code and ask it the plan questions "
+        "(§ The plan round, step 1), then run its round"
+    ) in write
+    assert "Then ask the plan the plan questions, as § The plan round, step 1 says" in write
+    # One home: the questions are listed under § Reviewer rules alone.
+    reviewer = section(guide, "## Reviewer rules")
+    listed = reviewer.split("- In the plan round, ask the plan questions, in this order:\n", 1)[1]
+    leads = re.findall(r"^\s+\d\. \*\*(\w+)\*\*", listed.split("\n- ", 1)[0], re.M)
+    assert leads == PLAN_QUESTIONS
+    for lead in leads:
+        assert f"**{lead}**" not in plan_round
+        assert f"**{lead}**" not in skill
+    # The reviewer reads the plan, not the writer's answers: the packet keeps its lines.
+    packet = section(guide, "## Plan packet").split("```\n", 2)[1]
+    fields = [line.split(":", 1)[0] for line in packet.splitlines()]
+    assert fields == PACKET_FIELDS
+
+
 def test_the_kickstart_names_the_pr_verification_by_its_proof():
     described = flat(section(read(METHOD / "project_kickstart.md"), "### PR template"))
     assert "checklist" not in described
