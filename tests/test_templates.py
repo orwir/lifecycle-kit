@@ -272,3 +272,28 @@ def test_a_section_ends_at_the_next_heading_of_its_level_or_above():
     assert section(text, "## A") == "\nfirst\n\n### B\n\nsecond\n\n"
     assert section(text, "### B") == "\nsecond\n\n"
     assert section(text, "## C") == "\nthird\n"
+
+
+# The PR template: its Verification asks for the proof a line each, since a checkbox every
+# PR ticks carries none.
+
+PR = METHOD / "pr_template.md"
+
+
+def test_the_pr_template_asks_for_the_proof_and_ticks_no_box():
+    verification = section(re.sub(r"<!--.*?-->", "", read(PR), flags=re.S), "## Verification")
+    assert not re.search(r"^\s*- \[[ xX]\]", verification, re.M)
+    assert re.findall(r"^- ([A-Z][a-z ]+):", verification, re.M) == ["Gate", "Live", "Not run"]
+    gate = "<the tests that fail without the change | no test fails without it: why>"
+    assert gate in verification
+
+
+def test_the_pr_template_says_to_leave_out_a_line_that_does_not_apply():
+    assert "Replace each `<…>` with your own words" in comment(PR)
+    assert "leave out a line that does not apply" in comment(PR)
+
+
+def test_the_kickstart_names_the_pr_verification_by_its_proof():
+    described = flat(section(read(METHOD / "project_kickstart.md"), "### PR template"))
+    assert "checklist" not in described
+    assert "Verification (what ran, what was checked by hand, what was not run)" in described

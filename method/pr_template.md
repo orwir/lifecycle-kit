@@ -1,5 +1,6 @@
 <!-- Installs to .github/pull_request_template.md. One paragraph per section,
-     not a wall of text. -->
+     not a wall of text. Replace each `<…>` with your own words, of `a | b` keep
+     one, and leave out a line that does not apply. -->
 
 ## Summary
 
@@ -16,10 +17,11 @@ Closes #N
 
 ## Verification
 
-- [ ] Tests added or updated; full suite passing locally
-- [ ] Lint + format clean
-- [ ] Docs updated per the change → required-doc mapping (or N/A)
-- [ ] `CHANGELOG.md` entry for any user-visible change (or N/A)
+The proof, for a reader who never saw the work:
+
+- Gate: <what ran, and its result>; <the tests that fail without the change | no test fails without it: why>
+- Live: <what was run or looked at by hand, and where>
+- Not run: <what, and why>
 
 ## Notes for reviewer
 

@@ -553,7 +553,7 @@ blank_issues_enabled: false
 
 ### PR template
 
-`.github/pull_request_template.md` with sections: Summary, Related issue, Changes, Verification (checklist), Notes for reviewer. One-paragraph template, not a wall of text. Canonical copy: `pr_template.md` in this doc set.
+`.github/pull_request_template.md` with sections: Summary, Related issue, Changes, Verification (what ran, what was checked by hand, what was not run), Notes for reviewer. One-paragraph template, not a wall of text. Canonical copy: `pr_template.md` in this doc set.
 
 ### Day-zero bootstrap commands
 
