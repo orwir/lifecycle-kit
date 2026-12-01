@@ -25,6 +25,10 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - Phase 10 probes the tests that read prose with a meaningful edit and a same-meaning rewording (#85)
 - Repositories: `.lifecycle.toml` names the test suite's roots, and optionally its command and budget, in `[suite]` (#85)
 - Repositories: an ADR records the testing profile the suite, hooks and CI hold now (#84)
+- A comprehensive review stops in one brief, its decisions and questions numbered apart and *For you* last (#82)
+- A review waits after a wave only for the phases of the next wave that read an open answer (#82)
+- A review's document keeps its questions for the maintainer, each carried until it is answered (#82)
+- The upgrade skill stops before it writes in one brief, a decision row per step outside the tree or kept file (#82)
 
 ### Changed
 - The AGENTS template asks for a testing profile, recorded in an ADR, in place of a coverage floor's number (#84)
@@ -72,6 +76,9 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - Repositories: a permission rule or hook that guards `gh pr merge` catches `lifecycle merge` too, under any path (#74)
 - Repositories: a guard on `lifecycle release` catches it under any path, as one on `lifecycle merge` does (#74)
 - Repositories: a refusal message or doc that sends an agent to merge with `gh pr merge` names `lifecycle merge` (#74)
+- Brief rules separate the rules every brief keeps from those of a task's two briefs (#82)
+- An upgrade's hand-back names the steps that did not apply on one row (#82)
+- An agent handing back an idea's work says where it stands, what still runs and what waits on its person (#82)
 
 ### Removed
 - The lead's own spot-check as a comprehensive review's verification, which the claim check replaces (#86)

@@ -3,14 +3,25 @@ the status on the first line, *For you* as the last block, no bullet kept only t
 `nothing`, no term of the method the maintainer cannot act on, and one *Taken alone* block —
 a row per choice taken alone, per issue filed, per gap no issue could be filed for, and per
 `Watch:` line, a risk nothing has met yet that the maintainer files by naming it. A copy that
-loses or reorders a row, or puts a line that carries no news back, is caught here."""
+loses or reorders a row, or puts a line that carries no news back, is caught here.
+
+Every other stop that waits on the maintainer keeps the rules every brief keeps: a
+comprehensive review's brief at each stop, which numbers its decisions and its questions apart
+and waits only for what reads an open answer; the upgrade's stop before it writes, and the
+one line its hand-back gives the steps that did not apply; and an idea agent's hand-back,
+which says where the idea stands and what waits on its person."""
 
 import re
 from pathlib import Path
 
 import pytest
 
-TASK_REVIEW = Path(__file__).resolve().parents[1] / "method" / "task_review.md"
+ROOT = Path(__file__).resolve().parents[1]
+TASK_REVIEW = ROOT / "method" / "task_review.md"
+MACHINERY = ROOT / "method" / "review_machinery.md"
+UPGRADE = ROOT / "skills" / "upgrade" / "SKILL.md"
+HANDBACK = ROOT / "skills" / "handback" / "SKILL.md"
+GAUNTLET = ROOT / "method" / "idea_gauntlet.md"
 LEAD = "**Taken alone** (veto by naming one)"
 ROWS = ("- <what> — <why>.", "- Filed [", "- Not filed: <", "- Watch: <")
 STATUS = "· <<n> decision(s) | ready"
@@ -62,12 +73,12 @@ def problems(found):
     ]
 
 
-def shape_problems(block):
-    """What keeps a brief's template from the shape both share: the status on its first
-    line, *For you* last, no bullet that offers `nothing`, no term of the method."""
+def shape_problems(block, status=STATUS):
+    """What keeps a brief's template from the shape every brief shares: the status on its
+    first line, *For you* last, no bullet that offers `nothing`, no term of the method."""
     parts = blocks(block)
     found = []
-    if STATUS not in parts[0].splitlines()[0]:
+    if status not in parts[0].splitlines()[0]:
         found.append("the first line carries no status")
     if not parts[-1].startswith("**For you:**"):
         found.append("*For you* is not the last block")
@@ -174,3 +185,154 @@ def test_no_word_count_caps_a_brief_and_two_questions_shape_it():
     assert "can the maintainer tell from the brief alone what the change is about" in rules
     assert "make an informed decision?" in rules
     assert "something that decision needs and the maintainer does not already know?" in rules
+
+
+REVIEW_STATUS = (
+    "· <<n> decision(s)[, <m> question(s)] | <m> question(s) | nothing to answer>, "
+    "<waiting | going on | closed>"
+)
+STOPS = "<Phase 0 | Wave <k> | Paused at Phase <n> | Close-out>"
+
+
+def subsection(text, name):
+    """The text under a `### <name>` heading, to the next heading of any level."""
+    return re.split(r"\n#{2,3} ", text.split(f"\n### {name}\n", 1)[1], maxsplit=1)[0]
+
+
+def review_stop():
+    return subsection(MACHINERY.read_text(encoding="utf-8"), "The brief at each stop")
+
+
+def review_brief():
+    return review_stop().split("```\n", 2)[1]
+
+
+def ask_problems(block):
+    """What keeps a review's brief from asking what the maintainer must answer: each
+    question names what waits on it, *For you* names the questions beside the decisions,
+    and *Next* names the agents, the time box and what is held back."""
+    lines = block.splitlines()
+    found = []
+    if not any(line.startswith("**Q") and "Waits on it:" in line for line in lines):
+        found.append("no question names what waits on it")
+    if "the Q-rows" not in blocks(block)[-1]:
+        found.append("*For you* names no question")
+    nxt = next((line for line in lines if line.startswith("**Next:**")), "")
+    for part in ("agents", "about <time>", "held until"):
+        if part not in nxt:
+            found.append(f"*Next* names no `{part}`")
+    return found
+
+
+def test_a_reviews_brief_opens_with_its_status_ends_with_for_you_and_carries_no_empty_line():
+    assert shape_problems(review_brief(), REVIEW_STATUS) == []
+    assert STOPS in blocks(review_brief())[0].splitlines()[0]
+
+
+def test_a_reviews_brief_names_its_questions_what_waits_on_them_and_the_next_wave():
+    assert ask_problems(review_brief()) == []
+
+
+def test_a_reviews_brief_has_a_form_for_each_stop_and_shows_phase_0_nothing_unchecked():
+    brief = review_brief()
+    nxt = next(line for line in brief.splitlines() if line.startswith("**Next:**"))
+    assert 'once you say "proceed"' in nxt
+    assert "nothing waits on them" in blocks(brief)[-1]
+    assert "each answer is recorded on the parent issue" in blocks(brief)[-1]
+    rules = review_stop().split("```\n", 2)[2]
+    assert "Phase 0's brief has no *Found* and no count" in rules
+    assert "its number written beside it" in rules
+    assert "the fixes a wave asks to land now" in rules
+    assert "A phase that reads what a fix changes waits for that fix" in rules
+    machinery = MACHINERY.read_text(encoding="utf-8")
+    assert "the lead asks the maintainer in Phase 0's brief" in machinery
+
+
+def test_a_review_brief_that_asks_only_its_decisions_is_caught():
+    old = (
+        "**IA review [#1](u)** · Wave 2 · 2 decisions\n\n**D1.** x?\n- A: x\n\n"
+        "**Facts I need**\n1. Is Stripe configured?\n\n**Next:** wave 3\n\n"
+        "**For you:** answer D1 and D2, then say proceed.\n"
+    )
+    assert ask_problems(old) == [
+        "no question names what waits on it",
+        "*For you* names no question",
+        "*Next* names no `agents`",
+        "*Next* names no `about <time>`",
+        "*Next* names no `held until`",
+    ]
+
+
+def test_a_review_waits_only_for_what_reads_an_open_answer_and_drops_no_question():
+    rules = review_stop().split("```\n", 2)[2]
+    leads = re.findall(r"^- \*\*([^*]+?)\*\*", rules, re.M)
+    assert leads[:5] == [
+        "When it waits.",
+        "Numbered across the review.",
+        '"proceed"',
+        "A Q-row",
+        "At close-out",
+    ]
+    assert "each phase of the next wave that reads none launches" in rules
+    assert "rides to every later brief under the number it was first asked with" in rules
+    assert '"all recommended" included' in rules
+    assert "*Questions for the maintainer*" in rules
+    text = MACHINERY.read_text(encoding="utf-8")
+    assert "\n## Questions for the maintainer\n" in text.split("## Surface tags")[0]
+
+
+def test_every_brief_keeps_the_shared_rules_and_a_task_its_own():
+    rules = section(TASK_REVIEW.read_text(encoding="utf-8"), "Brief rules")
+    shared, own = rules.split("A task's two briefs keep these too:", 1)
+    assert "`review_machinery.md` § The brief at each stop" in shared
+    assert "the kit's upgrade skill" in shared
+    for lead in ("Chat markdown", "Readable alone", "*For you* is the last block", "The go-ahead"):
+        assert f"\n- **{lead}" in shared, lead
+    for lead in ("The status and the goal", "*Taken alone*", "*Reviewed*"):
+        assert f"\n- **{lead}" in own, lead
+    assert "task_review.md` § Brief rules' rules for every brief" in review_stop()
+    assert "the rules every brief keeps (`task_review.md` § Brief rules)" in UPGRADE.read_text(
+        encoding="utf-8"
+    )
+
+
+def upgrade_stop():
+    return UPGRADE.read_text(encoding="utf-8").split("**The stop before writing.**", 1)[1]
+
+
+def test_the_upgrade_stops_before_writing_in_a_brief():
+    stop = upgrade_stop()
+    assert "`**Upgrade <old> → <new>** · stopped before writing · <n> decision(s)`" in stop
+    for row in ("a D-row per outside-tree step", "per kept guide", "per copied file"):
+        assert row in stop, row
+    assert "differences are each said in plain words in its D-row" in stop
+    assert stop.strip().splitlines()[-1].startswith("- *For you* last")
+    assert '"go" its go-ahead' in stop and "so the commit body records it" in stop
+    steps = UPGRADE.read_text(encoding="utf-8").split("**The stop before writing.**", 1)[0]
+    assert steps.count("the stop before writing") == 3
+    assert "A declined one stops the upgrade with nothing written" in steps
+    assert "`lifecycle upgrade --dry-run` runs before either: it writes nothing" in steps
+
+
+def test_an_upgrades_steps_that_did_not_apply_share_one_row():
+    upgrade = UPGRADE.read_text(encoding="utf-8")
+    assert "*Under it* names each template ported and each step made" in upgrade
+    assert "one row naming the steps that did not apply here" in upgrade
+    assert "where the round is skipped, beside its name in that row" in upgrade
+    rules = section(TASK_REVIEW.read_text(encoding="utf-8"), "Brief rules")
+    for text in (rules, HANDBACK.read_text(encoding="utf-8")):
+        assert "save an upgrade's steps that did not apply, which share one row" in text
+
+
+def test_an_idea_agent_says_where_the_idea_stands_and_what_waits_on_you():
+    rules = GAUNTLET.read_text(encoding="utf-8").split("## The rules", 1)[1].split("\n## ")[0]
+    rule10 = " ".join(re.split(r"^\d+\. ", rules, flags=re.M)[10].split())
+    for part in (
+        "opens with where the idea stands",
+        "its phase",
+        "whether the work is saved",
+        "what is still running, or that nothing is",
+        "It ends with *For you*",
+        "or that nothing waits on you",
+    ):
+        assert part in rule10, part

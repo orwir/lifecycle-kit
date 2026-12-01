@@ -121,7 +121,11 @@ and leaves its `[hw]` words to a game built of hardware.
     IA, the walk sheets and the picture can be delegated, and so can the
     pre-mortem: a reader with no stake, who reads `IDEA.md` cold and argues for the
     kill, sees what you won't. The answers in `IDEA.md`, the bar, every verdict and
-    every check are yours.
+    every check are yours. An agent that hands work back — research returned, a
+    gate reached, a session ending — opens with where the idea stands, in plain
+    words: its phase, whether the work is saved and backed up or will be at the
+    session's end, and what is still running, or that nothing is. It ends with
+    *For you*: your open questions, numbered, or that nothing waits on you.
 
 ## The ideas home
 
