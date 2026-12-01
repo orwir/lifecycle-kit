@@ -106,7 +106,7 @@ Without `[templates]`, a repository follows a project's templates: `agents_templ
 |---|---|---|
 | `method/` | the guides: kickstart, task review, the review kinds, the templates | anyone who reads |
 | `tools/lifecycle/` | the `lifecycle` command: settings, doctor, upgrade, board, base, ci, merge, release, gap, home, tidy, hooks | any agent, a git hook, CI, a person |
-| `skills/`, `agents/` | capture, clarify, review, handback, complete, release, upgrade; the read-only reviewer | any agent that loads Agent Skills |
+| `skills/`, `agents/` | capture, clarify, review, handback, complete, release, upgrade; the read-only reviewer, which also runs a comprehensive review's claim check | any agent that loads Agent Skills |
 | `.claude-plugin/`, `hooks/`, `bin/` | the Claude Code adapter: marketplace, plugin manifest, hook wiring, the command on PATH | Claude Code |
 | `.antigravity-plugin/`, `hooks.json`, `hooks-reviewer.json`, `agents.json`, `antigravity/agents/`, `bin/` | the Antigravity adapter: plugin manifest, `SessionStart` and per-agent reviewer hooks, `lifecycle-reviewer`, the command on PATH | Antigravity |
 

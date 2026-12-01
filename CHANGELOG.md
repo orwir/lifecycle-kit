@@ -11,10 +11,20 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 ## Unreleased
 
 ### Added
+- A fresh read-only agent checks each wave of a comprehensive review before the maintainer or a later wave reads it (#86)
+- The reviewer agent takes a comprehensive review's claim-check packet (#86)
+- A comprehensive review's document says where the premise of the request it ran from fails (#86)
 - A Google Antigravity plugin adapter wires skills, session-start checks and a read-only reviewer (#80)
 - `lifecycle hook agy-session-start` and `agy-pre-command` speak Antigravity's fail-closed JSON hook protocol (#80)
 
 ### Changed
+- A comprehensive review's findings and verdict rows carry their evidence, seen or inferred (#86)
+- A comprehensive review's claim about why a line, rule or number exists quotes the commit, ADR or issue that set it (#86)
+- A comprehensive review's recommendation that reverses a decision names it and answers its rationale (#86)
+- A comprehensive review's fix on a cause no source shows opens with `Hypothesis:` and its first step checks it (#86)
+- A comprehensive review's Phase 0 reads the open issues in its scope (#86)
+- A comprehensive review states its goal as a question, never the maintainer's hypothesis (#86)
+- A comprehensive review's conclusion is written last, from what held, with every number in a table (#86)
 - The reviewer's read-only guard enforces a strict PowerShell mode for Antigravity and accepts `.cmd` and `.bat` (#80)
 - `bin/lifecycle.cmd` checks for Python 3.11+ and fails closed for reviewer hooks when Python is missing (#80)
 - `lifecycle home` accepts an empty folder that already holds `.agents/` or `.gemini/` (#80)
@@ -43,6 +53,9 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - Repositories: a permission rule or hook that guards `gh pr merge` catches `lifecycle merge` too, under any path (#74)
 - Repositories: a guard on `lifecycle release` catches it under any path, as one on `lifecycle merge` does (#74)
 - Repositories: a refusal message or doc that sends an agent to merge with `gh pr merge` names `lifecycle merge` (#74)
+
+### Removed
+- The lead's own spot-check as a comprehensive review's verification, which the claim check replaces (#86)
 
 ## [0.19.1] — 2026-11-25
 

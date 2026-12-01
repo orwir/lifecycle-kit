@@ -43,7 +43,8 @@ gap a project finds in a guide is filed with `lifecycle gap`, by `task_review.md
   the same rounds whether the work rides a PR or lands on the integration branch.
 - **`review_machinery.md`** — what every comprehensive review shares: the five kinds,
   the order they run in and when each is due; a parent issue per review; a lead with
-  phase agents in waves; findings and the seven-label severity vocabulary; action items
+  phase agents in waves, each wave's claims checked by a fresh agent; findings with their
+  evidence and the seven-label severity vocabulary; action items
   and how they close; the private route for exploitable findings; the close-out (record
   frozen, issues carry the follow-through) and the Decision register.
 - **`codebase_review.md`** — comprehensive-review template (13 phases, 0–12, in the default

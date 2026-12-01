@@ -168,7 +168,7 @@ The subtraction phase. Evidence first: the usage data from Phase 0's instrumenta
 - **Update the design-language reference** with every pattern decision the review made — the reference is what holds the line afterward, since `AGENTS.md` enforces it on every future UI edit, including the AI-driven ones.
 - **Write CUJ changes back into `vision.md`** — journeys added, retired, or re-scoped. The next review starts from there, not from scratch.
 - **Self-enforcing rules where cheap, one assertion each:** `[bot]` help output lists every registered command; `[cli]` snapshot of `--json` output; `[web]` lint forbidding raw hex outside the token file.
-- **Close every action item** per the machinery — done, filed as a child of the parent issue, left on its checklist, reported privately or not taken — and freeze the document.
+- **Close every action item** per the machinery — done, filed as a child of the parent issue, left on its checklist, reported privately or not taken — then write the conclusion, checked last, and freeze the document.
 
 ## At task time
 

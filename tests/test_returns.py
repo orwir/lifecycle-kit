@@ -1,22 +1,65 @@
-"""The two reviewer returns in task_review.md, the plan return and the return packet, are two
+"""The reviewer's packets and returns, and the findings they read.
+
+The two reviewer returns in task_review.md, the plan return and the return packet, are two
 copies of one format: the required count where a verdict stood, then each finding as a block
 whose evidence is marked `seen` or `inferred`. A copy that drifts back to a verdict or a table
-row, or loses a line of the block, is caught here."""
+row, or loses a line of the block, is caught here. So is a packet whose template the reviewer
+agents do not dispatch on, a claim-check return whose verdicts and what each does part ways,
+and a comprehensive review's findings table that loses its evidence or its checklist's columns."""
 
 import re
 from pathlib import Path
 
 import pytest
 
-TASK_REVIEW = Path(__file__).resolve().parents[1] / "method" / "task_review.md"
+ROOT = Path(__file__).resolve().parents[1]
+TASK_REVIEW = ROOT / "method" / "task_review.md"
+MACHINERY = ROOT / "method" / "review_machinery.md"
+REVIEWERS = [
+    ROOT / "agents" / "reviewer.md",
+    ROOT / "antigravity" / "agents" / "lifecycle-reviewer.md",
+]
 HEADER = re.compile(r"^[A-Z]\d+ · <severity> · <[^>]+>$")
 BLOCK = ("Claim: <", "Evidence: <seen | inferred> — <", "Action: <")
+FENCE = "```"
 
 
-def template(text, section):
-    """The first fenced block under a `## <section>` heading."""
-    body = text.split(f"\n## {section}\n", 1)[1].split("\n## ", 1)[0]
-    return body.split("```\n", 2)[1]
+def section_of(text, heading):
+    """A section's lines, from its heading at any level to the next heading outside a fence
+    at that level or above."""
+    lines = text.splitlines()
+    starts = [i for i, line in enumerate(lines) if re.fullmatch(rf"#+ {re.escape(heading)}", line)]
+    assert starts, f"no section headed {heading!r}"
+    level = lines[starts[0]].index(" ")
+    found, fenced = [], False
+    for line in lines[starts[0] + 1 :]:
+        if line.startswith(FENCE):
+            fenced = not fenced
+        elif not fenced and re.match(rf"#{{1,{level}}} ", line):
+            break
+        found.append(line)
+    return found
+
+
+def fences(lines):
+    """The fenced blocks among a section's lines, each as its lines."""
+    blocks, current = [], None
+    for line in lines:
+        if line.startswith(FENCE):
+            if current is None:
+                current = []
+            else:
+                blocks.append(current)
+                current = None
+        elif current is not None:
+            current.append(line)
+    return blocks
+
+
+def opening(agent):
+    """An agent definition's text after its front matter, up to its first section."""
+    text = agent.read_text(encoding="utf-8")
+    return text.split("\n---\n", 1)[1].split("\n## ", 1)[0]
 
 
 def problems(block):
@@ -43,7 +86,8 @@ def problems(block):
 
 @pytest.mark.parametrize("section", ["Plan return", "Return packet"])
 def test_each_return_opens_with_the_required_count_and_holds_findings_as_blocks(section):
-    assert problems(template(TASK_REVIEW.read_text(encoding="utf-8"), section)) == []
+    form = fences(section_of(TASK_REVIEW.read_text(encoding="utf-8"), section))[0]
+    assert problems("\n".join(form)) == []
 
 
 def test_a_verdict_a_table_row_or_a_block_missing_its_evidence_is_caught():
@@ -61,3 +105,38 @@ def test_a_verdict_a_table_row_or_a_block_missing_its_evidence_is_caught():
         "Required: none\n\nR1 · <severity> · <path:line>\nClaim: <x>\nEvidence: <x>\nAction: <x>\n"
     )
     assert problems(unmarked) == ["the block under line 3 lacks claim, evidence and action"]
+
+
+def test_the_findings_table_carries_evidence_and_the_checklist_names_its_columns():
+    text = MACHINERY.read_text(encoding="utf-8")
+    form = fences(section_of(text, "Per-phase format"))[0]
+    header = next(line for line in form if line.startswith("| # |"))
+    columns = [cell.strip() for cell in header.strip("|").split("|")]
+    checklist = "\n".join(section_of(text, "Conventions checklist"))
+    named = re.search(r"Findings are table rows \(([^)]+)\)", checklist).group(1)
+    assert "Evidence" in columns
+    assert [cell.strip() for cell in named.split("/")] == columns
+
+
+PACKETS = [
+    (TASK_REVIEW, "Plan packet"),
+    (TASK_REVIEW, "Hand-off packet"),
+    (MACHINERY, "Claim check"),
+]
+
+
+@pytest.mark.parametrize(("guide", "heading"), PACKETS, ids=[h for _, h in PACKETS])
+def test_every_packet_the_reviewer_takes_opens_a_template_in_the_method(guide, heading):
+    first = fences(section_of(guide.read_text(encoding="utf-8"), heading))[0][0]
+    label = first.split(":", 1)[0] + ":"
+    for agent in REVIEWERS:
+        assert f"`{label}`" in opening(agent), f"{agent.name} does not dispatch on {label}"
+
+
+def test_the_claim_check_return_gives_each_claim_one_of_four_verdicts():
+    check = section_of(MACHINERY.read_text(encoding="utf-8"), "Claim check")
+    returned = fences(check)[1]
+    verdicts = [line.split(" · ")[1] for line in returned]
+    acted = [m.group(1) for line in check if (m := re.match(r"- \*\*([a-z ]+):\*\*", line))]
+    assert verdicts == acted == ["true", "partly true", "false", "unverifiable"]
+    assert all(" — " in line for line in returned if " · true · " not in line)

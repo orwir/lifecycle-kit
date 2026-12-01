@@ -235,7 +235,8 @@ breached.
 - **Decision register** — the plan's last section, per the shared machinery: competing directions
   the maintainer hasn't picked are rows there, not prose under a heading of the pass's own invention.
 - **Close every action item** per the machinery — deferred surface-conformance work becomes
-  job-sized children of the parent issue — and freeze the document.
+  job-sized children of the parent issue — then write the conclusion, checked last, and freeze
+  the document.
 
 ## At task time
 

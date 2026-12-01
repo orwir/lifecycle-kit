@@ -1,6 +1,6 @@
 # Review machinery
 
-What every comprehensive review shares, whatever it reviews: how a review is tracked and run, the working document, how findings are labelled, how action items close, the private route, the close-out and the Decision register. Written for whoever runs a review and for the maintainer who reads its record. Each kind's guide defines only what differs — its stance, backbone, phases, verdict set and severity translation — plus its *At task time* questions, which a task's work round asks of one diff on the kind's behalf; a task's own plan and work rounds are `task_review.md`, not this.
+What every comprehensive review shares, whatever it reviews: how a review is tracked and run, how its claims are checked, the working document, how findings are labelled, how action items close, the private route, the close-out and the Decision register. Written for whoever runs a review and for the maintainer who reads its record. Each kind's guide defines only what differs — its stance, backbone, phases, verdict set and severity translation — plus its *At task time* questions, which a task's work round asks of one diff on the kind's behalf; a task's own plan and work rounds are `task_review.md`, not this.
 
 ## The five kinds
 
@@ -22,20 +22,22 @@ Each kind's guide names its triggers under *When to use*. They are checked, not 
 
 ## How a review runs
 
-**A parent issue first.** Before Phase 0 the review gets a parent issue in the project's tracker, holding its goal, its scope and the working document's path. Its number heads the working document, and everything the review leaves to do hangs off it (*Action items*).
+**A parent issue first.** Before Phase 0 the review gets a parent issue in the project's tracker, holding its goal, its scope, the working document's path and the model family and host that run its claim checks (*Claim check*): the lead asks the maintainer, as it opens the issue, whether another family runs them, and records the session's own where none is named. Its number heads the working document, and everything the review leaves to do hangs off it (*Action items*).
+
+**A question, never a hypothesis.** The request a review runs from may carry the maintainer's hypothesis ("drop the coverage floor"). The parent issue states its goal as the question that hypothesis raises ("does the floor earn its keep?"), and every brief the review writes, a phase agent's or a claim check's, carries that question alone: a review handed a hypothesis tends to conclude it. The document's *Where the request's premise fails* answers the request itself (*Working document*).
 
 **A lead and phase agents.** The session that opens the review leads it: it writes the skeleton and Phase 0, keeps the plan file, and owns everything that spans phases. Each later phase runs as a phase agent — a subagent where the assistant can launch one, a fresh session otherwise — so no single context has to hold the whole review, and independent phases run at the same time.
 
 1. **Skeleton** (the lead). Fill in the phase table (skip phases deliberately; customise the domain phases), take the Phase 0 baseline, write the header.
-2. **Phases** (phase agents, in waves). A phase that reads another phase's output waits for it; the rest of its wave runs in parallel. Each kind's guide names its waves.
+2. **Phases** (phase agents, in waves). A phase that reads another phase's output waits for it, and for that output's claim check; the rest of its wave runs in parallel. Each kind's guide names its waves. Each wave's output passes its claim check before it reaches the maintainer or a later wave (*Claim check*).
 3. **Execution.** Fixes the maintainer authorizes land phase by phase (*Landing fixes*).
-4. **Close-out** (the lead). Re-run the baseline, close every open item, write the ledger, the yield and the register, and freeze the document (*Close-out*).
+4. **Close-out** (the lead). Re-run the baseline, close every open item, write the ledger, the yield and the register, then the conclusion, checked last, and freeze the document (*Close-out*).
 
-**A phase agent's brief** holds everything it needs and nothing of the conversation: the plan file, the Phase 0 baseline, the project's contract docs, its phase's sub-checks, the questions in priority order, and a stop rule — report as soon as they are answered. It returns the phase's Checks-run block, findings and proposed action items in the per-phase format, and nothing else.
+**A phase agent's brief** holds everything it needs and nothing of the conversation: the plan file, the Phase 0 baseline, the review's question, the project's contract docs, its phase's sub-checks, the questions in priority order, and a stop rule — report as soon as they are answered. It returns the phase's Checks-run block, findings and proposed action items in the per-phase format, and nothing else.
 
-**What the lead keeps.** Phase agents analyse; the lead verifies and synthesizes. It spot-checks every load-bearing claim before the phase enters the plan, surfaces each phase to the maintainer, and writes what crosses phases: cross-phase blocks, decision shapes, the ledger and the register.
+**What the lead keeps.** Phase agents analyse, and the lead synthesizes: it launches each wave's claim check, acts on its return, surfaces each phase to the maintainer, and writes what crosses phases: cross-phase blocks, decision shapes, the ledger, the register and the conclusion. It verifies nothing on its own word: whoever wrote a claim, a phase agent or the lead, the claim check reads it in a context that did not make it.
 
-**A time box per wave.** Parallel agents spend in a burst, so the lead states how many agents and how long before launching a wave. An agent still running at its time box reports what it has, with the gaps marked unverified. A return too speculative or too broad to act on is not salvaged: rerun the phase with a tighter brief (named files, one question).
+**A time box per wave.** Parallel agents spend in a burst, so the lead states how many agents, the claim check among them, and how long before launching a wave. An agent still running at its time box reports what it has, with the gaps marked unverified. A return too speculative or too broad to act on is not salvaged: rerun the phase with a tighter brief (named files, one question).
 
 **Pickup.** A phase that runs in a later session starts from the plan file, the Phase 0 baseline and the contract docs — never from an earlier conversation. Findings and decisions go into the plan, not into the chat.
 
@@ -51,9 +53,46 @@ Every kind's Phase 0 reads, before anything changes:
 - **The latest review of each other kind:** its parent's open children and leftovers, read so this review neither repeats nor contradicts them.
 - **The register rows** of the latest review of each kind: its Open rows and its Accepted-risk rows whose trigger has not fired, copied into this plan's register with their origin. A fired trigger reopens its row, and an answer recorded on that review's parent issue since its close-out takes the place of the frozen row's status.
 - **The `Watch:` lines** tasks have landed (`git log --grep "Watch:"`), each a trigger nothing had met when it was written (`task_review.md` § Developer rules): each one this review's surface meets is checked as an Accepted-risk row's trigger is. One that has fired is a finding of this review; one that has not waits for the next; one a later issue or commit settled is passed over.
+- **The open issues in the review's scope:** a finding one of them already covers cites it, and a severity weighs what it records of production, which the code alone does not show.
 - **The project's contract docs**, plus whatever the kind's own ground-rules read names.
 
 A review document from before this machinery has no parent issue: its open `[ ]` and `[DEFERRED]` items count as its parent's leftovers, and its yield is read from its findings tables.
+
+### Claim check
+
+What a review found is checked in a context that did not make it. An author's own check reads inside the frame its brief and its reading set, so a misread intent, a guessed cause or a headline that runs past its table survives it.
+
+**When.** Once per wave, as its phases return, before the wave's output reaches the maintainer or a later wave that reads it, Phase 0's findings going with the first wave's; once more at close-out, on the conclusion and *Where the request's premise fails* (*Close-out*). Each counts in its wave's time box.
+
+**Who.** A fresh agent with no author context, read-only (`task_review.md` § Reviewer rules, its first rule), launched as the kit's review skill launches its reviewers (its step 2, in `skills/review/SKILL.md` in the folder `lifecycle where` prints): the kit's reviewer agent, which takes this packet, where the kit is installed, and otherwise a subagent or a fresh session given the reviewer's definition above the packet. It runs on the model family the parent issue records. Where that is another family than the session's, the lead writes each packet to a file outside the tree and gives the maintainer its path and one line for a fresh session on the host that offers the family: launch the kit's reviewer agent with this file's packet as its task, and print its return whole. The maintainer pastes the return back. A second family does not share the author's blind spots. Where that family's limits bind, the packet carries only the load-bearing claims: those a `Real bug`, `Drift` or `Decision pending` row, an action item or the conclusion rests on.
+
+**The packet:** claims with coordinates, never the author's reasoning or the conversation, and self-contained. Fixes land between waves, so each claim is read at the commit it was made at, not on the tree as it stands.
+
+```
+Claim check: <kind> review, <wave <k> | close-out>
+Document: <the working document's path>, <at <commit> | uncommitted>
+Read at: <the commit the wave's claims were read at | at close-out, the commit each held row was read at, by its wave>
+Question: <the review's question, as the parent issue states it>
+Claims: <each by its id: the finding rows, the verdict rows that map to a label other than Acceptable, the Snapshot counts, the action items' fix directions, the claims in the output a later wave reads | the sentences of the conclusion and of Where the request's premise fails, numbered>
+```
+
+**The return:** one line per claim, and nothing before or after it. The checker reads each source at the packet's *Read at* commit (`git show <commit>:<path>`), and a close-out sentence against the document's held rows. The source read is a `path:line` at that commit, a commit's sha, an issue's link or the command run; a claim about intent is judged against the commit, ADR or issue that set the line, not against the claim's own quote of it.
+
+```
+<claim id> · true · <the source read>
+<claim id> · partly true · <the source read> — <the wrong detail, and what is right>
+<claim id> · false · <the source read> — <what the source shows>
+<claim id> · unverifiable · <what was read> — <the run or read that would settle it>
+```
+
+**What holds.** The lead records the return in the phase's *Claim check* block and acts on each line:
+
+- **true:** the claim stands.
+- **partly true:** the row, action item or sentence is corrected to the source.
+- **false:** a row is struck through in its table, with what the source shows, and its action items and decision shapes go; an action item's fix direction alone is rewritten from the source, or the item dropped where none follows from it; a sentence is removed.
+- **unverifiable:** a row, a count or a fix direction stays, marked `unverifiable — <the run or read that would settle it>`, and stays out of the conclusion until a run or a read settles it; a sentence moves to the conclusion's list of what it leaves out. A claim the check did not reach in its time box is marked the same way. The usual case is a count from a run the checker may not repeat, a test suite's or an eval's.
+
+Only what holds enters the conclusion, and the conclusion names each claim it leaves out as unverifiable, with the run or read that would settle it.
 
 ## Landing fixes
 
@@ -69,7 +108,7 @@ An item with one of the plan round's four shapes (`task_review.md` § When it ru
 # {project} — {Kind} Review
 
 Parent issue: #{P}
-Goal: {one line}
+Goal: {one line: the question the review answers, never a hypothesis}
 Scope: {surfaces / source roots in}. Out: {what is deliberately not reviewed, and why}.
 Phases skipped deliberately: {list, or "none"}.
 
@@ -82,6 +121,14 @@ Phases skipped deliberately: {list, or "none"}.
   (findings + suggested changes); it is implemented only once the maintainer authorizes.
 - Broken state between tasks is fine; fix at checkpoints (end of phase or of session).
 - Frozen at close-out; the parent issue carries what follows.
+
+## Conclusion
+
+{Written last, at close-out, from what held; then what it leaves out as unverifiable.}
+
+## Where the request's premise fails
+
+{What the request the review ran from assumed that the evidence does not hold, or "none", with why.}
 ```
 
 ## Surface tags
@@ -100,8 +147,12 @@ One list for every kind. A tagged check applies only to that surface, untagged c
 
 ## Findings
 
-- **Spot-check agent claims before relaying them.** Subagents over-summarise — "X is only used in tests" when X is also imported elsewhere. One verifying check per load-bearing claim before it enters the findings table.
-- **Delegate phases, keep the synthesis.** A phase agent writes its phase's findings; the lead verifies them and writes everything that spans phases (*How a review runs*).
+- **Every finding carries its evidence:** `seen — <the command run, or the text quoted with its path:line>` where a source shows the claim as stated, or `inferred — <the chain it rests on>` where it rests on reasoning, an absence or behaviour at run time, the marks a task's findings carry (`task_review.md` § Return packet). A verdict row carries the same (*Verdict sets*).
+- **A claim about intent quotes its source.** Why a line, a rule or a number exists is quoted from the commit, ADR or issue that set it, with its sha or link (`git log -L`, `git blame`), never read off the code; where no source is found, the claim is `inferred` and names what was searched.
+- **A recommendation reads the decision it would change.** Before an action item changes a line, its phase reads what set it — the ADR, the commit, the issue — and an item that reverses a decision names it and answers its rationale.
+- **A cause no source shows is a hypothesis.** An action item whose finding is `inferred` opens its fix with `Hypothesis:`, and its first step is the check that would confirm it.
+- **A universal claim lists its cases.** "Every", "any", "none" or "only" lists the cases it covers, or names the counterexample it searched for and how.
+- **Delegate phases, keep the synthesis.** A phase agent writes its phase's findings; the claim check verifies them (*Claim check*), and the lead writes everything that spans phases (*How a review runs*).
 - **Numbering.** A finding is numbered per phase (`P3 #5`). An action item gets a kebab-case slug, unique across the plan, that survives into commit messages and issue titles; it cites the findings it addresses (`Addresses P10 #3, #4`).
 - **Severity is a commitment.** Each label changes the default action; pick deliberately.
 - **Unrun is not passed.** A check that could not run (tool missing, credentials absent, service down) is recorded as *unrun* with its reason, never folded into a clean phase.
@@ -125,12 +176,15 @@ One list for every kind. A tagged check applies only to that surface, untagged c
 [Optional — an inventory that is itself evidence: counts, decision tables]
 
 #### Findings (Phase N)
-| # | Finding | Location | Severity |
-|---|---|---|---|
-| 1 | One-sentence summary; a follow-up sentence if the row needs it. | `path:line` (link) | **Severity** |
+| # | Finding | Location | Evidence | Severity |
+|---|---|---|---|---|
+| 1 | One-sentence summary; a follow-up sentence if the row needs it. | `path:line` (link) | seen — `git grep -n X` finds it only here | **Severity** |
 
 #### Action items (Phase N)
 - [ ] **`slug-name`** — Short title. Addresses #1. Concrete edits with paths; acceptance criteria when non-obvious.
+
+#### Claim check (Phase N)
+- The return's line per claim, then what it did: stands · corrected · struck · unverifiable.
 
 What can go: {one line}
 ```
@@ -155,7 +209,7 @@ An accepted risk is not an `Acceptable` finding: it is a register row with a rev
 
 The labels are categories, not numbers. A ledger or a fix list sorts by label, then — where the kind records it — by how often the problem is met: a journey's frequency, a file's change rate, a request kind's share of traffic.
 
-**Verdict sets.** An inventory phase gives each row a verdict — keep, merge, remove and the like — instead of a free-form finding. Each kind's verdict set maps every verdict to one of the labels above in a *Maps to* column, so a verdict row sorts and acts like any other finding.
+**Verdict sets.** An inventory phase gives each row a verdict — keep, merge, remove and the like — instead of a free-form finding. Each kind's verdict set maps every verdict to one of the labels above in a *Maps to* column, so a verdict row sorts and acts like any other finding. It carries its evidence like one, in an *Evidence* column beside the verdict, and a row whose verdict maps to a label other than `Acceptable` goes to the claim check (*Claim check*).
 
 ## Action items
 
@@ -209,9 +263,10 @@ The last phase of every kind. Each kind adds its own steps before these (a re-wa
 - **Delta table** against the Phase 0 baseline, every delta explained. The kind defines the metrics.
 - **Simplification ledger.** Every removal and collapse from every phase in one ranked table: slug, what it removes, state. The top items not done this time are surfaced as decision shapes with register rows, so the maintainer leaves knowing the biggest simplifications even when none ship now. An empty ledger means the review didn't look; if that is truly the state of the surface, write the sentence saying so — never omit the section.
 - **Every action item closed** in one of its states, with the parent issue's children filed and its checklist written.
-- **Per-phase yield:** one line per phase with its findings by label and its unrun checks. The next review of the same kind reads it to choose where to read deep.
+- **Per-phase yield:** one line per phase with its findings by label, its unrun checks, and its claim check's count: the claims checked, then those corrected, struck and left unverifiable, naming the model family that checked. The next review of the same kind reads it to choose where to read deep, and whether the claim check pays.
 - **Task-time yield:** the findings one change introduced, counted by the *At task time* question that should have caught them in that change's work round, and the classes no question covers. A finding counts against a question only when the repository's wiring would have launched that question's lens for the change; one that never reached its lens is a wiring fix, not a new question. A class no question covers that this review and the last of its kind both met gets a question in the kind's *At task time* (*Updating a guide*). The next review reads the count against its own: a falling one means the work round is catching them.
 - **Decision register**, filled as the document's last section.
+- **Conclusion**, written last, under the header: only what held in the claim checks, then each claim it leaves out as unverifiable, with the run or read that would settle it. Every number in it appears in a table of the document, and a universal claim lists its cases or names the counterexample it searched for. *Where the request's premise fails* is written beside it, and both go through the close-out claim check before the freeze (*Claim check*).
 - **Freeze.** The document is not edited after close-out.
 
 ## Decision register
@@ -244,15 +299,16 @@ Rules:
 
 Before a phase or the review closes:
 
-- [ ] The header names the parent issue, the scope (in / out) and the phases deliberately skipped.
-- [ ] Phase 0 absorbed the leftovers and open children of the last review of its kind, and closed that review's parent.
-- [ ] Findings are table rows (# / Finding / Location / Severity), numbered per phase and labelled from the seven; every verdict row maps to a label.
+- [ ] The header names the parent issue, the goal as a question, the scope (in / out) and the phases deliberately skipped.
+- [ ] Phase 0 absorbed the leftovers and open children of the last review of its kind, closed that review's parent, and read the open issues in scope.
+- [ ] Findings are table rows (# / Finding / Location / Evidence / Severity), numbered per phase and labelled from the seven; every verdict row maps to a label and carries its evidence.
+- [ ] A claim about intent quotes its source; a fix on an inferred cause opens with `Hypothesis:`.
 - [ ] Every sub-check has a Checks-run line: clean, finding, unrun with its reason, or n/a.
 - [ ] Every phase has its written "what can go?" line.
 - [ ] Action items are checkboxes keyed by unique slugs; letter-shaped ones offer `(A) / (B) / (C)` with a recommendation and have a register row.
 - [ ] Cross-phase blocks sit in the blocking phase.
-- [ ] Subagent claims were spot-checked before entering the findings.
-- [ ] At close-out every item is DONE, FILED, LEFT IN the parent, REPORTED PRIVATELY or NOT TAKEN; the ledger, the per-phase yield, the task-time yield and the register are written; nothing exploitable is in the document.
+- [ ] Each wave's output passed its claim check before the maintainer or a later wave read it, and each phase's *Claim check* block records the return.
+- [ ] At close-out every item is DONE, FILED, LEFT IN the parent, REPORTED PRIVATELY or NOT TAKEN; the ledger, the per-phase yield, the task-time yield, the register, the conclusion and *Where the request's premise fails* are written, the last two checked; nothing exploitable is in the document.
 - [ ] File and line references are links (`[path:line](path#L123)`); line anchors are fine in a frozen record.
 
 ## Updating a guide

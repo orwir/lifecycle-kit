@@ -568,7 +568,7 @@ Phases 6, 7..N, N+1 and N+3 don't get full sections; write their detail at picku
 
 ## Closing out (Phase 12)
 
-The machinery's close-out applies — delta table, ledger, every item closed, per-phase yield, register, freeze (`review_machinery.md` § Close-out). The code review adds three steps before it.
+The machinery's close-out applies — delta table, ledger, every item closed, per-phase yield, register, the conclusion last, freeze (`review_machinery.md` § Close-out). The code review adds three steps before it.
 
 ### 12.1 Self-enforcing rules
 
