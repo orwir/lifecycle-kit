@@ -82,6 +82,15 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - An agent handing back an idea's work says where it stands, what still runs and what waits on its person (#82)
 - The release skill's stop runs `lifecycle unreleased` and moves the entries it names into the release (#56)
 - The CONTRIBUTING template's release review reads `lifecycle unreleased` on the commit it reviews (#56)
+- The full suite runs in the gate and in CI, not again in the pre-push hook, wherever the kit's skills make the pushes (#45)
+- The pre-push hook keeps the suite only where people push to the integration branch by hand (#45)
+- A repository's gate runs everything its CI runs on the tree, never only what its git hooks run (#45)
+- The complete skill runs the gate on a tree it rebased after a refused push, before it pushes again (#45)
+- The complete skill runs the gate again when a commit hook's fix changed a file, before it pushes (#45)
+- The release skill runs the gate on each commit it makes before pushing it (#45)
+- The complete skill puts the project's environment on `PATH` only for a hook that runs tools from `PATH` (#45)
+- Repositories: the gate runs the suite and any floor before the pre-push hook drops them, where the skills push (#45)
+- Repositories: a CI workflow that ran the suite through the pre-push hook runs the suite's own command instead (#45)
 
 ### Removed
 - The lead's own spot-check as a comprehensive review's verification, which the claim check replaces (#86)

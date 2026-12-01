@@ -1,4 +1,5 @@
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -377,3 +378,76 @@ def test_the_kickstart_names_the_pr_verification_by_its_proof():
     described = flat(section(read(METHOD / "project_kickstart.md"), "### PR template"))
     assert "checklist" not in described
     assert "Verification (what ran, what was checked by hand, what was not run)" in described
+
+
+# What CI runs, one pattern per command, whatever pins ruff: the gate runs each too (#45).
+CI_CHECKS = (
+    r"ruff\S* check tools tests",
+    r"ruff\S* format --check tools tests",
+    r"pytest",
+    r"plugin validate",
+)
+
+
+def test_the_kits_gate_runs_what_ci_runs_and_its_push_hook_runs_no_suite():
+    """The hook's suite read the tree the gate had just passed, so it found nothing new."""
+    gate = tomllib.loads(read(ROOT / ".lifecycle.toml"))["gate"]["commands"]
+    ci = read(ROOT / ".github" / "workflows" / "ci.yml")
+    for check in CI_CHECKS:
+        assert re.search(check, ci), check
+        assert [command for command in gate if re.search(check, command)], check
+    hook = read(ROOT / ".githooks" / "pre-push").splitlines()
+    assert [line for line in hook if "pytest" in line and not line.startswith("#")] == []
+
+
+# Claims that the push hook runs the suite or the gate, or that a gate comes from the hooks.
+HOOK_OWNS_THE_SUITE = (
+    "the pre-push hook runs the gate",
+    "are the push hook's",
+    "the pre-push stage is the local ci gate",
+    "the gate its git hooks or ci run",
+    "fail the *push*",
+    "the hook is the mechanical gate",
+    "`.pre-commit-config.yaml` for the local gate",
+)
+
+
+def test_no_kit_text_has_the_push_hook_own_the_suite_or_set_the_gate():
+    """Where the skills make the pushes, the suite is the gate's and CI's, never the hook's."""
+    texts = [*METHOD.glob("*.md"), *SKILLS.glob("*/SKILL.md"), ROOT / "docs" / "guide.md"]
+    found = [
+        (path.name, claim)
+        for path in texts
+        for claim in HOOK_OWNS_THE_SUITE
+        if claim in flat(read(path)).lower()
+    ]
+    assert found == []
+
+
+def test_the_complete_skill_runs_the_gate_on_a_rebased_tree_before_each_push_again():
+    """With no suite in the hook, a rebased tree is read by no one before its push."""
+    land = flat(section(read(SKILLS / "complete" / "SKILL.md"), "## 4. Land"))
+    refused = land.split("A push refused because the branch moved", 1)[1].split(" Then ", 1)[0]
+    gate = refused.index("the gate")
+    assert refused.index("rebase") < gate < refused.index("push", gate)
+    # And on every refusal, not only the first.
+    assert re.search(r"\b(each|every|any) (further )?refusal\b", refused)
+
+
+def test_the_complete_skill_runs_the_gate_again_after_a_hook_fix_before_the_push():
+    """A commit hook's fix is an edit no gate read, and the push hook may run no suite."""
+    commit = section(read(SKILLS / "complete" / "SKILL.md"), "## 3. Commit")
+    fix = flat(next(step for step in commit.split("\n") if "failing hook" in step))
+    assert "the gate" in fix
+
+
+def test_the_release_skill_runs_the_gate_on_each_commit_before_its_push():
+    """The release commit, a commit on top and a hotfix's merge went out read by the hook."""
+    skill = read(SKILLS / "release" / "SKILL.md")
+    lines = skill.splitlines()
+    prepare = next(line for line in lines if "**The checklist's prepare steps:**" in line)
+    moved = next(line for line in lines if line.startswith("- *The branch moved*"))
+    hotfix = skill.split("3. **A hotfix branch lands.**", 1)[1].split("4. **", 1)[0]
+    for site in (prepare, moved, hotfix):
+        lowered = flat(site).lower()
+        assert "the gate" in lowered and lowered.index("the gate") < lowered.index("push")

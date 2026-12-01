@@ -592,7 +592,7 @@ Phases 6, 7..N, N+1 and N+3 don't get full sections; write their detail at picku
 **Phase N+3 — operations & deployment:**
 
 - Dockerfile against the kickstart essentials: pinned base, deps layer-cached from the lockfile, non-root, `HEALTHCHECK`.
-- CI workflows vs local hooks still running identical commands — the local==CI promise rots quietly.
+- CI workflows vs the gate and the local hooks together still running identical commands: the gate running everything CI runs on the tree (CI's scan of commits aside), each check a hook shares with CI running CI's own command (the commit stage's hygiene checks and staged-diff scan aside), the suite in the pre-push hook only where people push to the integration branch by hand (`project_kickstart.md` § Pre-commit: local == CI) — the local==CI promise rots quietly.
 - Backup cron firing *and the restore tested* — a job that runs is not evidence the backup works.
 - Compose resource limits still sane against current memory reality.
 

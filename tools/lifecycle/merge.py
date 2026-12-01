@@ -10,7 +10,7 @@ code. The branch on GitHub goes only where it still points at the pull request's
 just before the delete, so a commit pushed after the merge stays; one pushed in the moment
 between that read and the delete is not guarded, since the API's delete takes no expected
 commit. It goes through GitHub's API, as gh's own deletion does: a ``git push --delete``
-would run the repository's pre-push hook, its whole gate in a repository on the kit. A local
+would run the repository's pre-push hook, the whole suite where it keeps one there. A local
 branch goes only where its tip is that head: directly where no checkout holds it, after a
 switch to the base branch where the primary checkout this runs in holds it, and never a
 linked worktree's, which stays with its worktree: tidy keeps a squash-merged worktree, so

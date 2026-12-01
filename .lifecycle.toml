@@ -11,7 +11,15 @@ owner = "orwir"
 number = 17
 
 [gate]
-commands = [".githooks/pre-push"]
+# Everything CI runs, save its check off Windows that the scripts keep their executable bit.
+# The pre-push hook runs only the two ruff checks: the skills run this gate on the tree
+# before they push, and CI reads the pushed commit.
+commands = [
+  "ruff check tools tests",
+  "ruff format --check tools tests",
+  "python -m pytest tests -q -p no:cacheprovider",
+  "claude plugin validate . --strict",
+]
 # {root} is a worktree of the base, {tests} the new tests as pytest node ids under it.
 targeted = "python -m pytest -q -p no:cacheprovider --rootdir {root} {tests}"
 

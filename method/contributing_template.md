@@ -15,8 +15,10 @@ kit's
 
 1. Clone and install dependencies: `{{SETUP_CMD}}` ({{e.g., `uv sync`, `npm install`}}).
 2. Install the git hooks: `{{HOOK_INSTALL_COMMAND}}` ({{e.g., `pre-commit install
-   --hook-type pre-commit --hook-type pre-push`}}). Non-negotiable — the pre-push
-   stage is the local CI gate. Install each tool the hooks call that the hook
+   --hook-type pre-commit --hook-type pre-push`}}). Non-negotiable — the hooks run
+   CI's fast checks before each commit and push, and the suite too where people
+   push to the integration branch by hand (*Tests and quality gates* in
+   [AGENTS.md](AGENTS.md)). Install each tool the hooks call that the hook
    manager does not install itself: {{TOOLS_THE_HOOKS_CALL}} ({{e.g., `gitleaks`}}).
    A hook that finds one missing says its check did not run.
 3. Copy `.env.example` → `.env` and fill the values (the comments in

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# The kit's gate, the same steps CI runs: lint, format, tests, the plugin manifests.
+# The kit's fast checks before a push: lint and format on the whole tree. The suite and the
+# plugin manifests are the gate's (gate.commands in .lifecycle.toml), which the skills run on
+# the tree before they push, and CI's, which reads the pushed commit.
 set -e
 # The checkout being pushed, not the hook's own folder: core.hooksPath may point every
 # worktree at one checkout's .githooks.
 root="$(git rev-parse --show-toplevel)"
 ruff check "$root/tools" "$root/tests"
 ruff format --check "$root/tools" "$root/tests"
-python -m pytest "$root/tests" -q -p no:cacheprovider
-claude plugin validate "$root" --strict

@@ -13,7 +13,7 @@ Upstream of this playbook sits `idea_gauntlet.md` (beside it in the kit): the ga
 Three principles drive every decision below. When in doubt, return to these.
 
 1. **Single source of truth.** Every fact — version number, deployed SHA, release notes, tracked work, runtime config — lives in exactly one place. Other places *read* it; they never restate it. A version string duplicated across four files is three bugs waiting to happen.
-2. **Local mirrors CI.** The pre-push hook runs the same commands CI runs. "Passes on my machine" stops being a failure mode. If a check only runs in CI, contributors discover failures late and react by retrying, not fixing.
+2. **Local mirrors CI.** Every check CI runs on the tree also runs locally before the push: the git hooks run the fast ones, and the gate, which the task workflow runs on the tree before it lands, runs all of them, the full suite among them; where people push to the integration branch by hand, the pre-push hook runs the suite too. CI's secret scan of commits has its local twin in the commit hook's scan of what is staged. "Passes on my machine" stops being a failure mode. If a check only runs in CI, contributors discover failures late and react by retrying, not fixing. CI still reads what no local run can, a clean checkout on a fresh resolve of the dependencies, so its run on each push is read too.
 3. **Documentation layered by audience.** A user wants to install the thing. A contributor wants to change the thing. A future-you wants to remember *why*. Each audience gets its own file in its own place. Mixing them produces a README no one finishes reading.
 
 Everything else — branching, release process, CI layout, folder structure — is just these three principles applied to a specific problem.
@@ -57,10 +57,11 @@ project/
 
 ### Day-zero guardrails
 
-Before your first commit lands, wire up a local hook config that runs the same checks as CI. The principle (covered in depth in *Pre-commit: local == CI* later in this doc) is that identical commands run at every layer — editor, local git hook, CI — so a check passing locally means it passes CI. Two stages, distinct loops:
+Before your first commit lands, wire up a local hook config and a gate that between them run the same checks as CI. The principle (covered in depth in *Pre-commit: local == CI* later in this doc) is that identical commands run at every layer — editor, local git hook, the gate, CI — so a check passing locally means it passes CI, short of what only a clean checkout shows. Two hook stages, distinct loops, and the gate:
 
 - **Commit-stage (fast loop, changed files only):** linter, formatter, trailing-whitespace / config-file (YAML / TOML / JSON) sanity checks, large-file guard, **secret scan** (e.g. gitleaks). Should add no perceivable latency to `git commit`.
-- **Push-stage (CI-parity gate, full tree):** linter and formatter re-run on the **entire source tree** (not just changed files), the type checker if the project uses one, the **full test suite**, and, where the testing profile keeps a coverage floor (*Record a testing profile*), the **same threshold CI enforces**. If a project skips that threshold in the hook, the floor isn't actually enforced — CI catches it minutes later, after the push has already landed and the assistant has moved on.
+- **Push-stage (fast, full tree):** linter and formatter re-run on the **entire source tree** (not just changed files), and the type checker if the project uses one. Where people push to the integration branch by hand, outside the kit's skills, it runs the gate's suite and floor too, so no hand push goes out unread.
+- **The gate (CI parity, full tree):** everything CI runs on the tree — the push stage's checks, the **full test suite**, and, where the testing profile keeps a coverage floor (*Record a testing profile*), the **same threshold CI enforces** — as the commands `AGENTS.md` and `.lifecycle.toml` name as the gate. CI's secret scan of commits (*CI/CD recipe*) stays CI's: an uncommitted tree has no commits to scan, and the commit stage scans what is staged. The task workflow runs it before the work round, and again before it lands wherever an edit followed that run, so where the kit's skills make the pushes, the suite runs there and in CI, not a second time in the hook on the tree the gate just read. If the gate skips that threshold, the floor isn't actually enforced — CI catches it minutes later, after the push has already landed.
 
 The exact tools depend on language (lint/format/test-runner names differ across Python, Go, Rust, TypeScript, Swift, etc.), but the *category list above* is constant. Get all of it in place before the first feature commit — retrofitting hooks after dozens of commits means a noisy "fix everything" pass, which discourages the cleanup that's the whole point.
 
@@ -111,7 +112,7 @@ Every new project should have these on day zero. Each one has a single job; resi
 | Package manifest (`pyproject.toml`, `package.json`, `go.mod`, …) | Dependencies, tooling config, linter/formatter rules, **the version number**.                                                                        | Build, deps, version        |
 | `Dockerfile`                                                     | How to build a runnable container image.                                                                                                             | Build recipe                |
 | `docker-compose.yml`                                             | How the container runs in context (volumes, network, sidecars, resource limits).                                                                     | Runtime topology            |
-| `.pre-commit-config.yaml`                                        | Local hooks mirroring CI.                                                                                                                            | Local quality gate          |
+| `.pre-commit-config.yaml`                                        | Local git hooks: the fast checks CI runs, and the suite too where people push to the integration branch by hand.                                     | Local hooks                 |
 
 ### The version number lives in exactly one file
 
@@ -153,14 +154,14 @@ For non-service projects, the equivalent is a `--version` flag (CLI), an About d
 
 One long-lived branch, `main`, and two events kept apart: a task **lands** on `main`, and nothing deploys; a **release** is a version-bump commit on `main`, reviewed, then shipped by the release workflow, which creates the tag `v<version>`. Short-lived branches come off `main` and go back into it.
 
-- **`main`** — the default branch on GitHub, where every task lands, and the record of every release: its tags are what shipped, and after `git fetch --tags` (the release workflow makes the tags on GitHub), `git log $(git describe --tags --abbrev=0)..main` is what has not. **The pre-push hook runs the same lint + test gate as CI before any push lands**, so it is safe to commit directly here; CI re-runs on every push to `main` and on PRs as a backstop.
+- **`main`** — the default branch on GitHub, where every task lands, and the record of every release: its tags are what shipped, and after `git fetch --tags` (the release workflow makes the tags on GitHub), `git log $(git describe --tags --abbrev=0)..main` is what has not. **The same lint + test gate as CI runs locally before any push lands** — the gate the task workflow runs, or the pre-push hook where people push to the integration branch by hand — so it is safe to commit directly here; CI re-runs on every push to `main` and on PRs as a backstop.
 - **feature branches** — optional, branched from `main`, named by the AGENTS template's prefixes. Used only when the change warrants them (see below).
 - **hotfix branches** — `hotfix/<name>`, cut from the last release's tag when a production fix cannot wait for what `main` holds (*Release process*).
 - **Commit messages** — [Conventional Commits](https://www.conventionalcommits.org/), whose conventions the AGENTS template states: squash-merge titles inherit their quality from them.
 
 ### Pick the flow that matches the situation
 
-Your default flow depends on team size and the nature of the work. For a **solo developer (especially one working through AI assistants)**, most work should land on `main` directly — the PR ceremony is pure overhead when there's nobody else to review and the pre-push hook already runs the same gate as CI: lint, the tests and any coverage floor. For a **team or open-source project**, feature branches become the default because the PR *is* the review surface.
+Your default flow depends on team size and the nature of the work. For a **solo developer (especially one working through AI assistants)**, most work should land on `main` directly — the PR ceremony is pure overhead when there's nobody else to review and the same gate as CI already runs locally before each push: lint, the tests and any coverage floor. For a **team or open-source project**, feature branches become the default because the PR *is* the review surface.
 
 Either way, feature branches remain the right call for specific kinds of work, and automating them brings the cost down to near zero.
 
@@ -175,9 +176,9 @@ git pull
 git push
 ```
 
-The pre-push stage of the local hook config runs the identical lint, format-check, and test commands (with any coverage floor the testing profile keeps) that CI runs, so every push has already cleared the CI gate locally. CI itself re-runs on the push as a backstop. A push ships nothing: a release goes out only through the release workflow, dispatched on a reviewed commit (*Release process*). Broken commits on `main` are a fix-forward or `git revert` problem, not a crisis — nothing is deployed.
+The gate runs the identical lint, format-check, and test commands (with any coverage floor the testing profile keeps) that CI runs, on the tree before it is pushed: the kit's skills run it before the work round, before they land, and again on a tree rebased when a push is refused. So every push the skills make has already cleared the CI gate locally, and the pre-push hook keeps the fast checks rather than running the suite a second time on the tree the gate just read; where people push to the integration branch by hand, the hook runs the suite too. CI itself re-runs on the push, and the kit's complete skill waits on that run and holds the task when it fails: CI alone reads a clean checkout on a fresh resolve, which catches the dependency breaks every local run passes. A push ships nothing: a release goes out only through the release workflow, dispatched on a reviewed commit (*Release process*). Broken commits on `main` are a fix-forward or `git revert` problem, not a crisis — nothing is deployed.
 
-The hook is the mechanical gate; the read is the two review rounds of `task_review.md` (beside this playbook in the kit), by reviewers with no author context, so what a gate cannot check is read before the maintainer reads anything.
+The gate is the mechanical check; the read is the two review rounds of `task_review.md` (beside this playbook in the kit), by reviewers with no author context, so what a gate cannot check is read before the maintainer reads anything.
 
 ### Feature-branch flow (escape hatch for riskier work)
 
@@ -365,16 +366,18 @@ CodeQL catches the "I accidentally introduced a SQL injection" class of bugs wit
 
 ## Pre-commit: local == CI
 
-Pre-commit hooks are wasted potential if they run different commands than CI. Make them identical.
+Pre-commit hooks are wasted potential if they run different commands than CI. Make them identical: each check the hooks share with CI runs CI's own command, and the gate runs everything CI runs on the tree. The commit stage's hygiene checks (whitespace, config files, large files) and its scan of the staged diff are its own, outside that rule, and CI's scan of commits (*CI/CD recipe*) is CI's, outside the gate.
 
 Two stages:
 
-| Stage                          | What runs                                                                                          | Why                                                                               |
-| ------------------------------ | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `pre-commit` (on `git commit`) | Fast things: lint, format, trailing whitespace, YAML check, large-file check, **secret scanning**. | Keeps the commit loop snappy. Catches obvious problems before they enter history. |
-| `pre-push` (on `git push`)     | Slow things: **full test suite, with any coverage floor CI enforces**.                             | CI should be a backstop, not the first time tests run.                            |
+| Stage                          | What runs                                                                                                                                                                  | Why                                                                                                                 |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `pre-commit` (on `git commit`) | Fast things: lint, format, trailing whitespace, YAML check, large-file check, **secret scanning**.                                                                         | Keeps the commit loop snappy. Catches obvious problems before they enter history.                                   |
+| `pre-push` (on `git push`)     | Whole-tree things: lint, format check, type check; the **full test suite, with any coverage floor CI enforces**, only where people push to the integration branch by hand. | Where the kit's skills push, the gate ran the suite on this tree just before, and CI reads the pushed commit after. |
 
-**Keep the push gate fast.** Every push pays its wall time. Run the suite across worker processes (pytest-xdist, Jest's workers), in CI too with the worker count sized to its runner, and hunt the costs every test pays: a template engine or schema rebuilt per test, a live network call a mock missed.
+**The suite runs once locally per tree.** The gate runs it before the push and CI after; a hook that runs it again on the tree the gate just read adds a full run to every push and finds nothing. Keep it in the pre-push hook only where people push to the integration branch by hand, outside the kit's skills: there the hook is the only local run before the push.
+
+**Keep the gate fast.** Every landing pays its wall time. Run the suite across worker processes (pytest-xdist, Jest's workers), in CI too with the worker count sized to its runner, and hunt the costs every test pays: a template engine or schema rebuilt per test, a live network call a mock missed.
 
 **Clear git's environment where the suite starts.** A git hook exports the variables that let the commands in it find the repository, `GIT_DIR` among them, and from a linked worktree that path is absolute. A test that makes a scratch repository then runs `git init` on the real one, which comes out bare, and every checkout fails far from the cause. Before any test runs, clear what `git rev-parse --local-env-vars` lists, as githooks(5) advises for a hook that runs git elsewhere.
 
@@ -503,7 +506,7 @@ If you use AI assistants to write code (Claude Code, Antigravity, Codex, Cursor,
 
 **The lifecycle kit carries the mechanics.** The method these guides describe ships with its machinery as the lifecycle kit (`orwir/lifecycle-kit`): the guides are served from the installed kit, never copied; the `lifecycle` command brings a repository's templates and settings up to a new release, moves board cards into a column in the order given, at its top or after a card already there, ships a reviewed commit through the release workflow and watches the run, files a gap in a guide where its finder can write, and says what a repository needs before its next task; the kit's skills run the review rounds, the close-out and the release for any agent that loads Agent Skills. A new project turns it on at day zero:
 
-- `.lifecycle.toml` at the root names its integration branch, its board where it keeps one, gate commands, release workflow, its test suite's roots and review lenses — the structured values the skills read. Everything else they need stays in `AGENTS.md`.
+- `.lifecycle.toml` at the root names its integration branch, its board where it keeps one, the gate's commands (everything CI runs on the tree: lint, format, any type check, the suite and any coverage floor, never the hooks' subset), release workflow, its test suite's roots and review lenses — the structured values the skills read. Everything else they need stays in `AGENTS.md`.
 - The kit's upgrade skill makes the first move: it compares any guide named like one of the kit's, runs `lifecycle upgrade --adopt` (which deletes each copy that is the kit's text, keeps the rest for the comparison, and writes `.lifecycle.lock`, the release and the text of each template the repository follows), ports the templates and makes every upgrade step up to the installed release.
 - The agent's adapter: for Claude Code, the kit's marketplace and plugin turned on in the committed `.claude/settings.json`; for Antigravity, the global plugin in `~/.gemini/config/plugins/lifecycle`, by the kit's `docs/guide.md` (*Put a repository on the kit*).
 
@@ -678,7 +681,7 @@ touch .github/ISSUE_TEMPLATE/{bug.md,task.md,config.yml}
 touch .github/workflows/{ci.yml,release.yml}
 # Add codeql.yml only if the repo is public or the org has Code Security
 touch docs/README.md
-touch docs/adr/0001-testing-profile.md   # the testing profile, before the hooks that run it
+touch docs/adr/0001-testing-profile.md   # the testing profile, before the gate and hooks that run it
 
 # 4. First commit — nothing can be pushed before this exists
 git add .
@@ -750,4 +753,4 @@ Things that look like best practice but are overkill for small/solo projects. If
 
 ## Keep a living reference
 
-A playbook stays honest only while it points at something running. Keep at least one deployed project that implements this playbook end-to-end, and when kickstarting a new repo, crib from it directly: `AGENTS.md` for the branching and commit rules, `CONTRIBUTING.md` for the release text, `.github/workflows/` for CI and deploy, `.pre-commit-config.yaml` for the local gate, the issue and PR templates, and `docs/` for the layering. When a newer project improves on the reference, it becomes the new reference — and the improvement gets folded back into this playbook so every future project inherits it.
+A playbook stays honest only while it points at something running. Keep at least one deployed project that implements this playbook end-to-end, and when kickstarting a new repo, crib from it directly: `AGENTS.md` for the branching and commit rules, `CONTRIBUTING.md` for the release text, `.github/workflows/` for CI and deploy, `.pre-commit-config.yaml` for the local hooks, `.lifecycle.toml`'s `[gate]` for the gate, the issue and PR templates, and `docs/` for the layering. When a newer project improves on the reference, it becomes the new reference — and the improvement gets folded back into this playbook so every future project inherits it.

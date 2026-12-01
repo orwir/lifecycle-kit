@@ -32,14 +32,14 @@ A gap this task found in a kit guide was filed by `lifecycle gap` when it was fo
 1. Stage the task's files by name; never `git add -A`.
 2. One Conventional Commit (AGENTS.md § Branching and commits): the body says why, names every decision taken alone with its reason (the plan's `Taken:` and `Taken after go:` lines, the hand-off's and the hand-back's), every departure, every `Watch:` line still standing, each answer to the hand-back and each spend with its amount, and ends `Closes #<issue>` on a tracked task. A fix for an exploitable finding in released code keeps its location and detail out of every public record `task_review.md` § Return packet lists, until its fix ships.
 3. The message goes in a file in a scratch folder outside the tree, passed with `-F`.
-4. A failing hook is fixed at its cause and the commit made again; never `--no-verify`, never amend a pushed commit.
+4. A failing hook is fixed at its cause and the commit made again; never `--no-verify`, never amend a pushed commit. A fix that changed a file runs the gate (§ 1 step 2) again before § 4, since the pre-push hook may run no suite: a red gate stops the batch.
 5. A hook that passed but printed that a check did not run, its tool missing, is no failure: here or at the push, its line is kept for the report (§ 8).
 
 ## 4. Land
 
-Where the shell's interpreter is not the project's, put the project's environment first on `PATH` for the commit and the push: its hooks run its own tools (AGENTS.md § Commands).
+Where a hook runs the project's interpreter or tools from `PATH` (a `language: system` hook, a plain script hook) and the shell's are not the project's, put the project's environment first on `PATH` for the commit and the push (AGENTS.md § Commands); a hook that runs in the hook manager's own environment needs no step.
 
-- **On the integration branch, or a worktree branch whose work lands on it directly:** `git push origin HEAD:<integration>`, or the push AGENTS.md § Task workflow gives in its place. The pre-push hook runs the gate. A push refused because the branch moved: `git fetch origin`, rebase onto `origin/<integration>`, push again; a conflict stops for the maintainer. Then *The primary checkout follows*, and the push's CI, below, on `<integration>`.
+- **On the integration branch, or a worktree branch whose work lands on it directly:** `git push origin HEAD:<integration>`, or the push AGENTS.md § Task workflow gives in its place. A push refused because the branch moved: `git fetch origin`, rebase onto `origin/<integration>`, run the gate (§ 1 step 2) on the rebased tree, and push again only on green; each refusal repeats the fetch, the rebase and the gate, and a conflict or a red gate stops for the maintainer with nothing pushed. Then *The primary checkout follows*, and the push's CI, below, on `<integration>`.
 - **On a `hotfix/<name>` branch:** `git push -u origin <branch>`, then the push's CI, below, on the branch, and nothing more: no PR and no merge. Write § 5's comment, naming the branch and the CI's last line, and skip the rest of §§ 5 to 7: the release reads that CI again and ships the branch, its merge into the integration branch closes the issue by its `Closes #<issue>`, and the release skill runs each step at *Complete* by § 5 step 3, moves the card and deletes the branch.
 - **On a feature branch:**
   1. `git push -u origin <branch>`.

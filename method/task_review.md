@@ -33,7 +33,7 @@ In the templates, `<…>` is a slot, `[…]` an optional part and `|` between al
 - **The four shapes,** where plans have shipped holes: a rule that must hold at more than one entry point; persisted, billed, auth or safety state; a wait, retry or failure the user sees; a decision that wants an ADR. One plan round per plan; what it leaves disputed is the maintainer's.
 - **The work round** runs once the local gate is green, its review before the hand-back and its step 5 before *Complete*, on the uncommitted tree or a branch's diff. Nothing is pushed for it; on a branch, the PR is opened at *Complete*.
 - **An untracked task** puts nothing on the board, and its hand-back brief is its only record, so it finishes in its session. One that needs a second session, or makes a decision worth keeping, gets an issue then and is tracked from there.
-- **The rounds answer what the gate cannot:** lint, format, the suite and any coverage floor are the push hook's, and no packet re-argues them.
+- **The rounds answer what the gate cannot:** lint, format, the suite and any coverage floor are the gate's, and no packet re-argues them.
 
 ## The plan round
 
