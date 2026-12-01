@@ -107,6 +107,32 @@ def test_every_upgrade_step_sits_on_one_line():
     assert wrapped == []
 
 
+def test_a_replaced_spelling_owes_an_upgrading_step():
+    """A repository's upgrade cannot learn a spelling the kit replaced: the installed kit's
+    skills name only the new command, and its CHANGELOG line need not name the old. The kit
+    task that replaces it knows the old one, so AGENTS.md sends that task to a step that
+    finds it."""
+    rows = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in (KIT_ROOT / "AGENTS.md").read_text(encoding="utf-8").splitlines()
+        if line.startswith("| ")
+    ]
+    found = [row for row in rows if "replaced, renamed or removed" in row[0]]
+
+    assert len(found) == 1, "AGENTS.md § Change → docs has no one row for a replaced spelling"
+    change, update = found[0]
+    for kind in ("a command", "a flag", "a setting key", "a path", "in place of another"):
+        assert kind in change
+    for duty in (
+        "`UPGRADING.md`",
+        "the files it changes",
+        "the old spelling",
+        "`git grep`",
+        "`Repositories:`",
+    ):
+        assert duty in update
+
+
 def test_an_entry_outside_every_group_is_named():
     assert changelog.violations(["", "- loose (#1)", "### Added", "- grouped (#2)"]) == [
         "in no group: loose (#1)"

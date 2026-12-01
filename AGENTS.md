@@ -48,6 +48,7 @@ Work lands on `next`, from a worktree branch or directly, and reaches `main` onl
 | anything a repository picks up | an entry under `## Unreleased` in `CHANGELOG.md`, in the style its header states |
 | a change every repository must make beyond its templates | its steps under `## Unreleased` in `UPGRADING.md`, each naming the file it changes, and a `Repositories:` entry in `CHANGELOG.md` |
 | a recipe a repository instantiates (a workflow, a hook, a script in `project_kickstart.md`) | a step under `## Unreleased` in `UPGRADING.md` naming the file each repository made from it, never a changelog fix alone |
+| a command, a flag, a setting key or a path a repository's tracked files may name (its docs, permission rules, hooks, scripts, CI), replaced, renamed or removed, a new command a skill runs in place of another among them | a step under `## Unreleased` in `UPGRADING.md` naming the files it changes and the old spelling, with the `git grep` that lists it, and a `Repositories:` entry in `CHANGELOG.md`: an upgrade cannot learn the old spelling, since the installed kit's skills name only the new one and its CHANGELOG line need not name the old |
 | a guide added, renamed or removed | its line in `method/README.md` |
 
 ## Releases
