@@ -2,7 +2,7 @@
 
 How your projects run, from an idea to its releases, kept in one place: the method every repository follows, and the agent skills and command that carry it out. It is orwir's personal kit, built for their own repositories and public so others can read and install it; its issues and pull requests come from orwir alone, and this page speaks to orwir as "you".
 
-- **A plan reviewed before the code.** A task's plan goes into its issue. Where it has a shape that has shipped holes before, a reviewer agent with none of the author's context reads it against the code first.
+- **A plan reviewed before the code.** A task's plan goes into its issue, and a reviewer agent with none of the author's context reads it against the code first.
 - **The work reviewed before you read it.** Once the gate is green, fresh reviewers read the diff against the plan, one more for each person-facing or model-facing lens whose paths the diff touches. You read one hand-back brief: what changed, what was checked, what is yours to decide.
 - **Nothing lands without your word.** The agent commits the task, pushes, closes the issue and ships a release only on your go-ahead; on a feature branch it may save work in progress.
 - **Every repository on one method.** Each reads the guides from the kit installed on this machine, so a release reaches every repository at once. A repository commits for a release only when it changes a template the repository follows or asks a step of it, and a session start says so.

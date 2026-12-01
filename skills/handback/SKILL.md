@@ -6,7 +6,7 @@ argument-hint: "[issue or PR number; empty for an untracked task]"
 
 Task: $ARGUMENTS — an issue number, a PR number, or empty for an untracked task (where nothing substitutes `$ARGUMENTS`, what the maintainer named). A PR number is told from an issue, and its issue found, as the review skill's § 0 step 6 says (`skills/review/SKILL.md` in the folder `lifecycle where` prints); below, `<issue>` is the issue that holds the plan.
 
-Read `task_review.md` in the kit's `method/`, in the folder `lifecycle where` prints (`lifecycle` is on PATH when the kit's plugin is enabled, otherwise `bin/lifecycle` or `bin/lifecycle.cmd` in a checkout of the kit): § Hand-back brief's template and § Brief rules are there. This renders the work round's brief; the plan round's is the clarify skill's. You are the developer; the reader is the maintainer. The review skill ends with this render; run it on its own to render again after a correction or an answer.
+Of the sections of the kit's `task_review.md` this brief reads, print those this session does not hold yet: `lifecycle method task_review.md Terms "Hand-back brief" "Brief rules" "Developer rules"`, never the guide whole (`lifecycle` is on PATH when the kit's plugin is enabled, otherwise `bin/lifecycle` or `bin/lifecycle.cmd` in a checkout of the kit). This renders the work round's brief; the plan round's is the clarify skill's. You are the developer; the reader is the maintainer. The review skill ends with this render; run it on its own to render again after a correction or an answer.
 
 ## Gather, don't recall
 

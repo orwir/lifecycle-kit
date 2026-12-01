@@ -18,8 +18,8 @@ You are the developer and you run the whole round here, before any code. The mai
    - a `block` whose fix is `adopt` or `update-kit`, or a failure of the command: stop and tell the maintainer what it printed;
    - a `note` whose fix is `tidy`: run `lifecycle tidy`, which fast-forwards the primary checkout's integration branch to origin's, and never its `--remove`, which is the maintainer's word; a refusal it prints (exit 1) is no failure of the command; where this session is in the primary checkout, read AGENTS.md again;
    - anything else: carry on.
-4. `lifecycle config` prints the settings. Below, `<method>` is `method/` in the folder `lifecycle where` prints, and *§* a section of `<method>/task_review.md`.
-5. Read `<method>/task_review.md`: the plan round, the plan packet, the plan return, the Clarify brief, the brief rules, the developer rules and the plan questions (§ Reviewer rules) are there; the plan's sections are the repository's issue templates (`.github/ISSUE_TEMPLATE/`). Read `AGENTS.md` § Task workflow too, and do any step it adds to this round (a drawing, an evidence source) where it says.
+4. `lifecycle config` prints the settings. Below, *§* is a section of the kit's `task_review.md`.
+5. Of the sections of `task_review.md` this round reads, print those this session does not hold yet: `lifecycle method task_review.md Terms "When it runs" "The plan round" "Plan packet" "Plan return" "Return packet" "Clarify brief" "Brief rules" "Developer rules" "Plan questions" "Where the packets land"`, never the guide whole. The plan's sections are the repository's issue templates (`.github/ISSUE_TEMPLATE/`). Read `AGENTS.md` § Task workflow too, and do any step it adds to this round (a drawing, an evidence source) where it says.
 
 ## 1. Write the plan into the issue — gather, don't recall
 
@@ -33,12 +33,9 @@ You are the developer and you run the whole round here, before any code. The mai
    - Every D-row names the part it touches in its slot, `(<part> | none)`: one AGENTS.md § Task workflow names, your own words where it names none, or `none` for a docs or process choice.
    - *Verification* names a test per WHEN line; a scenario no test can score names how it is scored, or says `not covered: <why>`. That each test fails without the change is the work round's to prove.
    - Coordinates, never payload: an attack is described by its shape and where the evidence sits. No live person is named: invent a name of the same shape, or give a count.
-   - Then ask the plan the plan questions, as § The plan round, step 1 says, and write each answer where the plan holds it.
+   - Then ask the plan the plan questions (§ Plan questions), as § The plan round, step 1 says, and write each answer where the plan holds it.
 4. **Write it.** `gh issue view <N> --json body -q .body`, fresh; the whole new body, everything outside the plan as it stands, to a file in a scratch folder outside the tree; then `gh issue edit <N> --body-file <file>`. Every later change to the plan is written the same way.
 5. **The drawing.** Where AGENTS.md § Task workflow names drawn surfaces and the change touches one, draw it now, as part of the plan, by `design_workflow.md`. Each open decision is a D-row, and the brief's *You see* links the drawing. The reviewer cannot see it, so the packet states its region and decisions in words.
-6. **The shape:** which of § When it runs' four shapes the plan has, and where it meets it.
-   - One or more: the round runs (§ 2).
-   - None: the round is skipped; go to the Clarify brief (§ 5), the round marked skipped.
 
 ## 2. Render the plan packet
 
@@ -65,9 +62,9 @@ By § The plan round, step 4:
 
 Render it by § Clarify brief's template and § Brief rules:
 
-1. The first line links the issue, from `gh issue view <N> --json url -q .url`, names the task in a few plain words, and ends in the status (§ Brief rules): how many D-rows, `ready`, or `going ahead` after a skipped round with nothing to answer and no drawing. The goal is today against after, `Today <…>. After this, <…>.`, from the issue's *Context* and *Goal*; *Under it* ends with the number of files the plan's boxes change.
+1. The first line links the issue, from `gh issue view <N> --json url -q .url`, names the task in a few plain words, and ends in the status (§ Brief rules): how many D-rows, or `ready`. The goal is today against after, `Today <…>. After this, <…>.`, from the issue's *Context* and *Goal*; *Under it* ends with the number of files the plan's boxes change.
 2. *Taken alone*, by § Brief rules: the plan's `Taken:` lines that might draw the maintainer's attention, and every follow-up filed, its title and link by `gh issue view <M> --json title,url`. A gap in a kit guide is named as `lifecycle gap` printed it, its title and link read with `--repo` on the repository it landed in, each `Not filed:` entry in the plan is carried with its title and why, and each `Watch:` line with its risk and its trigger (§ Developer rules).
-3. *Reviewed* is read off the round's mark, its `(no guard)` said as `(read-only guard off)`, and a skipped round in the words § Clarify brief gives it.
+3. *Reviewed* is read off the round's mark, its `(no guard)` said as `(read-only guard off)`.
 4. *For you* is the last block, and nothing follows it. Before it is printed, ask the brief § Brief rules' two questions.
 
 ## 6. On "go"
@@ -75,5 +72,4 @@ Render it by § Clarify brief's template and § Brief rules:
 1. Write each answer into the plan: the pick and its reason in place of the recommendation, and whatever it changes in the scenarios or the boxes. A D-row left unanswered takes its recommendation, written as taken at "go". A vetoed choice taken alone: its `Taken:` line gives way to the maintainer's pick, and the plan is made that way. A `Watch:` line the maintainer names is filed now, the way an issue past the bar is filed (§ 4), and its reference, marked named, takes the line's place; the reply at "go" names each issue filed, with its link, and each line left unfiled, with why.
 2. Set `**Status:** accepted <YYYY-MM-DD>`, write the body back as in § 1 step 4, and only then write code.
 3. A correction to the drawing before "go" is a redraw and a brief rendered again, not a new round.
-4. A skipped round with nothing to answer awaits no "go" (§ The plan round): set the plan accepted and go on, unless it carries a drawing.
-5. "go" opens implementation, never landing: *Complete* waits for its own go-ahead. From here the plan changes only as § Developer rules says: a choice taken alone is a `Taken after go:` line, and a change to the plan a departure.
+4. "go" opens implementation, never landing: *Complete* waits for its own go-ahead. From here the plan changes only as § Developer rules says: a choice taken alone is a `Taken after go:` line, and a change to the plan a departure.

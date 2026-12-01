@@ -3,6 +3,7 @@
     "allow": [
       "Bash(lifecycle doctor:*)",
       "Bash(lifecycle config:*)",
+      "Bash(lifecycle method:*)",
       "Bash(lifecycle where:*)"
     ]
   },

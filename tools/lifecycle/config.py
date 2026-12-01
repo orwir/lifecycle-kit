@@ -26,7 +26,17 @@ DEFAULT_TEMPLATES = {
 }
 
 _SCHEMA: dict[str, set[str]] = {
-    "": {"branches", "board", "gate", "guides", "release", "review", "suite", "templates"},
+    "": {
+        "branches",
+        "board",
+        "context",
+        "gate",
+        "guides",
+        "release",
+        "review",
+        "suite",
+        "templates",
+    },
     # protected: retired in 0.4.0 with the protected branch, read and ignored until the
     # Repositories: line removes it from each repository.
     "branches": {"integration", "protected"},
@@ -38,6 +48,7 @@ _SCHEMA: dict[str, set[str]] = {
     "release": {"workflow"},
     "review": {"allow", "lenses"},
     "suite": {"tests", "source", "command", "budget"},
+    "context": {"files", "descriptions", "budget"},
     "lens": {"paths", "read"},
 }
 
@@ -64,6 +75,17 @@ class Suite:
 
 
 @dataclass(frozen=True)
+class Context:
+    """The always-on context ``lifecycle context`` measures: git pathspecs of the files
+    counted whole and of those counted by their front matter, and the characters they may
+    hold."""
+
+    files: tuple[str, ...]
+    descriptions: tuple[str, ...] = ()
+    budget: int | None = None
+
+
+@dataclass(frozen=True)
 class Config:
     root: Path
     integration: str = "main"
@@ -80,6 +102,7 @@ class Config:
     #: Whether ``templates`` is the repository's own ``[templates]``, not the defaults.
     templates_named: bool = False
     suite: Suite | None = None
+    context: Context | None = None
 
     @property
     def guides_dir(self) -> Path:
@@ -108,6 +131,13 @@ class Config:
                 "source": list(self.suite.source),
                 "command": self.suite.command,
                 "budget": self.suite.budget,
+            },
+            "context": None
+            if self.context is None
+            else {
+                "files": list(self.context.files),
+                "descriptions": list(self.context.descriptions),
+                "budget": self.context.budget,
             },
         }
 
@@ -182,9 +212,23 @@ def _suite(table: dict) -> Suite:
     )
 
 
+def _context(table: dict) -> Context:
+    if "files" not in table:
+        raise ConfigError(f"{FILE}: [context] needs files, the git pathspecs of its files")
+    files = _strings(table["files"], "[context] files")
+    descriptions = _strings(table.get("descriptions", []), "[context] descriptions")
+    if not files or not all(spec.strip() for spec in files + descriptions):
+        raise ConfigError(f"{FILE}: [context] names no file, or an empty pathspec")
+    budget = table.get("budget")
+    whole = isinstance(budget, int) and not isinstance(budget, bool)
+    if budget is not None and (not whole or budget <= 0):
+        raise ConfigError(f"{FILE}: [context] budget must be a positive whole number of characters")
+    return Context(files=files, descriptions=descriptions, budget=budget)
+
+
 def parse(data: dict, root: Path) -> Config:
     _check_keys(data, "", "the top level")
-    for section in ("branches", "board", "gate", "guides", "release", "review", "suite"):
+    for section in ("branches", "board", "context", "gate", "guides", "release", "review", "suite"):
         if section in data:
             if not isinstance(data[section], dict):
                 raise ConfigError(f"{FILE}: [{section}] must be a table")
@@ -223,6 +267,7 @@ def parse(data: dict, root: Path) -> Config:
         templates=templates,
         templates_named=named,
         suite=_suite(data["suite"]) if "suite" in data else None,
+        context=_context(data["context"]) if "context" in data else None,
     )
 
 

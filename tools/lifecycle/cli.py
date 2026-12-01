@@ -17,6 +17,7 @@ from . import (
     board,
     changelog,
     ci,
+    context,
     doctor,
     gap,
     guides,
@@ -61,6 +62,22 @@ def _suite(args: argparse.Namespace) -> int:
     else:
         print("\n".join(report.lines(config.suite)))
     return 0
+
+
+def _context(args: argparse.Namespace) -> int:
+    config = _config()
+    if config.context is None:
+        raise context.ContextError(
+            "no [context] in .lifecycle.toml: name files, git pathspecs of the always-on "
+            "context (AGENTS.md and the rules files the assistant loads with it), run "
+            "lifecycle context again, and set budget to the total it prints"
+        )
+    report = context.measure(
+        config.root, config.context.files, config.context.descriptions, config.context.budget
+    )
+    for line in report.lines():
+        print(line)
+    return 1 if report.over else 0
 
 
 def _upgrade(args: argparse.Namespace) -> int:
@@ -361,6 +378,18 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("version", help="the installed kit's release")
     sub.add_parser("where", help="the installed kit's folder, which holds agents/ and method/")
     sub.add_parser("config", help="this repository's .lifecycle.toml, resolved, as JSON")
+    p = sub.add_parser(
+        "method",
+        help="a guide of the installed kit's method/, or only the sections named, each with "
+        "its subsections, in the guide's order",
+    )
+    p.add_argument("guide", help="the guide's file name, as task_review.md")
+    p.add_argument("sections", nargs="*", help="each section's heading, whole, in any case")
+    sub.add_parser(
+        "context",
+        help="the always-on context's size, each file and the total, against [context] budget; "
+        "exits 1 over it or with none set",
+    )
     p = sub.add_parser("doctor", help="what this repository needs before its next task")
     p.add_argument("--json", action="store_true", help="the findings as JSON, each with its fix")
     p = sub.add_parser(
@@ -520,6 +549,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "where":
             print(KIT_ROOT.as_posix())
             return 0
+        if args.command == "method":
+            sys.stdout.write(guides.sections(args.guide, args.sections))
+            return 0
         if args.command == "config":
             print(json.dumps(_config().as_dict(), indent=2, ensure_ascii=False))
             return 0
@@ -536,6 +568,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "tidy": _tidy,
             "gap": _gap,
             "suite": _suite,
+            "context": _context,
             "home": _home,
             "hook": _hook,
         }[args.command]
@@ -552,6 +585,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         gap.GapError,
         home.HomeError,
         suite.SuiteError,
+        context.ContextError,
     ) as error:
         print(f"lifecycle: {error}", file=sys.stderr)
         return 1

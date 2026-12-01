@@ -35,8 +35,8 @@ gap a project finds in a guide is filed with `lifecycle gap`, by `task_review.md
   `.github/pull_request_template.md`.
 - **`task_review.md`** — a task's two review rounds, each read by a reviewer agent
   with no author context (a subagent, where the assistant can launch one). The plan
-  round, at Clarify, reads the plan in the issue against the code when the plan has a
-  shape that has shipped holes before, and ends in the Clarify brief; the work round,
+  round, at Clarify, reads every tracked task's plan in the issue against the code, and
+  ends in the Clarify brief; the work round,
   before the hand-back, reads the tree against the accepted plan, with a lens reviewer
   for each of the person- and model-facing lenses the diff touches, and ends in the hand-back
   brief. The packets between the agents, the briefs, and each role's rules;

@@ -134,21 +134,20 @@ def test_the_clarify_brief_says_today_against_after_and_the_plans_file_count():
     )
 
 
-def test_a_skipped_review_names_every_shape_the_round_is_for():
-    text = TASK_REVIEW.read_text(encoding="utf-8")
-    shapes = next(line for line in text.splitlines() if line.startswith("- **The four shapes,**"))
-    skipped = brief("Clarify brief").split("| skipped: ", 1)[1].splitlines()[0]
-    for terms in ("persisted, billed, auth or safety state", "wait, retry or failure"):
-        assert terms in shapes and terms in skipped
-
-
-def test_going_ahead_waits_for_no_go_only_after_a_skipped_review():
+def test_every_tracked_plan_waits_for_go_after_its_round():
     clarify = brief("Clarify brief")
-    assert "| going ahead>" in clarify.splitlines()[0]
-    assert (
-        "nothing to answer after a skipped review, and no drawing: going ahead"
-        in (blocks(clarify)[-1])
-    )
+    assert clarify.splitlines()[0].endswith("· <<n> decision(s) | ready>")
+    assert "skipped" not in clarify and "going ahead" not in clarify
+    choices = blocks(clarify)[-1].removeprefix("**For you:** <").split(" | ")
+    assert len(choices) == 2 and all('say "go"' in choice for choice in choices)
+    text = TASK_REVIEW.read_text(encoding="utf-8")
+    section = text.split("## When it runs\n", 1)[1].split("\n## ", 1)[0]
+    table = "\n".join(line for line in section.splitlines() if line.startswith("|"))
+    rows = [row.strip("| ").split(" | ") for row in table.splitlines()[2:]]
+    tracked = [row for row in rows if row[0].startswith("tracked")]
+    assert tracked and not any("skipped" in row[1] for row in tracked)
+    assert any(row[0].startswith("untracked micro-task") for row in rows)
+    assert any(row[0] == "untracked" for row in rows)
 
 
 def test_the_hand_back_says_what_changed_its_size_and_a_landing_risk():

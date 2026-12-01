@@ -13,6 +13,8 @@ from __future__ import annotations
 import difflib
 import hashlib
 import json
+import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -75,6 +77,62 @@ def digest(path: Path) -> str:
 
 def method_files() -> list[str]:
     return sorted(p.name for p in METHOD.iterdir() if p.is_file() and not p.name.startswith("."))
+
+
+_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+_FENCE = re.compile(r"^(`{3,}|~{3,})")
+
+
+def _heading_name(heading: str) -> str:
+    return re.sub(r"[*`]", "", heading).strip().casefold()
+
+
+def _headings(lines: list[str]) -> list[tuple[int, int, str]]:
+    """Each heading outside a fenced block: its line, its level and its words."""
+    found, fence = [], None
+    for number, line in enumerate(lines):
+        opening = _FENCE.match(line)
+        if fence is None and opening:
+            fence = opening.group(1)
+        elif fence is not None:
+            if re.fullmatch(f"{re.escape(fence[0])}{{{len(fence)},}}", line.strip()):
+                fence = None
+        elif heading := _HEADING.match(line):
+            found.append((number, len(heading.group(1)), heading.group(2)))
+    return found
+
+
+def sections(name: str, wanted: Sequence[str] = ()) -> str:
+    """A guide of the kit's method/ whole, or only the sections ``wanted`` names, each with
+    its subsections, once, in the guide's order: what a reader of the method prints of it.
+    A section is named by its heading's words, whole, in any case."""
+    guides = [file for file in method_files() if file.endswith(".md")]
+    if name not in guides:
+        raise GuidesError(f"no guide {name!r} in the kit's method/: it holds {', '.join(guides)}")
+    lines = text(METHOD / name).splitlines(keepends=True)
+    if not wanted:
+        return "".join(lines)
+    heads = _headings(lines)
+    spans = []
+    names = [_heading_name(words) for _, _, words in heads]
+    for asked in wanted:
+        index = next((i for i, named in enumerate(names) if named == _heading_name(asked)), None)
+        if index is None:
+            named = ", ".join(words for _, _, words in heads)
+            raise GuidesError(f"{name} has no section {asked!r}: its sections are {named}")
+        start, level, _ = heads[index]
+        end = next((line for line, deeper, _ in heads[index + 1 :] if deeper <= level), len(lines))
+        spans.append((start, end))
+    printed: list[str] = []
+    last = 0
+    for start, end in sorted(spans):
+        if end <= last:
+            continue
+        if printed and start > last and printed[-1].strip():
+            printed.append("\n")
+        printed.extend(lines[max(start, last) : end])
+        last = end
+    return "".join(printed)
 
 
 def read_lock(root: Path) -> Lock | None:

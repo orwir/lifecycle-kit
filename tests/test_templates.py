@@ -336,7 +336,7 @@ def test_the_pr_template_says_to_leave_out_a_line_that_does_not_apply():
 
 
 PLAN_QUESTIONS = ["Scale", "Seams", "Defaults", "State", "Changes", "Decisions", "Reuse"]
-PACKET_FIELDS = ["Plan review", "Ticket", "Shape", "Read first", "Rests on", "Taken alone", "Open"]
+PACKET_FIELDS = ["Plan review", "Ticket", "Read first", "Rests on", "Taken alone", "Open"]
 
 
 def test_the_plans_writer_asks_the_plan_questions_before_the_round():
@@ -344,26 +344,23 @@ def test_the_plans_writer_asks_the_plan_questions_before_the_round():
     plan_round = section(guide, "## The plan round")
     step = flat(plan_round)
     asks = "Then the developer asks the plan the plan questions, *Scale* to *Reuse*"
-    assert f"{asks} (*Reviewer rules*)" in step
+    assert f"{asks} (*Plan questions*)" in step
     assert "the plan keeps no record of the asking" in step
     # A plan the skill picks up already written is asked too, before its round.
     picked_up = "A plan the developer did not write, found `proposed` with no round's mark"
     assert f"{picked_up}, is asked the same before its round" in step
-    # A skipped round still runs step 1, so its writer has asked as well.
-    assert "A skipped round runs steps 1 and 5" in step
     skill = read(SKILLS / "clarify" / "SKILL.md")
     before = flat(section(skill, "## 0. Before anything"))
-    assert "the plan questions (§ Reviewer rules) are there" in before
+    assert '"Plan questions"' in before
     write = flat(section(skill, "## 1. Write the plan into the issue — gather, don't recall"))
     assert (
         "`proposed`, unmarked: check it against the code and ask it the plan questions "
         "(§ The plan round, step 1), then run its round"
     ) in write
-    assert "Then ask the plan the plan questions, as § The plan round, step 1 says" in write
-    # One home: the questions are listed under § Reviewer rules alone.
-    reviewer = section(guide, "## Reviewer rules")
-    listed = reviewer.split("- In the plan round, ask the plan questions, in this order:\n", 1)[1]
-    leads = re.findall(r"^\s+\d\. \*\*(\w+)\*\*", listed.split("\n- ", 1)[0], re.M)
+    assert "Then ask the plan the plan questions (§ Plan questions), as § The plan round" in write
+    # One home: the questions are listed under § Plan questions alone.
+    listed = section(guide, "## Plan questions")
+    leads = re.findall(r"^\d\. \*\*(\w+)\*\*", listed, re.M)
     assert leads == PLAN_QUESTIONS
     for lead in leads:
         assert f"**{lead}**" not in plan_round
@@ -451,3 +448,11 @@ def test_the_release_skill_runs_the_gate_on_each_commit_before_its_push():
     for site in (prepare, moved, hotfix):
         lowered = flat(site).lower()
         assert "the gate" in lowered and lowered.index("the gate") < lowered.index("push")
+
+
+def test_the_always_on_budget_is_asked_at_the_work_round_and_held_in_every_repository():
+    work = section(read(TASK_REVIEW), "## Work questions")
+    simplicity = next(line for line in work.splitlines() if line.startswith("7. **Simplicity**"))
+    assert "`[context] budget`" in simplicity
+    template = read(AGENTS).split("````\n")[1]
+    assert "`lifecycle context`" in template and "`[context]`" in template

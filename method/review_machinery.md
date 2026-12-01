@@ -131,7 +131,7 @@ What the maintainer reads of a review: one brief at the end of Phase 0, after ea
 
 A fix the maintainer authorizes during a review is that review's work and runs the project's task workflow (`task_review.md`): each phase's authorized fixes land as one hand-back, with its own work round and go-ahead, under the parent issue.
 
-An item with one of the plan round's four shapes (`task_review.md` § When it runs) is not fixed inside the review; it becomes a child issue and gets its own plan round.
+An item of one of four kinds, where plans have shipped holes, is not fixed inside the review; it becomes a child issue and gets its own plan round: a rule that must hold at more than one entry point; persisted, billed, auth or safety state; a wait, retry or failure the user sees; a decision that wants an ADR.
 
 ## Working document
 
@@ -240,7 +240,7 @@ Exactly these labels; each carries a default action, and each kind's guide trans
 | **Acceptable**       | Confirmed correct, or a deliberate trade-off               | Leave; note for the record                                             |
 | **Decision pending** | Needs the maintainer's call (option A vs B vs C)           | Surface with a recommended option; add a register row; don't act alone |
 
-Two items skip "fix this phase" whatever their label: one with a plan-round shape becomes a child issue (*Landing fixes*), and an exploitable one takes the private route.
+Two items skip "fix this phase" whatever their label: one of the four kinds *Landing fixes* names becomes a child issue, and an exploitable one takes the private route.
 
 An accepted risk is not an `Acceptable` finding: it is a register row with a revisit trigger, so the next review re-checks the trigger instead of re-finding the issue.
 

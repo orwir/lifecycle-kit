@@ -212,3 +212,77 @@ def test_the_kits_own_repository_is_never_upgraded(kit_checkout):
     assert read_lock(kit_checkout.root) is None
     canonical = kit_checkout.root / "method" / "task_review.md"
     assert canonical.read_text(encoding="utf-8") == "# Task review, canonical\n"
+
+
+GUIDE = """# Guide
+
+Intro.
+
+## Alpha
+
+alpha text
+
+### Alpha one
+
+nested
+
+## Beta *the second*
+
+```
+## Not a heading
+```
+
+beta text
+
+## Gamma
+
+gamma text
+"""
+
+
+@pytest.fixture
+def guide(repo):
+    (guides.METHOD / "guide.md").write_text(GUIDE, encoding="utf-8")
+    return "guide.md"
+
+
+def test_a_section_prints_with_its_subsections_up_to_its_next_sibling(guide):
+    assert guides.sections(guide, ["alpha"]) == (
+        "## Alpha\n\nalpha text\n\n### Alpha one\n\nnested\n\n"
+    )
+
+
+def test_sections_print_once_each_in_the_guides_order(guide):
+    printed = guides.sections(guide, ["Gamma", "Alpha one", "ALPHA", "Beta the second"])
+    assert printed.index("## Alpha") < printed.index("## Beta") < printed.index("## Gamma")
+    assert printed.count("nested") == 1
+
+
+def test_a_fenced_heading_is_no_section(guide):
+    with pytest.raises(GuidesError, match="has no section 'Not a heading'"):
+        guides.sections(guide, ["Not a heading"])
+    assert "## Not a heading" in guides.sections(guide, ["Beta the second"])
+
+
+def test_no_section_named_prints_the_guide_whole(guide):
+    assert guides.sections(guide) == GUIDE
+
+
+def test_an_unknown_section_or_guide_names_those_that_exist(guide):
+    with pytest.raises(GuidesError, match=r"no section 'Alph': its sections are Guide, Alpha,"):
+        guides.sections(guide, ["Alph"])
+    with pytest.raises(GuidesError, match=r"no guide '\.\./x\.md'.*guide\.md"):
+        guides.sections("../x.md", ["Alpha"])
+
+
+def test_lifecycle_method_prints_the_sections_and_exits_1_on_an_unknown_one(
+    guide, monkeypatch, capsys
+):
+    from lifecycle import cli
+
+    assert cli.main(["method", guide, "alpha one"]) == 0
+    assert capsys.readouterr().out == "### Alpha one\n\nnested\n\n"
+    assert cli.main(["method", guide, "Omega"]) == 1
+    assert "guide.md has no section 'Omega': its sections are Guide, Alpha" in (
+        capsys.readouterr().err
+    )

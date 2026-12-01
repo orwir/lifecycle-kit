@@ -10,9 +10,11 @@ after its second word keeps old references passing, and a rename is caught when 
 words change."""
 
 import re
+import shlex
 from pathlib import Path
 
 import pytest
+from lifecycle import guides
 
 ROOT = Path(__file__).resolve().parents[1]
 METHOD = ROOT / "method"
@@ -166,3 +168,80 @@ def test_a_heading_inside_a_fence_is_no_heading(tmp_path):
     page = tmp_path / "guide.md"
     page.write_text("# Real\n\n```\n## Fenced\n```\n", encoding="utf-8")
     assert headings(page) == ["Real"]
+
+
+#: The readers of the method at task time, each printing its own sections of a guide.
+READERS = (
+    "skills/clarify/SKILL.md",
+    "skills/review/SKILL.md",
+    "skills/handback/SKILL.md",
+    "agents/reviewer.md",
+    "antigravity/agents/lifecycle-reviewer.md",
+)
+METHOD_CALL = re.compile(r"`lifecycle method ([\w.-]+\.md)((?: (?:\"[^\"`]+\"|[^\s`\"]+))*)`")
+
+
+def printed(path):
+    """Each `lifecycle method <guide> <section>...` the reader's text runs: (guide, sections)."""
+    text = path.read_text(encoding="utf-8")
+    return [(m.group(1), shlex.split(m.group(2))) for m in METHOD_CALL.finditer(text)]
+
+
+def printed_headings(path, guide):
+    """The headings the reader prints of ``guide``: each section it names and those under it."""
+    text = "".join(
+        guides.sections(name, sections) for name, sections in printed(path) if name == guide
+    )
+    return [name(h) for h in HEADING.findall(FENCE.sub("", text))]
+
+
+@pytest.mark.parametrize("reader", READERS)
+def test_each_reader_prints_its_sections_of_task_review_never_the_guide_whole(reader):
+    path = ROOT / reader
+    calls = [sections for guide, sections in printed(path) if guide == "task_review.md"]
+    assert calls and all(calls), f"{reader} prints no section of task_review.md"
+    for guide, sections in printed(path):
+        guides.sections(guide, sections)  # raises on a section the guide does not hold
+    reads_whole = re.compile(
+        r"\bRead\b[^.\n]{0,40}`(?:<method>/)?task_review\.md`|^- `task_review\.md` in",
+        re.M,
+    )
+    assert not reads_whole.search(path.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("reader", READERS)
+def test_each_section_a_reader_points_at_is_one_it_prints(reader):
+    path = ROOT / reader
+    kit = {guide.name for guide in METHOD.glob("*.md")}
+    missed = [
+        f"{target} § {ref.strip()}"
+        for _, target, ref in refs([path])
+        if target in kit and not resolves(ref, printed_headings(path, target))
+    ]
+    assert not missed, f"{reader} points at sections it does not print: {missed}"
+
+
+def test_every_section_of_task_review_has_a_reader():
+    read = {
+        words.casefold()
+        for reader in READERS
+        for words in printed_headings(ROOT / reader, "task_review.md")
+    }
+    sections = [name(h) for h in HEADING.findall(FENCE.sub("", text_of(METHOD / "task_review.md")))]
+    unread = [section for section in sections[1:] if section.casefold() not in read]
+    assert not unread, f"no reader prints {unread}"
+
+
+def test_both_reviewer_definitions_print_the_same_sections():
+    claude, antigravity = (printed(ROOT / reader) for reader in READERS[3:])
+    assert claude == antigravity
+
+
+def test_a_reader_that_names_a_gone_section_fails(tmp_path):
+    reader = tmp_path / "SKILL.md"
+    reader.write_text(
+        'Print `lifecycle method task_review.md Terms "Gone rules"`.\n', encoding="utf-8"
+    )
+    assert printed(reader) == [("task_review.md", ["Terms", "Gone rules"])]
+    with pytest.raises(guides.GuidesError, match="no section 'Gone rules'"):
+        guides.sections(*printed(reader)[0])

@@ -11,6 +11,10 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 ## Unreleased
 
 ### Added
+- `lifecycle context` fails the gate when the always-on context grows past `[context] budget` (#90)
+- `lifecycle method <guide> <section>…` prints only the named sections of one of the kit's guides (#90)
+- Repositories: `.lifecycle.toml` names the always-on context and its budget in `[context]`, and the gate checks it (#90)
+- The AGENTS template keeps the always-on context under the budget the gate measures (#90)
 - `lifecycle lenses` names the reviewers a work round launches: base, and each lens whose paths the diff touches (#89)
 - A fresh read-only agent checks each wave of a comprehensive review before the maintainer or a later wave reads it (#86)
 - The reviewer agent takes a comprehensive review's claim-check packet (#86)
@@ -33,6 +37,11 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - `lifecycle unreleased <commit>` names each changelog entry a release's head still holds as unreleased (#56)
 
 ### Changed
+- The plan round runs on every tracked task, not only on a plan with one of four shapes (#90)
+- The skills and the reviewer print only their sections of `task_review.md`, each once a session (#90)
+- `task_review.md`'s plan and work questions sit in sections of their own, apart from the reviewer's rules (#90)
+- The work round's *Simplicity* question asks whether a raised always-on budget earns its place (#90)
+- Repositories: a permission rule that lets `lifecycle where` run lets `lifecycle method` run too (#90)
 - A work round launches a lens reviewer only when the diff touches one of that lens's `review.lenses` paths (#89)
 - In Claude Code, the plan reviewer and a claim check run at `xhigh` effort, and work reviewers at `high` (#89)
 - `lifecycle` refuses a `.lifecycle.toml` whose lens `paths` hold an empty path (#89)
@@ -98,6 +107,7 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - Repositories: a CI workflow that ran the suite through the pre-push hook runs the suite's own command instead (#45)
 
 ### Removed
+- The skipped plan round, its `Shape:` line and the Clarify brief's `going ahead` status (#90)
 - The lead's own spot-check as a comprehensive review's verification, which the claim check replaces (#86)
 - The AGENTS template's note that a library's coverage floor is usually higher (#84)
 

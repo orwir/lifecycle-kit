@@ -16,9 +16,9 @@ You are the developer and you run the whole round here. The maintainer reads onl
    - a `block` whose fix is `adopt` or `update-kit`, or a failure of the command: stop and tell the maintainer what it printed;
    - a `note` whose fix is `tidy`: run `lifecycle tidy`, which fast-forwards the primary checkout's integration branch to origin's, and never its `--remove`, which is the maintainer's word; a refusal it prints (exit 1) is no failure of the command; where this session is in the primary checkout, read AGENTS.md again, and the gate counts the fast-forward as an edit (§ 1 step 8);
    - anything else: carry on.
-3. `lifecycle config` prints the settings. Below, `<method>` is `method/` in the folder `lifecycle where` prints, and *§* a section of `<method>/task_review.md`.
+3. `lifecycle config` prints the settings. Below, *§* is a section of the kit's `task_review.md`.
 4. **The gate** is `gate.commands`, in order; with none, the lint and test commands AGENTS.md § Commands gives; with neither, the gate is `not run`, and the brief says so.
-5. Read `<method>/task_review.md`: the hand-off packet, the return packet, the brief rules and the developer rules are there. Read `AGENTS.md` § Task workflow too, and do any step it adds before the hand-back (a design close, a sync check) where it says.
+5. Of the sections of `task_review.md` this round reads, print those this session does not hold yet: `lifecycle method task_review.md Terms "When it runs" "The work round" "Hand-off packet" "Return packet" "Brief rules" "Developer rules" "Where the packets land"`, never the guide whole. Read `AGENTS.md` § Task workflow too, and do any step it adds before the hand-back (a design close, a sync check) where it says.
 6. **The task.** An empty argument is an untracked task. A number is told by `gh pr view <N> --json number,headRefName,closingIssuesReferences`, which succeeds only for a PR:
    - it fails: `<N>` is an issue, `<issue>`;
    - a PR closing exactly one issue: `<PR>` is the number and `<issue>` the issue it closes;

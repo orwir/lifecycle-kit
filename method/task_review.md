@@ -15,7 +15,7 @@ The kit's `clarify` skill runs the plan round, its `review` skill the work round
 - **One-way door:** a choice that changes user-visible behaviour, is hard to undo, moves the ticket's scope (adds to or drops from its goal) or spends. Every other choice is a **two-way door**. A follow-up filed for what lies outside the goal is a two-way door once it passes the bar (*Developer rules*); the rule the task changes, met at another site, is no follow-up but the task's own scope, which a D-row widens or leaves. A choice the developer could make is a D-row only when it is a one-way door; a two-way door the developer takes, as a `Taken:` line, or `Taken after go:` once the plan is accepted (*Developer rules*). A choice the ticket, an accepted drawing or a doc already settles is neither. Three D-rows stand whatever the door, since none is a choice the developer makes: a disputed finding, a work-round `split`, and an exploitable finding left unfixed where the project it is in names no private channel. A plan-round `split` the developer accepts is acted on (*The plan round*, step 4) and named in the brief's *Reviewed*; one the developer disputes is a disputed finding.
 - **Required:** a finding the severity table marks so (*Return packet*).
 - **Dispute:** a finding the developer does not act on as its return asks, which becomes a D-row: **on evidence** where its locations do not show what its evidence says they show, or an `inferred` or unmarked one could not be proven (*Developer rules*); **on scope** where it holds but is not the developer's to act on — a decision rather than a defect, a permission only the maintainer grants, outside the diff. A disputed `split` is on scope.
-- **Accepted:** a plan whose status reads `accepted <date>`, set at the maintainer's "go", or where *The plan round* awaits none.
+- **Accepted:** a plan whose status reads `accepted <date>`, set at the maintainer's "go".
 - **Launch:** a reviewer starts as a fresh agent whose whole task is its packet: a subagent where the assistant can launch one, otherwise a fresh session the packet is pasted into, with the return pasted back. From the launch until the return arrives, the plan or the tree is the reviewer's: nothing in it is edited. A reviewer runs at its role's effort, not the session's: the plan reviewer at the highest level the assistant's sessions routinely run, a work reviewer one level below. Each assistant's adapter maps the two to its own control; where an assistant has none, its adapter says so, and its reviewers inherit the session's.
 - **The operating contract:** the repository's `AGENTS.md`. **Triage:** the maintainer's validation of an issue as ready to work, on a board its move from Backlog to Ready. **Spend:** money a task spent or asks to spend, such as a paid check.
 
@@ -25,12 +25,11 @@ In the templates, `<…>` is a slot, `[…]` an optional part and `|` between al
 
 | Task | Plan round | Work round |
 | --- | --- | --- |
-| tracked, the plan has one of the four shapes | runs | runs |
-| tracked, the plan has none | skipped: the plan is still written into the issue, and the Clarify brief says so | runs |
+| tracked | runs | runs |
 | untracked | skipped: no issue holds a plan | runs, with an `untracked:` packet |
 | untracked micro-task: one obvious change, nothing to decide | skipped: no plan | skipped, and the hand-back brief says so |
 
-- **The four shapes,** where plans have shipped holes: a rule that must hold at more than one entry point; persisted, billed, auth or safety state; a wait, retry or failure the user sees; a decision that wants an ADR. One plan round per plan; what it leaves disputed is the maintainer's.
+- **The plan round** runs once per plan: what it leaves disputed is the maintainer's.
 - **The work round** runs once the local gate is green, its review before the hand-back and its step 5 before *Complete*, on the uncommitted tree or a branch's diff. Nothing is pushed for it; on a branch, the PR is opened at *Complete*.
 - **An untracked task** puts nothing on the board, and its hand-back brief is its only record, so it finishes in its session. One that needs a second session, or makes a decision worth keeping, gets an issue then and is tracked from there.
 - **The rounds answer what the gate cannot:** lint, format, the suite and any coverage floor are the gate's, and no packet re-argues them.
@@ -39,13 +38,11 @@ In the templates, `<…>` is a slot, `[…]` an optional part and `|` between al
 
 The developer session runs the whole round. The maintainer sees one line when the reviewer launches and the Clarify brief when the round ends, and nothing else.
 
-1. **Plan.** The developer reads the ticket and the code the change touches, and writes the issue's *Plan* with `Status: proposed`, before the round. Then the developer asks the plan the plan questions, *Scale* to *Reuse* (*Reviewer rules*), and writes each answer where the plan holds it: a scenario, a `Changes:` or `Removes:` line, a seam, a box, a D-row, a `Taken:` line or a `Watch:` line. An answer that changes nothing adds nothing, and the plan keeps no record of the asking. A plan the developer did not write, found `proposed` with no round's mark, is asked the same before its round.
+1. **Plan.** The developer reads the ticket and the code the change touches, and writes the issue's *Plan* with `Status: proposed`, before the round. Then the developer asks the plan the plan questions, *Scale* to *Reuse* (*Plan questions*), and writes each answer where the plan holds it: a scenario, a `Changes:` or `Removes:` line, a seam, a box, a D-row, a `Taken:` line or a `Watch:` line. An answer that changes nothing adds nothing, and the plan keeps no record of the asking. A plan the developer did not write, found `proposed` with no round's mark, is asked the same before its round.
 2. **Hand off.** The developer launches the reviewer with the plan packet.
-3. **Review.** The reviewer reads the plan against the code (*Reviewer rules*) and returns the plan return.
+3. **Review.** The reviewer reads the plan against the code (*Plan questions*) and returns the plan return.
 4. **Act.** The developer checks each finding's evidence (*Developer rules*), then folds every required finding that holds into the plan, an exploitable one with no location or detail (*Return packet*). Each `Decision pending` and each *For the maintainer* question the developer cannot settle is sorted by its door (*Terms*): a one-way one becomes a D-row; a two-way one is taken, at the reviewer's recommendation or at the developer's own pick with the reviewer's option named, and written as a `Taken:` line. A question with no option is sorted the same way, the developer's answer as its recommendation. A disputed finding becomes a D-row (*Brief rules*), on evidence or on scope (*Terms*). A `split`: the part split off is filed as its own issue, and the plan narrowed to what it keeps. The same write of the plan marks the round run, with what the brief needs: `Status: proposed, plan round <date>[ (no guard) | (pasted)]: <nothing required | <r> required, <f> folded[, D… disputed on <evidence | scope>]>[; also D… disputed on <evidence | scope>][; split off #<M>]`: the required count's outcomes add up to it, and every other dispute follows `also`. A session that finds the mark renders the Clarify brief from it and the plan, with no second round; in a mark from before 0.14.0, which carries a verdict and a count of findings, the required count is the folded and the disputed together, and a `split` verdict names the issue split off; a `D… disputed` naming no kind, from 0.14.0, is rendered as it stands.
 5. **Accept.** The developer renders the Clarify brief. The maintainer answers its D-rows, may veto a choice taken alone by naming it, and says "go"; the developer writes each answer and veto into the plan's *Decisions*, sets `Status: accepted <date>`, and only then writes code.
-
-A skipped round runs steps 1 and 5. When a skipped round's brief has nothing to answer, the plan is clear, the task having passed triage, so no "go" is awaited: the developer sets the plan accepted and goes straight on. A plan that carries a drawing still waits for "go", which accepts the drawing.
 
 ## Plan packet
 
@@ -54,7 +51,6 @@ Read by the reviewer. Claims with coordinates, never the plan pasted: the review
 ```
 Plan review: #<N> <title>
 Ticket: <the command or link that shows issue N>
-Shape: <which of the four, and where the plan meets it>
 Read first: <the docs, ADR sections or guides the plan is held to> | none
 Rests on: <facts about the code the plan assumes, each with a coordinate — "<rule> is enforced only in <path:line>"> | none
 Taken alone: <choices in the plan the maintainer has not made; every issue filed, `Watch:` line and `Not filed:` entry> | none
@@ -84,7 +80,7 @@ For the maintainer: <questions the reviewer could not settle; every Decision pen
 What the maintainer reads before any code: the issue holds the plan, and the brief what will happen, what must be answered and what may be vetoed, by *Brief rules*.
 
 ```
-**Plan [#<N>](<issue URL>)** · <the task in a few plain words> · <<n> decision(s) | ready | going ahead>
+**Plan [#<N>](<issue URL>)** · <the task in a few plain words> · <<n> decision(s) | ready>
 
 Today <what is so now>. After this, <what will be so>.
 
@@ -106,9 +102,9 @@ Today <what is so now>. After this, <what will be so>.
 - Not filed: <the gap's title> — <why no issue could be filed>.
 - Watch: <the risk: what breaks, and how it shows> — <its trigger>; name it to have it filed.
 
-**Reviewed:** <the reviewer[ (read-only guard off) | (pasted)] asked for <r> required change(s): <all are in the plan | each outcome that occurred: <f> in the plan, D… disputed on <evidence | scope>> | the reviewer[ (read-only guard off) | (pasted)] asked for no required change>[; also D… disputed on <evidence | scope>][; split off #<M>] | skipped: no rule held at several entry points, no persisted, billed, auth or safety state, no wait, retry or failure a user sees, no decision for an ADR
+**Reviewed:** <the reviewer[ (read-only guard off) | (pasted)] asked for <r> required change(s): <all are in the plan | each outcome that occurred: <f> in the plan, D… disputed on <evidence | scope>> | the reviewer[ (read-only guard off) | (pasted)] asked for no required change>[; also D… disputed on <evidence | scope>][; split off #<M>]
 
-**For you:** <answer D1[–D<n>], then say "go" | nothing to answer; say "go" | nothing to answer after a skipped review, and no drawing: going ahead>.
+**For you:** <answer D1[–D<n>], then say "go" | nothing to answer; say "go">.
 ```
 
 ## The work round
@@ -116,7 +112,7 @@ Today <what is so now>. After this, <what will be so>.
 The developer session runs the whole round. The maintainer sees one line when the reviewers launch, the hand-back brief when the round ends, and the brief again only where step 5 renders it; nothing else.
 
 1. **Hand off.** The developer renders the hand-off packet and launches the reviewers its lenses call for (*Lens reviewers*) at once, each with the packet and its own *Lens* line.
-2. **Review.** Each reviewer reads the tree against the packet (*Reviewer rules*) and returns its return packet.
+2. **Review.** Each reviewer reads the tree against the packet (*Work questions*) and returns its return packet.
 3. **Act.** The developer checks each finding's evidence (*Developer rules*), then fixes every finding that holds: each required one, and each `Cleanup` and `Minor` inside the diff — one defect two returns report is one finding — and re-runs the gate. Each `Decision pending` and each *For the maintainer* question the developer cannot settle is sorted by its door, as at the plan round: a two-way one is made in the tree and written as a `Taken after go:` line (*Developer rules*). What the brief must ask becomes a D-row (*Brief rules*). A `Real bug`'s reviewer gets its second pass: a reply per finding id — `fixed <how>` / `disputed: the evidence does not hold — <what the locations show>` / `disputed: <why it is not the developer's to act on>` / `deferred #N` / `watch: <trigger>` / `reported privately` — to the same reviewer, which keeps its context, and its second return is acted on the same way. A `disputed` reply is for the reviewer's information: the dispute goes to the brief. Without a second pass, no reply is written: the brief's *Reviewed* line carries the tally.
 4. **Hand back.** The developer renders the hand-back brief.
 5. **Land.** The maintainer answers the brief's D-rows, may veto a choice taken alone by naming it, and gives *Complete*'s go-ahead, in one message or several. Before anything lands, the developer makes each answer: its pick and reason go under the plan's *Departures* (for an untracked task, into the commit body alone), the tree is made the pick where it is not, and the gate runs again. A pick bigger than the size its option stated, and any veto, which the brief gives no size, end in the brief rendered again, and *Complete* waits for a new go-ahead. That brief shows a made answer or veto only in *What changed*. Naming a `Watch:` line is no veto: it leaves the tree as it is, and *Complete* files it.
@@ -127,7 +123,7 @@ Every diff is read by the base reviewer, and a diff that touches one of a lens's
 
 | Lens          | Launched when the diff touches                                                   | Asks                                                                          |
 | ------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| base          | anything                                                                         | the work-round questions (*Reviewer rules*), then `codebase_review.md` § At task time |
+| base          | anything                                                                         | the work-round questions (*Work questions*), then `codebase_review.md` § At task time |
 | person-facing | a path of what a person reads or drives: `[web]` `[desktop]` `[tui]` `[cli]` `[bot]` | § At task time of `ia_review.md`, `ux_review.md` and `design_review.md`       |
 | model-facing  | a path of what a language model reads, or the eval that scores its replies: `[llm]` | `llm_review.md` § At task time                                                |
 
@@ -243,7 +239,7 @@ Every brief keeps these: a task's two, and each brief outside a task that points
 - **Chat markdown, as the template shows:** every lead bold, a list on the line after its lead, other content on the lead's line; a blank line between every two blocks and between D-rows, so no chat folds a lead into the list above it; nothing before the first line or after the last block, and no headings, tables or fenced blocks. A block with nothing in it is left out, and so is a bullet, and no count of zero is printed, save *Verified*'s tests that fail without the change: there a zero is the news, said in words with its reason.
 - **Readable alone, in plain words:** the first line names what the brief is about in a few plain words, links its issue where it has one, and ends in the status: what the brief asks of the maintainer, or that it asks nothing. What the brief reports comes before its questions, so the maintainer knows what they answer about, and the detail stays in the brief's sources.
 - ***For you* is the last block,** where a reader of a long message lands: it says what the maintainer does next, once, and nothing follows it, no question that asks it again.
-- **Each bullet opens with its fact,** and the whole brief is in plain words: a term of the method the maintainer cannot act on is said as what it means — a plan round skipped for want of a shape, a reviewer launched without its guard.
+- **Each bullet opens with its fact,** and the whole brief is in plain words: a term of the method the maintainer cannot act on is said as what it means, such as a reviewer launched without its guard.
 - **Every row stands on its own, and names no finding id:** a row says in words what it rests on — "the reviewer asked", "disputed: the reviewer holds A, I hold B". "I" is whoever writes the brief, "you" the maintainer.
 - **A D-row is answerable from the brief alone:** the question, ending in "?", on its own line; one bullet per option with its consequence; a last bullet with the recommended letter and its reason.
 - **The go-ahead with a D-row left open** — "go", "lgtm", or the word a brief's own text names — takes its recommended option, written where that brief's decisions are kept, as taken at the go-ahead: a task's plan, a review's register.
@@ -252,7 +248,7 @@ Every brief keeps these: a task's two, and each brief outside a task that points
 
 A task's two briefs keep these too:
 
-- **The status and the goal:** the first line links the issue, names the task in a few plain words, and ends in how many D-rows the brief asks, `ready` where it asks none, or `going ahead` where a skipped plan round leaves nothing to answer and no drawing to accept (*The plan round*). The goal follows: at *Clarify* as today against after, two plain sentences from the issue's *Context* and *Goal*; at the hand-back in one plain sentence. The detail stays in the ticket, and an untracked hand-back gives it in a few sentences after the goal. The plan, or what changed, comes before the questions.
+- **The status and the goal:** the first line links the issue, names the task in a few plain words, and ends in how many D-rows the brief asks, or `ready` where it asks none. The goal follows: at *Clarify* as today against after, two plain sentences from the issue's *Context* and *Goal*; at the hand-back in one plain sentence. The detail stays in the ticket, and an untracked hand-back gives it in a few sentences after the goal. The plan, or what changed, comes before the questions.
 - **A D-row's question and options:** which choices are D-rows is *Terms*' rule, one-way doors and the three that stand whatever the door. The Clarify brief's question names the part of the system it touches, as `AGENTS.md` § Task workflow names them, or none for a docs or process choice. At the hand-back each option ends with what it takes against the tree: in the tree now, or its size to make. A disputed finding's question names its kind, on evidence or on scope (*Terms*), and its options are the reviewer's position as A and the developer's as B, a work-round `split`'s the split as A and the diff landed whole as B.
 - ***Taken alone*** shows, one sentence each with its reason, the choices taken alone that might draw the maintainer's attention — one a reasonable reviewer could take the other way, one that reaches beyond this task, a hypothesis left untested and where it is marked — and every follow-up filed, by number, title and link, a gap in a kit guide named as `lifecycle gap` printed it, every gap no issue could be filed for, by its title and why, and every `Watch:` line, by its risk and its trigger, which the maintainer has filed by naming it (*Developer rules*). A minor one stays in the plan, unmentioned in the brief; the maintainer may veto it there by naming it, as any choice the brief shows. An untracked task has no plan to hold them, so its hand-back shows every choice taken alone, save an upgrade's steps that did not apply, which share one row naming each in a few words, their reasons going to the commit body (the kit's upgrade skill, its step 7). Not a row: a description of the implementation, a choice made at *Clarify* (the plan's `Taken:` lines from before its acceptance among them) or answered at the hand-back, a fix inside the plan's scope, a spend (the hand-back's *Spent*), a departure from the accepted plan (the hand-back's *Under it*).
 - ***Reviewed*** says in plain words what the round asked for and what became of it: the required findings, one defect two returns report counted once, by each outcome that occurred (in the plan or fixed, disputed by its D-number and kind, split off, reported privately); after `also`, every other dispute by its D-number and kind; and every other finding sent by the private route, whatever its label, with its channel and private link. A reviewer subagent launched without the kit's guard is marked `(read-only guard off)`, where the plan round's mark says `(no guard)`; one read in a pasted session, `(pasted)`.
@@ -277,33 +273,46 @@ The hand-back brief's *Reviewed* names the reviewers that read the tree and says
 
 ## Reviewer rules
 
-- A fresh agent with no author context, read-only on files: the developer's session shares the tree. Commands that read are allowed, the linter and the formatter in check mode among them. Anything that rewrites the tree or its index is not: a formatter or fixer that writes, a stash, a checkout, any edit. The test suite is the developer's: two coverage runs on one tree share their coverage files. `agents/reviewer.md` (`antigravity/agents/lifecycle-reviewer.md` in Antigravity) and the repository's `review.allow` name the commands. In the plan round the issue is read-only too.
-- In the work round the packet is the map; the tree is the territory. Read the whole diff by the command the packet gives and every new file it lists, in full. The base reviewer verifies every claim against them: reads the test the packet says fails without the change, opens the doc it says it updated, checks the ticket box it says landed. A lens reviewer verifies only the claims its own questions rest on.
-- In the plan round the plan is the map and the code is the territory. Read the plan in full and every path it names, check each fact the packet says it rests on, and look for what the plan does not name: the rule's other callers, the other transports and write paths, whatever depends on the behaviour it changes.
-- In the plan round, ask the plan questions, in this order:
-  1. **Scale** — does each scenario say what the user sees at real scale, including while it waits, retries or fails?
-  2. **Seams** — does the plan name every entry point the rule must hold at — each transport, route, write path, job — and cover each, or reuse the one function that owns the rule?
-  3. **Defaults** — what do absence, a cap, a truncation or an unknown value mean, and is that right for every case they cover?
-  4. **State** — where does each piece of state come from, and when is it read or resolved?
-  5. **Changes** — who depends on what the plan changes or removes, and is each one named?
-  6. **Decisions** — is every one-way door the plan leaves open (*Terms*) asked, with a recommended option, every two-way door it takes written as a `Taken:` line, and none taken silently? Does every issue it files pass the bar (*Developer rules*)?
-  7. **Reuse** — does existing code already do part of this, and is there a smaller shape?
-- In the work round, the base reviewer asks, in this order:
-  1. **Scope** — does the diff do what the accepted plan says, and only that, with every departure recorded under its *Departures*? Drive-by changes are findings even when correct.
-  2. **Decisions** — would the maintainer have made each one the packet lists, and each one it omits? Did each one-way door among them (*Terms*) stop for the maintainer first? Does each issue filed since the plan's acceptance pass the bar (*Developer rules*), one the maintainer named aside? One that fails is `Drift`.
-  3. **Invariants** — is every invariant the change relies on enforced by a test or a loader check, or only stated in prose? Does each rule the diff adds hold at every sibling — the other entry point, writer, route, transport or reply site?
-  4. **Tests** — does each scenario in the plan, and each other new behaviour, have a test that fails without it, the refused, failed, empty and capped paths included, each asserting its true reason? Can every new test fail, with no skip, glob or parametrize that can run empty? Is the database real where it could be? Is each test at the cheapest level that catches the bug, and not repeated at another layer, where each layer mocking the other leaves the join untested? Does it assert the contract, failing on the bug and surviving a rewording? A test over prose guards the absence of the wrong claim or checks the rendered output, and pins wording only where a tool, a skill or a reader keys on it (a marker, a lead, a command) or where it holds two copies in step; a pin that fails on a rewording is converted to the contract it stands for or deleted, never pinned to the new words. Which tests does the change make obsolete, and are they gone in the same diff? For each test the diff deletes, is the behaviour it guarded gone from the code, or guarded by another test?
-  5. **Truth** — is every sentence the diff adds, or leaves beside what it changes, true of the code for each reader and state it reaches: copy, messages, help, model-facing text, docs, comments? Comments within the repository's comment budget, present tense, why not what, no tombstones or issue-number changelogs.
-  6. **Docs** — the change → doc mapping applied, the CHANGELOG line one claim, user-visible, under the cap, and nothing outside the diff still naming what it removed or renamed.
-  7. **Simplicity** — what could go, and does any abstraction the diff touches still earn its shape? Did the diff bolt a special case or a one-off flag onto a flow whose shape should change instead? Does a restructure delete concepts, or only move them?
+Every reviewer keeps these, in either round; its questions are the round's (*Plan questions*, *Work questions*).
 
-  Then it asks the code review's *At task time* questions (`codebase_review.md`).
-- A lens reviewer asks its lens's *At task time* questions (*Lens reviewers*), in the order each guide lists them, and none of the base reviewer's.
+- A fresh agent with no author context, read-only on files: the developer's session shares the tree. Commands that read are allowed, the linter and the formatter in check mode among them. Anything that rewrites the tree or its index is not: a formatter or fixer that writes, a stash, a checkout, any edit. The test suite is the developer's: two coverage runs on one tree share their coverage files. `agents/reviewer.md` (`antigravity/agents/lifecycle-reviewer.md` in Antigravity) and the repository's `review.allow` name the commands. In the plan round the issue is read-only too.
 - Every finding cites `path:line` in the form *Return packet* sets, or in the plan round the plan's section, says what breaks or which rule it breaks, and marks its evidence `seen` or `inferred` (*Return packet*). A finding without evidence is a question, and goes under *For the maintainer*.
 - Name what was verified clean, so silence is never ambiguous.
 - Never fix, rewrite or propose a redesign; the round is a read. Dead code, a stale comment or an unused export is `Cleanup`; a smaller shape for a flow is a `Decision pending`, with the shape named.
 - The return is the only output: nothing before it, nothing after it.
 - A built-in bug finder, where the assistant has one, may run first; its findings enter the return like any other, with the reviewer's own evidence.
+
+## Plan questions
+
+In the plan round the plan is the map and the code is the territory. Read the plan in full and every path it names, check each fact the packet says it rests on, and look for what the plan does not name: the rule's other callers, the other transports and write paths, whatever depends on the behaviour it changes.
+
+Ask the plan questions, in this order:
+
+1. **Scale** — does each scenario say what the user sees at real scale, including while it waits, retries or fails?
+2. **Seams** — does the plan name every entry point the rule must hold at — each transport, route, write path, job — and cover each, or reuse the one function that owns the rule?
+3. **Defaults** — what do absence, a cap, a truncation or an unknown value mean, and is that right for every case they cover?
+4. **State** — where does each piece of state come from, and when is it read or resolved?
+5. **Changes** — who depends on what the plan changes or removes, and is each one named?
+6. **Decisions** — is every one-way door the plan leaves open (*Terms*) asked, with a recommended option, every two-way door it takes written as a `Taken:` line, and none taken silently? Does every issue it files pass the bar (*Developer rules*)?
+7. **Reuse** — does existing code already do part of this, and is there a smaller shape?
+
+## Work questions
+
+In the work round the packet is the map; the tree is the territory. Read the whole diff by the command the packet gives and every new file it lists, in full. The base reviewer verifies every claim against them: reads the test the packet says fails without the change, opens the doc it says it updated, checks the ticket box it says landed. A lens reviewer verifies only the claims its own questions rest on.
+
+The base reviewer asks, in this order:
+
+1. **Scope** — does the diff do what the accepted plan says, and only that, with every departure recorded under its *Departures*? Drive-by changes are findings even when correct.
+2. **Decisions** — would the maintainer have made each one the packet lists, and each one it omits? Did each one-way door among them (*Terms*) stop for the maintainer first? Does each issue filed since the plan's acceptance pass the bar (*Developer rules*), one the maintainer named aside? One that fails is `Drift`.
+3. **Invariants** — is every invariant the change relies on enforced by a test or a loader check, or only stated in prose? Does each rule the diff adds hold at every sibling — the other entry point, writer, route, transport or reply site?
+4. **Tests** — does each scenario in the plan, and each other new behaviour, have a test that fails without it, the refused, failed, empty and capped paths included, each asserting its true reason? Can every new test fail, with no skip, glob or parametrize that can run empty? Is the database real where it could be? Is each test at the cheapest level that catches the bug, and not repeated at another layer, where each layer mocking the other leaves the join untested? Does it assert the contract, failing on the bug and surviving a rewording? A test over prose guards the absence of the wrong claim or checks the rendered output, and pins wording only where a tool, a skill or a reader keys on it (a marker, a lead, a command) or where it holds two copies in step; a pin that fails on a rewording is converted to the contract it stands for or deleted, never pinned to the new words. Which tests does the change make obsolete, and are they gone in the same diff? For each test the diff deletes, is the behaviour it guarded gone from the code, or guarded by another test?
+5. **Truth** — is every sentence the diff adds, or leaves beside what it changes, true of the code for each reader and state it reaches: copy, messages, help, model-facing text, docs, comments? Comments within the repository's comment budget, present tense, why not what, no tombstones or issue-number changelogs.
+6. **Docs** — the change → doc mapping applied, the CHANGELOG line one claim, user-visible, under the cap, and nothing outside the diff still naming what it removed or renamed.
+7. **Simplicity** — what could go, and does any abstraction the diff touches still earn its shape? Did the diff bolt a special case or a one-off flag onto a flow whose shape should change instead? Does a restructure delete concepts, or only move them? Did the diff raise the always-on context's budget (`[context] budget`, which `lifecycle context` holds), and does what it adds earn its place in every session?
+
+Then it asks the code review's *At task time* questions (`codebase_review.md`).
+
+A lens reviewer asks its lens's *At task time* questions (*Lens reviewers*), in the order each guide lists them, and none of the base reviewer's.
 
 ## Where the packets land
 
