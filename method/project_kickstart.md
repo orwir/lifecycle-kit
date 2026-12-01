@@ -33,7 +33,7 @@ project/
 │   ├── dependabot.yml
 │   └── SECURITY.md
 ├── src/ (or apps/ + packages/ — see *Split transport from logic*)
-├── tests/                      # mirrors src/ layout
+├── tests/                      # laid out as the testing profile says
 ├── docs/
 │   ├── README.md               # docs index
 │   ├── guide.md                # user guide, once it outgrows the front page
@@ -60,7 +60,7 @@ project/
 Before your first commit lands, wire up a local hook config that runs the same checks as CI. The principle (covered in depth in *Pre-commit: local == CI* later in this doc) is that identical commands run at every layer — editor, local git hook, CI — so a check passing locally means it passes CI. Two stages, distinct loops:
 
 - **Commit-stage (fast loop, changed files only):** linter, formatter, trailing-whitespace / config-file (YAML / TOML / JSON) sanity checks, large-file guard, **secret scan** (e.g. gitleaks). Should add no perceivable latency to `git commit`.
-- **Push-stage (CI-parity gate, full tree):** linter and formatter re-run on the **entire source tree** (not just changed files), the type checker if the project uses one, the **full test suite**, and the **same coverage threshold CI enforces**. If a project skips the coverage threshold in the hook, the floor isn't actually enforced — CI catches it minutes later, after the push has already landed and the assistant has moved on.
+- **Push-stage (CI-parity gate, full tree):** linter and formatter re-run on the **entire source tree** (not just changed files), the type checker if the project uses one, the **full test suite**, and, where the testing profile keeps a coverage floor (*Record a testing profile*), the **same threshold CI enforces**. If a project skips that threshold in the hook, the floor isn't actually enforced — CI catches it minutes later, after the push has already landed and the assistant has moved on.
 
 The exact tools depend on language (lint/format/test-runner names differ across Python, Go, Rust, TypeScript, Swift, etc.), but the *category list above* is constant. Get all of it in place before the first feature commit — retrofitting hooks after dozens of commits means a noisy "fix everything" pass, which discourages the cleanup that's the whole point.
 
@@ -73,9 +73,22 @@ Whatever your language, separate **entry points** from **reusable logic**.
 
 The smell test: **can you add a second transport — another chat platform, a CLI, an HTTP API — without changing anything in the logic layer?** If yes, the split is right.
 
-### Mirror `tests/` on `src/`
+### Record a testing profile
 
-If `src/billing/invoices.py` exists, `tests/billing/test_invoices.py` exists. No clever grouping, no `tests/unit/` vs `tests/integration/` top-level split until you actually need it. One-to-one mirroring means you can find the test for any file in one jump.
+How a repository's tests are shaped is its own decision, recorded in an ADR before the first test and named in `AGENTS.md`'s *Tests and quality gates*. No one shape fits every repository, so the profile has three parts, each chosen:
+
+- **Coverage.** The check's shape, one of three:
+  - **None:** coverage reported for information, never a gate. It fits where every change runs the work round, whose *Tests* question asks each change for a test that fails without it.
+  - **A deletion guard,** kept while tests are deliberately cut, so a module's tests cannot go wholesale unseen, and removed when the cut ends.
+  - **A floor per module,** set near each module's measured coverage and re-derived at each review of the suite (`codebase_review.md` § 10.B), where a module's tests must not thin unseen.
+
+  A single fixed floor set well under measured coverage forces no test on any change. Of three repositories measured, one held a 93% floor at 97.66% coverage and another an 80% floor on a module about 20 points above it, and neither floor ever bound; the third held 97% with no floor at all. A repository that kept a fixed floor before its profile records it as one: its number set by hand and moved only by a new ADR. Phase 10 sets it beside measured coverage and names it where it forces no test.
+
+  The ADR holds the shape, the rule that sets a floor's number and where the gate reads it, never the number: that lives once, where the gate reads it, with the measured coverage and the date beside it, and moves only by the rule, or by a new ADR. A change that falls below a floor adds tests, never lowers it.
+- **Layout.** By role: journeys through real wiring with fakes only at external I/O, invariant checks, and focused unit tests for pure logic and storage. Or a mirror of the source tree, one test file per source file, which finds a file's tests in one jump but grows suites per file rather than per behaviour. In one repository a mirror's suites each mocked the layers beside them, so nothing tested the joins between them, and two of an independent audit's defects sat at such joins.
+- **Harness.** What a test may fake and what always runs real: the database, the filesystem, an external API, the clock. On a desktop or CLI app, *Tests never touch the user's data* is part of it.
+
+No shape is the default yet: the evidence so far favours no floor, with coverage reported for information only.
 
 ### Tests never touch the user's data
 
@@ -147,7 +160,7 @@ One long-lived branch, `main`, and two events kept apart: a task **lands** on `m
 
 ### Pick the flow that matches the situation
 
-Your default flow depends on team size and the nature of the work. For a **solo developer (especially one working through AI assistants)**, most work should land on `main` directly — the PR ceremony is pure overhead when there's nobody else to review and the pre-push hook already runs the same lint + test + coverage-floor gate as CI. For a **team or open-source project**, feature branches become the default because the PR *is* the review surface.
+Your default flow depends on team size and the nature of the work. For a **solo developer (especially one working through AI assistants)**, most work should land on `main` directly — the PR ceremony is pure overhead when there's nobody else to review and the pre-push hook already runs the same gate as CI: lint, the tests and any coverage floor. For a **team or open-source project**, feature branches become the default because the PR *is* the review surface.
 
 Either way, feature branches remain the right call for specific kinds of work, and automating them brings the cost down to near zero.
 
@@ -162,7 +175,7 @@ git pull
 git push
 ```
 
-The pre-push stage of the local hook config runs the identical lint, format-check, and test commands (with the coverage floor) that CI runs, so every push has already cleared the CI gate locally. CI itself re-runs on the push as a backstop. A push ships nothing: a release goes out only through the release workflow, dispatched on a reviewed commit (*Release process*). Broken commits on `main` are a fix-forward or `git revert` problem, not a crisis — nothing is deployed.
+The pre-push stage of the local hook config runs the identical lint, format-check, and test commands (with any coverage floor the testing profile keeps) that CI runs, so every push has already cleared the CI gate locally. CI itself re-runs on the push as a backstop. A push ships nothing: a release goes out only through the release workflow, dispatched on a reviewed commit (*Release process*). Broken commits on `main` are a fix-forward or `git revert` problem, not a crisis — nothing is deployed.
 
 The hook is the mechanical gate; the read is the two review rounds of `task_review.md` (beside this playbook in the kit), by reviewers with no author context, so what a gate cannot check is read before the maintainer reads anything.
 
@@ -231,7 +244,7 @@ concurrency:         # by ref: a push's run and a PR's run never cancel each oth
   cancel-in-progress: true
 ```
 
-Jobs: install deps, lint, format check, type check (if applicable), tests with a coverage floor, and a secret scan where the repository runs one in CI. Nothing else belongs here.
+Jobs: install deps, lint, format check, type check (if applicable), tests with any coverage floor the testing profile keeps, and a secret scan where the repository runs one in CI. Nothing else belongs here.
 
 A secret scan in CI reads commits — the push's, the pull request's, or all history — never the commit hook's scan of the staged diff run through the hook manager, which finds nothing staged in a CI checkout. A scan of the push's commits may leave unread those of a push whose run a later push cancelled: only a full-history scan is sure to read them, the release's (*Release process*) or the code review's.
 
@@ -359,7 +372,7 @@ Two stages:
 | Stage                          | What runs                                                                                          | Why                                                                               |
 | ------------------------------ | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `pre-commit` (on `git commit`) | Fast things: lint, format, trailing whitespace, YAML check, large-file check, **secret scanning**. | Keeps the commit loop snappy. Catches obvious problems before they enter history. |
-| `pre-push` (on `git push`)     | Slow things: **full test suite with the same coverage floor as CI**.                               | CI should be a backstop, not the first time tests run.                            |
+| `pre-push` (on `git push`)     | Slow things: **full test suite, with any coverage floor CI enforces**.                             | CI should be a backstop, not the first time tests run.                            |
 
 **Keep the push gate fast.** Every push pays its wall time. Run the suite across worker processes (pytest-xdist, Jest's workers), in CI too with the worker count sized to its runner, and hunt the costs every test pays: a template engine or schema rebuilt per test, a live network call a mock missed.
 
@@ -477,7 +490,7 @@ If you use AI assistants to write code (Claude Code, Antigravity, Codex, Cursor,
 
 - Branching model and commit conventions
 - Code layout rule (transport vs logic split; what can import what)
-- Testing expectation (coverage floor, test location mirroring, no-mock-DB rules)
+- Testing expectation (the testing profile's ADR: coverage, layout, harness; what a test is written for)
 - Versioning rule (where the version string lives; don't duplicate)
 - Documentation sync rule (change → required doc mapping; the Definition of Done)
 - Security rules (secrets, non-root containers, least-privilege workflows)
@@ -665,6 +678,7 @@ touch .github/ISSUE_TEMPLATE/{bug.md,task.md,config.yml}
 touch .github/workflows/{ci.yml,release.yml}
 # Add codeql.yml only if the repo is public or the org has Code Security
 touch docs/README.md
+touch docs/adr/0001-testing-profile.md   # the testing profile, before the hooks that run it
 
 # 4. First commit — nothing can be pushed before this exists
 git add .

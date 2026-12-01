@@ -40,6 +40,30 @@ def test_a_token_with_no_row_is_found_and_choices_and_examples_need_none():
     assert missing(template) == {"NEW_CMD"}
 
 
+KICKSTART = METHOD / "project_kickstart.md"
+
+
+def test_the_testing_profile_has_the_same_parts_in_the_template_and_the_kickstart():
+    """A repository fills the template's slots from the kickstart's description of each
+    part, so a part named in one and not the other leaves a slot with nothing to pick from."""
+    gates = section(read(AGENTS).split("````\n")[1], "## Tests and quality gates")
+    profile = gates.split("**The testing profile**", 1)[1].split("\n- ", 1)[0]
+    slots = re.findall(r"^\s+\* \*\*(\w+):\*\*", profile, re.M)
+    described = section(read(KICKSTART), "### Record a testing profile")
+    parts = re.findall(r"^- \*\*(\w+)\.\*\*", described, re.M)
+    assert slots and slots == parts
+
+
+def test_the_agents_template_gives_no_floor_number_and_no_mirror_as_every_repositorys_shape():
+    """Two fixed floors never bound and a 1:1 mirror grew suites per file, not per behaviour."""
+    template = read(AGENTS)
+    gates = section(template.split("````\n")[1], "## Tests and quality gates")
+    assert "%" not in gates
+    assert "COVERAGE_FLOOR" not in template
+    assert "1:1" not in template
+    assert "### Mirror `tests/` on `src/`" not in read(KICKSTART)
+
+
 def test_the_complete_gate_names_the_commands_the_complete_skill_lands_with():
     """A repository keys its guards on the gate's commands, so one the complete skill no
     longer runs, or a spelling of the kit's command left out, lets a landing through

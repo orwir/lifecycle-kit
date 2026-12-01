@@ -95,7 +95,7 @@ The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfini
 
 - `{{ENTRY_DIR}}` ({{e.g., `apps/`, `cmd/`, `bin/`}}) holds the thin transport / entry points, which know about {{e.g., HTTP, chat-platform APIs, CLI args, OS event loops, native UI frameworks}}.
 - `{{LOGIC_DIR}}` ({{e.g., `packages/`, `lib/`, `internal/`, `core/`}}) holds pure logic. **Never import transport libraries ({{e.g., `fastapi`, `express`, `tauri`, `react-native`, `pyqt`, `cobra`}}) from `{{LOGIC_DIR}}`.** Logic must be testable without spinning up the transport.
-- `tests/` mirrors the source tree 1:1, with no clever grouping: `{{LOGIC_DIR}}/foo/bar.{{EXT}}` is tested in `tests/{{LOGIC_DIR}}/foo/test_bar.{{EXT}}`.
+- `tests/` holds the suite, laid out as the testing profile says (*Tests and quality gates*).
 - `migrations/` (if any) holds numbered schema files: add one, never rewrite an applied one.
 - `scripts/` is for one-off tooling. Don't move runtime code here.
 - Do not create new top-level directories without a clear reason and user sign-off.
@@ -109,10 +109,14 @@ The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfini
 ## Tests and quality gates
 
 - Tests run with `{{TEST_RUNNER}}` ({{e.g., `pytest`, `vitest`, `jest`, `go test`, `cargo test`, `xctest`}}). See `{{PKG_MANIFEST}}` for config.
-- The coverage floor, `{{COVERAGE_FLOOR}}%`, is enforced at the pre-push stage and in CI: a change that drops below it adds tests, never lowers the floor.
-- Integration tests hit real I/O ({{e.g., a real SQLite database, a real filesystem, a real local HTTP listener}}). **Do not mock the {{primary-side-effect target}} in integration tests.** Unit tests of pure functions are fine without it.
+- **The testing profile** is [{{TESTING_ADR}}]({{TESTING_ADR}}), which holds each part's shape and rule, and where the gate reads a floor's number, never the number; a change to any of them is a new ADR ([project_kickstart.md § Record a testing profile](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md)):
+  * **Coverage:** {{COVERAGE_SHAPE}}.
+  * **Layout:** {{TEST_LAYOUT}}.
+  * **Harness:** {{HARNESS_RULE}}.
+- **A floor the profile keeps** has its number in one place, where the gate reads it ({{e.g., `fail_under` in `pyproject.toml`}}), with the measured coverage and the date beside it, and moves only by the ADR's rule at a review of the suite, or by a new ADR. A change that falls below it adds tests, never lowers it.
+- **A test is written for what it catches.** It fails without the change it guards (*Definition of Done*), at the cheapest level that catches the bug, and once: a test repeated at each layer, each mocking the layer beside it, leaves the join between them untested. It asserts the contract, failing on the bug and surviving a rewording: a test over prose or output guards the absence of the wrong claim or checks the rendered result, and pins wording only where a tool or a reader keys on it, or where it holds two copies in step. A change removes the tests it makes obsolete in the same diff, and a test it deletes leaves its behaviour gone from the code or guarded by another test. The long form is the work round's *Tests* question, [task_review.md](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md) § Reviewer rules.
 - Lint + format: `{{LINT_TOOL}}` only ({{e.g., `ruff`, `eslint` + `prettier`, `gofmt` + `golangci-lint`, `rustfmt` + `clippy`, `swiftlint` + `swift-format`}}). One tool per role, never a competing one.
-- Pre-commit hooks run the same commands as CI, so what passes locally passes CI, and coverage and lint fail the *push*, not just CI. **If this project lacks a local hook config covering lint, format, the full test suite, the coverage floor and a secret scan**, set one up before the first commit: [project_kickstart.md § Day-zero guardrails](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md).
+- Pre-commit hooks run the same commands as CI, so what passes locally passes CI, and the suite, lint and any coverage floor fail the *push*, not just CI. **If this project lacks a local hook config covering lint, format, the full test suite, any coverage floor the profile keeps and a secret scan**, set one up before the first commit: [project_kickstart.md § Day-zero guardrails](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md).
 
 ## Documentation
 
@@ -242,7 +246,10 @@ Quick reference for each `{{token}}` used above.
 | `{{EXT}}` | `py`, `ts`, `tsx`, `go`, `rs`, `swift`, `kt` | Primary source extension |
 | `{{VERSION_FILE}}` | `packages/core/__init__.py`, `package.json`, `Cargo.toml`, `pubspec.yaml` | Single source of truth |
 | `{{TEST_RUNNER}}` | `pytest`, `vitest`, `jest`, `go test`, `cargo test`, `xctest`, `flutter test` | One command, one runner |
-| `{{COVERAGE_FLOOR}}` | `55`, `70`, `80` | Pick something you can defend |
+| `{{TESTING_ADR}}` | `docs/adr/0001-testing-profile.md` | The ADR that records the testing profile: `project_kickstart.md` § Record a testing profile says what each part takes |
+| `{{COVERAGE_SHAPE}}` | "none: coverage reported for information, never a gate"; "a deletion guard while the suite is cut, removed when the cut ends"; "a floor per module, a few points under its measured coverage, re-derived at each review of the suite" | No shape is the default yet. Where it is none, drop the *A floor the profile keeps* bullet |
+| `{{TEST_LAYOUT}}` | "by role: journeys through real wiring in `tests/journeys/`, invariant checks in `tests/invariants/`, unit tests of pure logic and storage in `tests/unit/`"; "a mirror: `src/foo/bar.py` is tested in `tests/foo/test_bar.py`" | Where a test goes, and what each kind covers |
+| `{{HARNESS_RULE}}` | "fakes only at external I/O (the payment API, the clock); the database and the filesystem are real in every test"; "the device camera is faked, the filesystem never" | What a test may fake, and what always runs real |
 | `{{CHANGELOG_CAP}}` | `120` | **Derive, don't copy** — `project_kickstart.md` § CHANGELOG style |
 | `{{PARTS}}` | "the runtime, a prompt, an eval"; "the API, the schema, the client" | The parts of the system a decision can touch, as the plan's D-rows name them. A repository with one part writes "the code" |
 | `{{EVIDENCE_SOURCES}}` | "the service logs, the database, a live probe"; "a failing test and the user's report" | What confirms a bug's root cause. A repository with no logs or data names what it does have |
@@ -252,7 +259,6 @@ Quick reference for each `{{token}}` used above.
 | `{{LINT_TOOL}}` | `ruff`, `eslint` + `prettier`, `golangci-lint`, `clippy` + `rustfmt`, `swiftlint` | One per role |
 | `{{PKG_MANIFEST}}` | `pyproject.toml`, `package.json`, `go.mod`, `Cargo.toml` | Where tool config lives |
 | `{{deploy_or_publish_guide}}` | `deployment`, `publishing`, `release`, `distribution` | Filename of the shipping guide |
-| `{{primary-side-effect target}}` | "database", "filesystem", "device camera", "network calls to the API" | What integration tests must hit for real |
 | `{{database/state-store}}` | "database", "keychain", "user defaults", "Core Data store" | Used in the "blast radius" warning |
 
 ---
@@ -286,7 +292,6 @@ Where the template's defaults assume a long-running service, here's how each pro
 
 - No transport layer: drop the `{{ENTRY_DIR}}` line from *Code layout*.
 - The release publishes to a registry; keep the `[library]` line under *Secrets and security*, and publishing under *Executing actions*' confirm list.
-- The coverage floor is usually higher: a library's bugs reach more callers.
 
 ### Monorepo with multiple project types
 

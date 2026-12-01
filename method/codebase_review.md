@@ -476,6 +476,11 @@ Both tails matter:
 - **Suspiciously high coverage** is the inverse smell. A small module at 100% often has tests of framework behavior or trivial getters. Spot-check the last few covered lines for assertion value.
 - **Recently refactored modules at low coverage** are regression windows. Cross-reference `git log --since="30 days ago" --name-only` with the coverage report.
 
+Then the floor, where the testing profile's ADR keeps one (`project_kickstart.md` § Record a testing profile):
+
+- **Set it beside measured coverage,** per module where the profile sets it per module. A floor well under what the suite measures forces no test on any change: name it.
+- **Re-derive it by the rule the ADR records,** and write the number where the gate reads it, with the measured coverage and the date beside it, as Phase 2 writes the comment budget with its date and sample. A change to the rule or the shape is a new ADR, the maintainer's to make.
+
 #### 10.C Redundancy & bloat signals
 
 The highest line-count payoff of the phase. Each is a separate probe.
@@ -516,7 +521,7 @@ grep -rEn "pytest\.mark\.(skip|xfail|skipif)" tests/ --include="*.py"
 
 #### 10.E Mirror discipline
 
-If the project rule is `tests/` mirrors source 1:1:
+Where the testing profile's layout is a mirror of the source tree; a layout by role skips this check:
 
 ```
 # Sketch — adapt for the actual layout

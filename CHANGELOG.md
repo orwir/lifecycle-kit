@@ -24,8 +24,14 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - Phase 10 judges each test by what its history shows it guards (#85)
 - Phase 10 probes the tests that read prose with a meaningful edit and a same-meaning rewording (#85)
 - Repositories: `.lifecycle.toml` names the test suite's roots, and optionally its command and budget, in `[suite]` (#85)
+- Repositories: an ADR records the testing profile the suite, hooks and CI hold now (#84)
 
 ### Changed
+- The AGENTS template asks for a testing profile, recorded in an ADR, in place of a coverage floor's number (#84)
+- The AGENTS template lays `tests/` out as the testing profile says, not as a 1:1 mirror of the source tree (#84)
+- The AGENTS template states for the developer what the work round's *Tests* question asks of a test (#84)
+- The kickstart describes each shape a testing profile's parts take, with the evidence so far and no default (#84)
+- Phase 10 sets a floor the testing profile keeps beside measured coverage and re-derives it by the ADR's rule (#84)
 - A comprehensive review's findings and verdict rows carry their evidence, seen or inferred (#86)
 - A comprehensive review's claim about why a line, rule or number exists quotes the commit, ADR or issue that set it (#86)
 - A comprehensive review's recommendation that reverses a decision names it and answers its rationale (#86)
@@ -69,6 +75,7 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 
 ### Removed
 - The lead's own spot-check as a comprehensive review's verification, which the claim check replaces (#86)
+- The AGENTS template's note that a library's coverage floor is usually higher (#84)
 
 ## [0.19.1] — 2026-11-25
 
