@@ -35,11 +35,11 @@ setup names renaming "View 1" to Table for the web UI.
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
+from . import plan
 from .gap import LABEL
 
 FIELD = "Status"
@@ -60,8 +60,6 @@ WORKFLOWS = (
 VIEW, FRESH_VIEW, TABLE = "Board", "View 1", "Table"
 #: Past a project's cap of 50,000 items, so no list of open issues is cut short.
 LIMIT = "50001"
-#: A plan's status, whatever follows it; the templates' slot, `proposed | accepted …`, is none.
-_STATUS = re.compile(r"\*\*Status:\*\*\s*(?:proposed|accepted)\b(?!\s*\|)")
 _PLANNED = "its plan has a status"
 
 _UNARCHIVE = "unarchiveProjectV2Item(input:{projectId:$p,itemId:$i}){clientMutationId}"
@@ -211,18 +209,9 @@ def move(
 
 
 def planned(body: str | None) -> bool:
-    """Whether an issue's ``body`` holds a plan with a status: the issue is past Clarify.
-
-    Only a `**Status:**` line in the `## Plan` section counts, so a capture made from a
-    template, which carries the heading and its slot, is no plan.
-    """
-    inside = False
-    for line in (body or "").splitlines():
-        if line.startswith("## "):
-            inside = line.rstrip() == "## Plan"
-        elif inside and _STATUS.match(line):
-            return True
-    return False
+    """Whether an issue's ``body`` holds a plan with a status: the issue is past Clarify. A
+    capture made from a template, which carries the heading and its slot, is no plan."""
+    return plan.planned(body)
 
 
 def _sent(choice: dict, name: str | None = None) -> dict:

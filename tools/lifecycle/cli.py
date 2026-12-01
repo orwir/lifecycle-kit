@@ -16,6 +16,7 @@ from . import (
     base,
     board,
     changelog,
+    check,
     ci,
     context,
     doctor,
@@ -27,8 +28,10 @@ from . import (
     kit_version,
     lenses,
     merge,
+    plan,
     ship,
     suite,
+    tally,
     tidy,
 )
 from .config import Config, ConfigError, load
@@ -254,6 +257,89 @@ def _gap(args: argparse.Namespace) -> int:
     return 0
 
 
+def _plan_round(args: argparse.Namespace) -> str | None:
+    """The round's mark the write flags give, or None where they give no round."""
+    if args.required is None:
+        if args.outcome or args.also or args.split or args.guard:
+            raise plan.PlanError("the round's flags need --required, the return's Required: line")
+        return None
+    found = tally.plan_round(args.required, args.outcome, args.also)
+    return tally.mark(plan.today(), found, args.split, args.guard)
+
+
+def _text(path: str, error: type[Exception]) -> str:
+    """A file's text, or ``error`` naming why it cannot be read, as UTF-8 (a BOM dropped)."""
+    try:
+        return Path(path).read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
+    except OSError as failed:
+        raise error(f"{path} cannot be read: {failed.strerror or failed}") from failed
+    except UnicodeDecodeError as failed:
+        raise error(f"{path} is not UTF-8 text: write it as UTF-8") from failed
+
+
+def _plan(args: argparse.Namespace) -> int:
+    root, issue = _config().root, args.issue
+    if args.op is None:
+        state = plan.state(plan.need(plan.parse(plan.read(issue, root))))
+        lines = [json.dumps(state, indent=2, ensure_ascii=False)] if args.json else None
+        print("\n".join(lines or plan.lines(state)))
+        return 0
+    notes: list[str] = []
+    text = _text(args.file, plan.PlanError) if args.op == "write" else ""
+    extra = _text(args.body_file, plan.PlanError) if getattr(args, "body_file", None) else ""
+
+    def make(current: plan.Plan | None, body: str) -> str:
+        if args.op == "write":
+            return plan.write(current, body, text, whole=args.body, status=_plan_round(args))
+        if args.op == "tick":
+            ticked, already = plan.tick(current, body, args.boxes)
+            notes.extend(f"ticked already: {box}" for box in already)
+            return ticked
+        current = plan.need(current)
+        if args.op == "answer":
+            row = args.row.upper().removeprefix("D")
+            if not row.isdigit():
+                raise plan.PlanError(f"{args.row!r} is no D-row: D<n>")
+            return current.body(plan.answer(current, int(row), args.letter, " ".join(args.why)))
+        if args.op == "accept":
+            return current.body(plan.accept(current, plan.today()))
+        if args.op == "add":
+            return current.body(plan.add(current, args.kind, " ".join(args.text), extra))
+        if args.op == "filed":
+            named = plan.title(args.reference, root)
+            return current.body(plan.filed(current, args.reference, " ".join(args.words), named))
+        head = plan.confirm(current, " ".join(args.text), plan.today())
+        return current.body(head=head)
+
+    result = plan.change(issue, root, make)
+    for note in notes:
+        print(note)
+    print(f"#{issue}: {args.op}, {result}")
+    return 0
+
+
+def _tally(args: argparse.Namespace) -> int:
+    print(tally.handback_reviewed(args.returns, args.outcome, args.also, args.private, args.guard))
+    return 0
+
+
+def _check(args: argparse.Namespace) -> int:
+    if args.file:
+        text = _text(args.file, check.CheckError)
+    else:
+        text = sys.stdin.buffer.read().decode("utf-8-sig", errors="replace")
+    problems = check.brief(text)
+    if problems is None:
+        raise check.CheckError(
+            "no task brief: no line opens like a brief's first, `**Plan [#…` or `**Hand-back`"
+        )
+    for problem in problems:
+        print(problem)
+    if not problems:
+        print("the brief keeps its shape")
+    return 1 if problems else 0
+
+
 def _home(args: argparse.Namespace) -> int:
     folder = Path(args.folder or ".").resolve()
     if args.check:
@@ -316,6 +402,16 @@ def _hook(args: argparse.Namespace) -> int:
                 "injectSteps": [{"systemMessage": {"systemMessage": f"lifecycle kit: {error}"}}]
             }
         print(json.dumps(reply, ensure_ascii=False))
+        return 0
+    if args.event == "stop":
+        try:
+            reason = hook.stop(json.loads(raw.decode("utf-8") or "{}"))
+        except Exception as error:  # a broken check never holds a turn
+            print(f"lifecycle hook: {error}", file=sys.stderr)
+            return 0
+        if reason:
+            print(reason, file=sys.stderr)
+            return 2
         return 0
     text = hook.session_start(json.loads(raw.decode("utf-8") or "{}"))
     if text:
@@ -480,6 +576,129 @@ def parser() -> argparse.ArgumentParser:
         required=True,
         help="the gap in the kit's words: what the guide says, what the task met, the gap",
     )
+    summary = (
+        "an issue's plan: with no operation, its state (the status, the Clarify brief's "
+        "Reviewed line from the round's mark, the open boxes and the open D-rows); with one, "
+        "a change to it that never rewords an accepted line"
+    )
+    p = sub.add_parser(
+        "plan",
+        help=summary,
+        description=summary[0].upper() + summary[1:] + ".",
+        usage="%(prog)s [-h] [--json] issue [OPERATION ...]",
+    )
+    p.add_argument("issue", type=int, help="the issue's number")
+    p.add_argument("--json", action="store_true", help="the state as JSON")
+    ops = p.add_subparsers(dest="op", metavar="OPERATION", help="none prints the state")
+
+    def operation(name: str, summary: str) -> argparse.ArgumentParser:
+        return ops.add_parser(name, help=summary, description=summary[0].upper() + summary[1:])
+
+    op = operation(
+        "write",
+        "the plan section from a file, the issue's status kept; with the round's flags, the "
+        "round's mark in the same edit",
+    )
+    op.add_argument("file", help="the plan section, its ## Plan heading optional")
+    op.add_argument(
+        "--body",
+        action="store_true",
+        help="the file is the whole body: before acceptance only, for what Clarify writes "
+        "above the plan",
+    )
+    op.add_argument("--required", help="the plan return's Required: line, as it reads")
+    op.add_argument(
+        "--outcome",
+        action="append",
+        default=[],
+        metavar="ID=OUTCOME",
+        help="each required id's outcome: folded, or D<n>:evidence or D<n>:scope",
+    )
+    op.add_argument(
+        "--also",
+        action="append",
+        default=[],
+        metavar="D<n>:KIND",
+        help="a finding outside the required ones, disputed",
+    )
+    op.add_argument("--split", type=int, metavar="M", help="the issue split off")
+    op.add_argument(
+        "--guard",
+        choices=("off", "pasted"),
+        help="the reviewer launched without the guard (off) or read in a pasted session",
+    )
+    op = operation("answer", "the maintainer's pick in place of a D-row's recommendation")
+    op.add_argument("row", help="the D-row, as D1")
+    op.add_argument("letter", help="the option picked, as A")
+    op.add_argument("why", nargs="+", help="the maintainer's reason")
+    operation(
+        "accept",
+        "each open D-row picked at go with its recommendation, and the status accepted today; "
+        "refused before the plan round has run",
+    )
+    op = operation(
+        "tick",
+        "tick each box the words name; on an issue with no plan, the ticket's own boxes",
+    )
+    op.add_argument("boxes", nargs="+", metavar="WORDS", help="a path or words only that box holds")
+    op = operation("add", "a line appended to its section, whose none gives way")
+    op.add_argument("kind", choices=plan.KINDS, help="the line's lead")
+    op.add_argument("text", nargs="+", help="the line after its lead")
+    op.add_argument("--body-file", help="a Not filed: entry's body, which goes below it")
+    op = operation(
+        "filed", "a Watch: line or Not filed: entry replaced by its filing, titled from GitHub"
+    )
+    op.add_argument("reference", help="the issue filed, as #12 or owner/name#12")
+    op.add_argument("words", nargs="+", help="words only that line holds")
+    op = operation("confirm", "Root cause's Hypothesis: lead turned into its finding, dated today")
+    op.add_argument("text", nargs="+", help="what the evidence found")
+    p = sub.add_parser(
+        "tally",
+        help="the hand-back's Reviewed line, counted from each return's Required: line and an "
+        "outcome per required finding",
+    )
+    p.add_argument(
+        "--return",
+        dest="returns",
+        action="append",
+        default=[],
+        required=True,
+        metavar="LENS: REQUIRED",
+        help="a reviewer's lens and its return's Required: line, as base: Required: 2 (R1, R2); "
+        "a lens's second-pass return given again for that lens, its ids counted once with the "
+        "first's",
+    )
+    p.add_argument(
+        "--outcome",
+        action="append",
+        default=[],
+        metavar="LENS:ID=OUTCOME",
+        help="fixed, D<n>:evidence, D<n>:scope, private:<channel and link>, or "
+        "same:<lens>:<id> for a defect another return reports",
+    )
+    p.add_argument(
+        "--also", action="append", default=[], metavar="D<n>:KIND", help="another dispute"
+    )
+    p.add_argument(
+        "--private",
+        action="append",
+        default=[],
+        metavar="CHANNEL AND LINK",
+        help="another finding sent by the private route",
+    )
+    p.add_argument(
+        "--guard",
+        action="append",
+        default=[],
+        metavar="LENS=HOW",
+        help="a lens launched without the guard (off) or read in a pasted session (pasted)",
+    )
+    p = sub.add_parser(
+        "check",
+        help="a task brief, as printed, against its template and the brief rules: a line per "
+        "break and exit 1, exit 1 where the message holds no brief, or exit 0",
+    )
+    p.add_argument("file", nargs="?", help="the message holding the brief (default: stdin)")
     p = sub.add_parser(
         "home",
         help="set up an ideas home in a folder, committed; --check writes nothing, --github "
@@ -521,7 +740,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true", help="the numbers and triggers as JSON")
     p = sub.add_parser("hook", help="an agent hook: the event as JSON on stdin")
     p.add_argument(
-        "event", choices=("pre-bash", "session-start", "agy-pre-command", "agy-session-start")
+        "event",
+        choices=("pre-bash", "session-start", "stop", "agy-pre-command", "agy-session-start"),
     )
     return root
 
@@ -569,6 +789,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             "gap": _gap,
             "suite": _suite,
             "context": _context,
+            "plan": _plan,
+            "tally": _tally,
+            "check": _check,
             "home": _home,
             "hook": _hook,
         }[args.command]
@@ -586,6 +809,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         home.HomeError,
         suite.SuiteError,
         context.ContextError,
+        plan.PlanError,
+        tally.TallyError,
+        check.CheckError,
     ) as error:
         print(f"lifecycle: {error}", file=sys.stderr)
         return 1

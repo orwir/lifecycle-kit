@@ -11,6 +11,10 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 ## Unreleased
 
 ### Added
+- `lifecycle plan` makes each change to an issue's plan and refuses one that rewords an accepted line (#34)
+- `lifecycle tally` counts the hand-back's *Reviewed* line from each return's `Required:` line (#34)
+- `lifecycle check` and a Claude Code hook at each turn's end hold a printed task brief to its template (#34)
+- Repositories: permission rules let `lifecycle tally`, `check` and `plan` run where their old peers do (#34)
 - `lifecycle context` fails the gate when the always-on context grows past `[context] budget` (#90)
 - `lifecycle method <guide> <section>…` prints only the named sections of one of the kit's guides (#90)
 - Repositories: `.lifecycle.toml` names the always-on context and its budget in `[context]`, and the gate checks it (#90)
@@ -37,6 +41,8 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - `lifecycle unreleased <commit>` names each changelog entry a release's head still holds as unreleased (#56)
 
 ### Changed
+- The skills edit a plan by `lifecycle plan`, never rewriting the issue's whole body (#34)
+- `task_review.md` shows the round's mark and both *Reviewed* lines as examples of what the tools print (#34)
 - The plan round runs on every tracked task, not only on a plan with one of four shapes (#90)
 - The skills and the reviewer print only their sections of `task_review.md`, each once a session (#90)
 - `task_review.md`'s plan and work questions sit in sections of their own, apart from the reviewer's rules (#90)

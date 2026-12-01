@@ -1,5 +1,12 @@
-from lifecycle import hook
+import io
+import json
+from pathlib import Path
+
+import pytest
+from lifecycle import cli, hook
 from lifecycle.guides import upgrade
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def bash(command, **event):
@@ -229,3 +236,44 @@ def test_agy_pre_command_resolves_cwd_without_falling_back_to_kit_checkout(
     assert denied["decision"] == "deny"
     # Relative toolCall.args.Cwd resolves against event cwd.
     assert agy_cmd("make subcheck", cwd=str(tmp_path), tool_cwd="sub") == {"decision": "allow"}
+
+
+BROKEN_BRIEF = (
+    "**Hand-back [#7](u)** · a cache · ready\n\nGoal.\n\n**For you:** say lgtm.\n\nLand it?"
+)
+
+
+def test_a_turn_that_ends_on_a_broken_brief_is_sent_back_with_its_breaks():
+    reason = hook.stop({"last_assistant_message": BROKEN_BRIEF})
+    assert reason and "*For you* is not the last block" in reason
+    assert "Print the brief again, fixed" in reason
+
+
+@pytest.mark.parametrize(
+    "event",
+    [
+        {"last_assistant_message": BROKEN_BRIEF, "stop_hook_active": True},
+        {"last_assistant_message": "Done: the tests pass."},
+        {"last_assistant_message": BROKEN_BRIEF.removesuffix("\n\nLand it?")},
+        {},
+    ],
+    ids=["sent back once already", "no brief", "a brief that holds", "no message"],
+)
+def test_a_turn_sent_back_once_another_message_or_a_brief_that_holds_passes(event):
+    assert hook.stop(event) is None
+
+
+def test_the_stop_hook_exits_2_with_the_breaks_and_0_when_it_cannot_read(monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(
+        json.dumps({"last_assistant_message": BROKEN_BRIEF}).encode("utf-8")
+    )))  # fmt: skip
+    assert cli.main(["hook", "stop"]) == 2
+    assert "*For you* is not the last block" in capsys.readouterr().err
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b"not json")))
+    assert cli.main(["hook", "stop"]) == 0
+
+
+def test_the_plugin_wires_the_stop_hook():
+    wired = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))
+    (entry,) = wired["hooks"]["Stop"]
+    assert entry["hooks"][0]["command"].endswith("hook stop")

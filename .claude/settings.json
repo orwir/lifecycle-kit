@@ -4,6 +4,8 @@
       "Bash(lifecycle doctor:*)",
       "Bash(lifecycle config:*)",
       "Bash(lifecycle method:*)",
+      "Bash(lifecycle tally:*)",
+      "Bash(lifecycle check:*)",
       "Bash(lifecycle where:*)"
     ]
   },

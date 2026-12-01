@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 
 import pytest
+from lifecycle import check, tally
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK_REVIEW = ROOT / "method" / "task_review.md"
@@ -176,6 +177,42 @@ def test_a_watch_row_names_the_risk_as_the_plans_watch_line_does(name):
     assert taken_alone(brief(name))[3].startswith(f"- {WATCH}")
     rules = section(TASK_REVIEW.read_text(encoding="utf-8"), "Developer rules")
     assert f"`{WATCH}<its trigger>`" in rules
+
+
+def reviewed_example(name):
+    """The *Reviewed* example a brief's template shows: the line after `prints it:`."""
+    found = re.search(r"\*\*Reviewed:\*\* <as `lifecycle [^`]+` prints it: ([^>]+)>", brief(name))
+    assert found, f"the {name} shows no *Reviewed* example"
+    return f"**Reviewed:** {found.group(1)}"
+
+
+def test_the_mark_and_both_reviewed_lines_shown_are_what_the_tools_print():
+    """The round's mark and both *Reviewed* lines are worked examples of one round, so neither
+    drifts from the grammar `lifecycle` holds for them."""
+    rules = section(TASK_REVIEW.read_text(encoding="utf-8"), "The plan round")
+    mark = re.search(r"`(proposed, plan round [^`]+)`", rules).group(1)
+    found = tally.plan_round(
+        "Required: 3 (P1, P2, P3)", ["P1=folded", "P2=folded", "P3=D1:evidence"], ["D2:scope"]
+    )
+    assert mark == tally.mark("2026-12-01", found)
+    assert reviewed_example("Clarify brief") == tally.clarify_reviewed(tally.read_mark(mark))
+    assert reviewed_example("Hand-back brief") == tally.handback_reviewed(
+        ["base: Required: 2 (R1, R2)", "model-facing: Required: 2 (R1, R2)"],
+        ["base:R1=fixed", "base:R2=D1:evidence", "model-facing:R1=fixed",
+         "model-facing:R2=same:base:R1"],
+        also=["D2:scope"],
+    )  # fmt: skip
+
+
+@pytest.mark.parametrize("name", ["Clarify brief", "Hand-back brief"])
+def test_the_brief_check_reads_the_leads_each_template_shows_in_its_order(name):
+    shown = [
+        re.match(r"\*\*([^*]+?)\*\*", part).group(1).rstrip(":.")
+        for part in blocks(brief(name))[1:]
+        if part.startswith("**")
+    ]
+    shown = ["D" if re.fullmatch(r"D\d+", lead) else lead for lead in dict.fromkeys(shown)]
+    assert check.leads(name) == list(dict.fromkeys(shown))
 
 
 def test_no_word_count_caps_a_brief_and_two_questions_shape_it():

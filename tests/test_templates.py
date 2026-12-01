@@ -160,7 +160,8 @@ def test_root_cause_opens_with_its_status_and_the_body_keeps_one_status_line():
     assert "When that box lands, the lead becomes `**Confirmed <YYYY-MM-DD>:**`" in clarify
     # A session that picks the task up cold moves it where it ticks the box.
     review = flat(read(SKILLS / "review" / "SKILL.md"))
-    assert "move its *Root cause* lead as the clarify skill's § 1 step 2 says" in review
+    assert "`lifecycle plan <issue> confirm <what it found>`" in review
+    assert "the clarify skill's § 1 step 2" in review
 
 
 def test_a_reporter_is_told_how_to_fill_a_slot_and_what_waits_for_clarify():
@@ -204,7 +205,9 @@ AFTER_GO = [
     ("path", "heading"), AFTER_GO, ids=[f"{p.parent.name}/{p.name}{h}" for p, h in AFTER_GO]
 )
 def test_a_choice_after_go_has_its_own_lead_at_every_site(path, heading):
-    assert "Taken after go:" in section(read(path), heading)
+    """A site names the lead, or `lifecycle plan`'s kind that writes it (tests/test_plan.py)."""
+    text = section(read(path), heading)
+    assert "Taken after go:" in text or "add taken-after-go" in text
 
 
 def test_the_work_round_writes_no_plain_taken_line_and_go_need_not_be_said():
