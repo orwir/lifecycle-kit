@@ -140,3 +140,56 @@ def test_the_claim_check_return_gives_each_claim_one_of_four_verdicts():
     acted = [m.group(1) for line in check if (m := re.match(r"- \*\*([a-z ]+):\*\*", line))]
     assert verdicts == acted == ["true", "partly true", "false", "unverifiable"]
     assert all(" — " in line for line in returned if " · true · " not in line)
+
+
+REVIEW_SKILL = ROOT / "skills" / "review" / "SKILL.md"
+#: Claude Code's effort levels, lowest first.
+LEVELS = ["low", "medium", "high", "xhigh", "max"]
+
+
+def joined(lines):
+    return " ".join(line.strip() for line in lines if line.strip())
+
+
+def items(lines):
+    """A section's numbered list items, each a line that opens with its number."""
+    return [line for line in lines if re.match(r"\d+\. \*\*", line)]
+
+
+def test_each_reviewer_runs_at_its_roles_level_at_every_launch():
+    """Claude Code's reviewer definition holds the plan reviewer's level; each launch in the
+    review skill names it and the work reviewer's, one level below, and no other."""
+    header = (ROOT / "agents" / "reviewer.md").read_text(encoding="utf-8").split("\n---\n")[0]
+    (plan,) = re.findall(r"^effort:\s*(\S+)\s*$", header, re.M)
+    work = LEVELS[LEVELS.index(plan) - 1]
+    launch = section_of(REVIEW_SKILL.read_text(encoding="utf-8"), "2. Launch the reviewers")
+    agent, fallback, pasted = items(launch)
+    for item in (agent, fallback):
+        assert f'effort: "{plan}"' in item and f'"{work}"' in item
+    assert f"`{plan}`" in pasted and f"`{work}`" in pasted
+    named = set(re.findall(r'effort: "([a-z]+)"', joined(launch)))
+    assert named == {plan}, "a launch names a level that is no role's"
+    assert "`CLAUDE_CODE_EFFORT_LEVEL`" in joined(launch)
+    assert "`antigravity/agents/lifecycle-reviewer.md`" in agent
+
+
+def test_a_claim_check_names_the_plan_reviewers_level_on_either_host():
+    who = next(
+        line
+        for line in section_of(MACHINERY.read_text(encoding="utf-8"), "Claim check")
+        if line.startswith("**Who.**")
+    )
+    assert who.count("the plan reviewer's") == 2, "the launch and the other host's one line"
+
+
+def test_the_lenses_are_read_by_lifecycle_lenses_in_the_work_round_launch_alone():
+    skill = REVIEW_SKILL.read_text(encoding="utf-8")
+    assert "where a path's lens is unclear" not in skill
+    packet = joined(section_of(skill, "1. Render the hand-off packet — gather, don't recall"))
+    assert "lifecycle lenses" not in packet
+    launch = section_of(skill, "2. Launch the reviewers")
+    (paragraph,) = [line for line in launch if "`lifecycle lenses <base>`" in line]
+    assert "work round" in paragraph, "the plan round and a claim check launch by § 2 too"
+    assert "`lifecycle lenses`" in joined(
+        section_of(TASK_REVIEW.read_text(encoding="utf-8"), "Lens reviewers")
+    )

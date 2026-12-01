@@ -62,6 +62,13 @@ def test_a_misspelt_lens_fails_loudly(tmp_path):
         parse({"review": {"lenses": {"person-facin": {"paths": ["x/"]}}}}, tmp_path)
 
 
+@pytest.mark.parametrize("empty", ["", "  "])
+def test_an_empty_lens_path_fails_loudly(tmp_path, empty):
+    """git refuses an empty pathspec, and a lens whose path is refused would never launch."""
+    with pytest.raises(ConfigError, match=r"\[review.lenses.model-facing\] paths holds an empty"):
+        parse({"review": {"lenses": {"model-facing": {"paths": ["x/", empty]}}}}, tmp_path)
+
+
 def test_templates_default_to_a_projects_five(tmp_path):
     config = parse({}, tmp_path)
     assert config.templates == DEFAULT_TEMPLATES and not config.templates_named

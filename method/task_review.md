@@ -16,7 +16,7 @@ The kit's `clarify` skill runs the plan round, its `review` skill the work round
 - **Required:** a finding the severity table marks so (*Return packet*).
 - **Dispute:** a finding the developer does not act on as its return asks, which becomes a D-row: **on evidence** where its locations do not show what its evidence says they show, or an `inferred` or unmarked one could not be proven (*Developer rules*); **on scope** where it holds but is not the developer's to act on — a decision rather than a defect, a permission only the maintainer grants, outside the diff. A disputed `split` is on scope.
 - **Accepted:** a plan whose status reads `accepted <date>`, set at the maintainer's "go", or where *The plan round* awaits none.
-- **Launch:** a reviewer starts as a fresh agent whose whole task is its packet: a subagent where the assistant can launch one, otherwise a fresh session the packet is pasted into, with the return pasted back. From the launch until the return arrives, the plan or the tree is the reviewer's: nothing in it is edited.
+- **Launch:** a reviewer starts as a fresh agent whose whole task is its packet: a subagent where the assistant can launch one, otherwise a fresh session the packet is pasted into, with the return pasted back. From the launch until the return arrives, the plan or the tree is the reviewer's: nothing in it is edited. A reviewer runs at its role's effort, not the session's: the plan reviewer at the highest level the assistant's sessions routinely run, a work reviewer one level below. Each assistant's adapter maps the two to its own control; where an assistant has none, its adapter says so, and its reviewers inherit the session's.
 - **The operating contract:** the repository's `AGENTS.md`. **Triage:** the maintainer's validation of an issue as ready to work, on a board its move from Backlog to Ready. **Spend:** money a task spent or asks to spend, such as a paid check.
 
 In the templates, `<…>` is a slot, `[…]` an optional part and `|` between alternatives a choice; inside a table's cells, alternatives are joined by "or".
@@ -123,15 +123,15 @@ The developer session runs the whole round. The maintainer sees one line when th
 
 ### Lens reviewers
 
-Every diff is read by the base reviewer, and a diff that touches what a person or a model reads by that lens's reviewer too, one per lens however many of its surfaces the diff touches, asking what the comprehensive reviews would otherwise find months later:
+Every diff is read by the base reviewer, and a diff that touches one of a lens's paths by that lens's reviewer too, one per lens however many of its paths the diff touches, asking what the comprehensive reviews would otherwise find months later:
 
 | Lens          | Launched when the diff touches                                                   | Asks                                                                          |
 | ------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | base          | anything                                                                         | the work-round questions (*Reviewer rules*), then `codebase_review.md` § At task time |
-| person-facing | what a person reads or drives: `[web]` `[desktop]` `[tui]` `[cli]` `[bot]`       | § At task time of `ia_review.md`, `ux_review.md` and `design_review.md`       |
-| model-facing  | what a language model reads, or the eval that scores its replies: `[llm]`        | `llm_review.md` § At task time                                                |
+| person-facing | a path of what a person reads or drives: `[web]` `[desktop]` `[tui]` `[cli]` `[bot]` | § At task time of `ia_review.md`, `ux_review.md` and `design_review.md`       |
+| model-facing  | a path of what a language model reads, or the eval that scores its replies: `[llm]` | `llm_review.md` § At task time                                                |
 
-- The surface tags are `review_machinery.md`'s; the table's rule decides which lens a diff launches, and `review.lenses` in `.lifecycle.toml` names each lens's usual paths and its references.
+- A lens launches only when the diff from the base touches one of its paths, `review.lenses.<lens>.paths` in `.lifecycle.toml`, read as git pathspecs by `lifecycle lenses`; a lens with no paths never launches. The surface tags, `review_machinery.md`'s, say which paths a repository lists under each lens, and `review.lenses` names each lens's references too.
 - A lens reviewer asks only its lens's questions, against the references they name — the intent doc's IA section, the design-language reference, the prompt documentation — so no question is asked twice. A question the diff's surface does not have reads `n/a` in *Verified clean*, with why.
 
 ## Hand-off packet

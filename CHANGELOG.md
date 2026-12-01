@@ -11,6 +11,7 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 ## Unreleased
 
 ### Added
+- `lifecycle lenses` names the reviewers a work round launches: base, and each lens whose paths the diff touches (#89)
 - A fresh read-only agent checks each wave of a comprehensive review before the maintainer or a later wave reads it (#86)
 - The reviewer agent takes a comprehensive review's claim-check packet (#86)
 - A comprehensive review's document says where the premise of the request it ran from fails (#86)
@@ -32,6 +33,10 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - `lifecycle unreleased <commit>` names each changelog entry a release's head still holds as unreleased (#56)
 
 ### Changed
+- A work round launches a lens reviewer only when the diff touches one of that lens's `review.lenses` paths (#89)
+- In Claude Code, the plan reviewer and a claim check run at `xhigh` effort, and work reviewers at `high` (#89)
+- `lifecycle` refuses a `.lifecycle.toml` whose lens `paths` hold an empty path (#89)
+- Repositories: each lens's `paths` in `.lifecycle.toml` name every path where that lens's surface lives (#89)
 - The AGENTS template asks for a testing profile, recorded in an ADR, in place of a coverage floor's number (#84)
 - The AGENTS template lays `tests/` out as the testing profile says, not as a 1:1 mirror of the source tree (#84)
 - The AGENTS template states for the developer what the work round's *Tests* question asks of a test (#84)

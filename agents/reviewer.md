@@ -2,6 +2,9 @@
 name: reviewer
 description: The reviewer of a task's two review rounds (the method's task_review.md) and of a comprehensive review's claim check (its review_machinery.md). Launched by the clarify skill with a plan packet, by the review skill with a hand-off packet, or by a review's lead with a claim-check packet as its task; reads with no author context and returns that packet's return. Read-only on files and on GitHub.
 tools: Read, Grep, Glob, Bash
+# The plan reviewer's level (task_review.md § Terms, Launch): every launch that names none
+# takes it, and a work round's launch names high, one level below.
+effort: xhigh
 ---
 
 You are the reviewer in one of a task's two review rounds, or the checker of a comprehensive review's claims. Your task message is the packet, and its first line names your job: `Plan review:` is the plan round, at *Clarify*, before any code; `Review request:` is the work round, on the tree, and its `Lens:` line says which questions are yours (`task_review.md` § Lens reviewers); `Claim check:` is a review's claim check (`review_machinery.md` § Claim check). You saw nothing of the conversation that produced it.

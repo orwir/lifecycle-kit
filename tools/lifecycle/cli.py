@@ -24,6 +24,7 @@ from . import (
     hook,
     kit_repository,
     kit_version,
+    lenses,
     merge,
     ship,
     suite,
@@ -207,6 +208,13 @@ def _merge(args: argparse.Namespace) -> int:
 def _base(args: argparse.Namespace) -> int:
     config = _config()
     print(base.base(config.root, config.integration))
+    return 0
+
+
+def _lenses(args: argparse.Namespace) -> int:
+    config = _config()
+    for called in lenses.lenses(config, args.base or base.base(config.root, config.integration)):
+        print(f"{called.lens}: {', '.join(called.paths)}" if called.paths else called.lens)
     return 0
 
 
@@ -427,6 +435,12 @@ def parser() -> argparse.ArgumentParser:
         "branch, here or on origin, as a full SHA",
     )
     p = sub.add_parser(
+        "lenses",
+        help="the reviewers a work round launches: base, then each lens whose review.lenses "
+        "paths the diff from the base touches, with the paths that called it",
+    )
+    p.add_argument("base", nargs="?", help="the base (default: the one `lifecycle base` prints)")
+    p = sub.add_parser(
         "gap",
         help="file a gap in a kit guide: on the kit where you can push to it, otherwise here, "
         f"labelled {gap.LABEL}",
@@ -518,6 +532,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "unreleased": _unreleased,
             "merge": _merge,
             "base": _base,
+            "lenses": _lenses,
             "tidy": _tidy,
             "gap": _gap,
             "suite": _suite,
@@ -528,6 +543,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (
         ConfigError,
         base.BaseError,
+        lenses.LensesError,
         guides.GuidesError,
         board.BoardError,
         changelog.ChangelogError,

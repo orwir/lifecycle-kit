@@ -198,8 +198,11 @@ def parse(data: dict, root: Path) -> Config:
         if name not in LENSES:
             raise ConfigError(f"{FILE}: unknown lens {name!r}; the method's are {sorted(LENSES)}")
         _check_keys(table, "lens", f"[review.lenses.{name}]")
+        paths = _strings(table.get("paths", []), f"[review.lenses.{name}] paths")
+        if not all(spec.strip() for spec in paths):
+            raise ConfigError(f"{FILE}: [review.lenses.{name}] paths holds an empty path")
         lenses[name] = Lens(
-            paths=_strings(table.get("paths", []), f"[review.lenses.{name}] paths"),
+            paths=paths,
             read=_strings(table.get("read", []), f"[review.lenses.{name}] read"),
         )
     named = "templates" in data

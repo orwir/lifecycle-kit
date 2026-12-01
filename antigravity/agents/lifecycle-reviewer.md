@@ -9,6 +9,8 @@ description: >-
   files and on GitHub.
 subagent: true
 mainAgent: false
+# Antigravity gives a subagent a model tier, not an effort level, so the reviewer
+# inherits the session's level (task_review.md § Terms, Launch).
 model: inherit
 tools:
   - read_file
