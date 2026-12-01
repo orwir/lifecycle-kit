@@ -25,6 +25,7 @@ from . import (
     kit_version,
     merge,
     ship,
+    suite,
     tidy,
 )
 from .config import Config, ConfigError, load
@@ -47,6 +48,16 @@ def _doctor(args: argparse.Namespace) -> int:
             print(f"  - {detail}")
     if not findings and not args.json:
         print(f"on kit {kit_version()}, nothing to do")
+    return 0
+
+
+def _suite(args: argparse.Namespace) -> int:
+    config = _config()
+    report = suite.check(config, timed=args.time)
+    if args.json:
+        print(json.dumps(report.as_dict(), indent=2, ensure_ascii=False))
+    else:
+        print("\n".join(report.lines(config.suite)))
     return 0
 
 
@@ -438,6 +449,18 @@ def parser() -> argparse.ArgumentParser:
         "branch where it has one, and delete the landed branches no checkout holds: run on "
         "the maintainer's word, since a session may still have a worktree open",
     )
+    p = sub.add_parser(
+        "suite",
+        allow_abbrev=False,
+        help="the test suite's lines against its source's since the last review of it, and "
+        f"a '{suite.DUE}' line per trigger of a test-suite review that fired",
+    )
+    p.add_argument(
+        "--time",
+        action="store_true",
+        help="run [suite] command once and time it against [suite] budget",
+    )
+    p.add_argument("--json", action="store_true", help="the numbers and triggers as JSON")
     p = sub.add_parser("hook", help="an agent hook: the event as JSON on stdin")
     p.add_argument(
         "event", choices=("pre-bash", "session-start", "agy-pre-command", "agy-session-start")
@@ -481,6 +504,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "base": _base,
             "tidy": _tidy,
             "gap": _gap,
+            "suite": _suite,
             "home": _home,
             "hook": _hook,
         }[args.command]
@@ -494,6 +518,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         merge.MergeError,
         gap.GapError,
         home.HomeError,
+        suite.SuiteError,
     ) as error:
         print(f"lifecycle: {error}", file=sys.stderr)
         return 1

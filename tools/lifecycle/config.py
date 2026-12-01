@@ -26,7 +26,7 @@ DEFAULT_TEMPLATES = {
 }
 
 _SCHEMA: dict[str, set[str]] = {
-    "": {"branches", "board", "gate", "guides", "release", "review", "templates"},
+    "": {"branches", "board", "gate", "guides", "release", "review", "suite", "templates"},
     # protected: retired in 0.4.0 with the protected branch, read and ignored until the
     # Repositories: line removes it from each repository.
     "branches": {"integration", "protected"},
@@ -37,6 +37,7 @@ _SCHEMA: dict[str, set[str]] = {
     "guides": {"path"},
     "release": {"workflow"},
     "review": {"allow", "lenses"},
+    "suite": {"tests", "source", "command", "budget"},
     "lens": {"paths", "read"},
 }
 
@@ -49,6 +50,17 @@ class ConfigError(Exception):
 class Lens:
     paths: tuple[str, ...] = ()
     read: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Suite:
+    """The test suite ``lifecycle suite`` measures: its roots and the source's, as git
+    pathspecs, and optionally the command that runs it whole and the seconds it may take."""
+
+    tests: tuple[str, ...]
+    source: tuple[str, ...]
+    command: str | None = None
+    budget: float | None = None
 
 
 @dataclass(frozen=True)
@@ -67,6 +79,7 @@ class Config:
     templates: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_TEMPLATES))
     #: Whether ``templates`` is the repository's own ``[templates]``, not the defaults.
     templates_named: bool = False
+    suite: Suite | None = None
 
     @property
     def guides_dir(self) -> Path:
@@ -88,6 +101,14 @@ class Config:
                 },
             },
             "templates": dict(self.templates),
+            "suite": None
+            if self.suite is None
+            else {
+                "tests": list(self.suite.tests),
+                "source": list(self.suite.source),
+                "command": self.suite.command,
+                "budget": self.suite.budget,
+            },
         }
 
 
@@ -136,9 +157,34 @@ def _templates(value: object) -> dict[str, str]:
     return dict(value)
 
 
+def _suite(table: dict) -> Suite:
+    roots = {}
+    for key in ("tests", "source"):
+        if key not in table:
+            raise ConfigError(f"{FILE}: [suite] needs {key}, the git pathspecs of its roots")
+        roots[key] = _strings(table[key], f"[suite] {key}")
+        if not roots[key] or not all(spec.strip() for spec in roots[key]):
+            raise ConfigError(f"{FILE}: [suite] {key} names no root")
+    command = table.get("command")
+    if command is not None and (not isinstance(command, str) or not command.strip()):
+        raise ConfigError(f"{FILE}: [suite] command must be the command that runs the suite")
+    budget = table.get("budget")
+    if budget is not None:
+        if isinstance(budget, bool) or not isinstance(budget, int | float) or budget <= 0:
+            raise ConfigError(f"{FILE}: [suite] budget must be a positive number of seconds")
+        if command is None:
+            raise ConfigError(f"{FILE}: [suite] budget needs command, the run it times")
+    return Suite(
+        tests=roots["tests"],
+        source=roots["source"],
+        command=command,
+        budget=None if budget is None else float(budget),
+    )
+
+
 def parse(data: dict, root: Path) -> Config:
     _check_keys(data, "", "the top level")
-    for section in ("branches", "board", "gate", "guides", "release", "review"):
+    for section in ("branches", "board", "gate", "guides", "release", "review", "suite"):
         if section in data:
             if not isinstance(data[section], dict):
                 raise ConfigError(f"{FILE}: [{section}] must be a table")
@@ -173,6 +219,7 @@ def parse(data: dict, root: Path) -> Config:
         lenses=lenses,
         templates=templates,
         templates_named=named,
+        suite=_suite(data["suite"]) if "suite" in data else None,
     )
 
 

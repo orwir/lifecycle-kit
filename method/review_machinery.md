@@ -18,7 +18,7 @@ A review of any kind starts by reading the open work of the latest review of eve
 
 ## When a review is due
 
-Each kind's guide names its triggers under *When to use*. They are checked, not remembered: at every release prep the project's release checklist goes through them, computing what can be computed — days and releases since the last review of each kind, growth since that review's baseline, bug issues by area since then — and names each trigger that fired. A fired trigger is a proposal to the maintainer, never a review started on its own; when several fire, they run in the order above.
+Each kind's guide names its triggers under *When to use*. They are checked, not remembered: at every release prep the project's release checklist goes through them, computing what can be computed — days and releases since the last review of each kind, growth since that review's baseline, bug issues by area since then — and names each trigger that fired. The test suite's are computed by `lifecycle suite` (`codebase_review.md` § When to use). A fired trigger is a proposal to the maintainer, never a review started on its own; when several fire, they run in the order above.
 
 ## How a review runs
 
@@ -49,9 +49,9 @@ Each kind's guide names its triggers under *When to use*. They are checked, not 
 
 Every kind's Phase 0 reads, before anything changes:
 
-- **The last review of its own kind:** its per-phase yield (*Close-out*), to choose where to read deep; and its parent issue's open children and unticked leftovers, which this review absorbs — taking each into its own parent, filing it, or dropping it with a reason — before closing the old parent.
-- **The latest review of each other kind:** its parent's open children and leftovers, read so this review neither repeats nor contradicts them.
-- **The register rows** of the latest review of each kind: its Open rows and its Accepted-risk rows whose trigger has not fired, copied into this plan's register with their origin. A fired trigger reopens its row, and an answer recorded on that review's parent issue since its close-out takes the place of the frozen row's status.
+- **The last review of its own kind:** its per-phase yield (*Close-out*), to choose where to read deep; and its parent issue's open children and unticked leftovers, which this review absorbs — taking each into its own parent, filing it, or dropping it with a reason — before closing the old parent. A short review of the kind since the last full one, such as a code review's test-suite review, is read beside it the same way, never in its place: each holds what the other skipped.
+- **The latest review of each other kind,** and a short one since it: its parent's open children and leftovers, read so this review neither repeats nor contradicts them.
+- **The register rows** of the latest review of each kind, and of a short review of a kind since its last full one: its Open rows and its Accepted-risk rows whose trigger has not fired, copied into this plan's register with their origin. A fired trigger reopens its row, and an answer recorded on that review's parent issue since its close-out takes the place of the frozen row's status.
 - **The `Watch:` lines** tasks have landed (`git log --grep "Watch:"`), each a trigger nothing had met when it was written (`task_review.md` § Developer rules): each one this review's surface meets is checked as an Accepted-risk row's trigger is. One that has fired is a finding of this review; one that has not waits for the next; one a later issue or commit settled is passed over.
 - **The open issues in the review's scope:** a finding one of them already covers cites it, and a severity weighs what it records of production, which the code alone does not show.
 - **The project's contract docs**, plus whatever the kind's own ground-rules read names.

@@ -102,3 +102,33 @@ def test_each_default_template_is_in_the_kits_method():
 def test_templates_must_be_a_table(tmp_path):
     with pytest.raises(ConfigError, match="must be a table"):
         parse({"templates": "AGENTS.md"}, tmp_path)
+
+
+def test_the_suite_names_its_roots_its_command_and_its_budget(tmp_path):
+    table = {
+        "tests": ["tests"],
+        "source": [":(glob)src/**/*.py"],
+        "command": "pytest",
+        "budget": 90,
+    }
+    config = parse({"suite": table}, tmp_path)
+    assert config.as_dict()["suite"] == {**table, "budget": 90.0}
+    assert parse({}, tmp_path).as_dict()["suite"] is None
+
+
+@pytest.mark.parametrize(
+    ("table", "says"),
+    [
+        ({"tests": ["tests"], "source": ["src"], "budgt": 9}, r"'budgt' in \[suite\]"),
+        ({"tests": ["tests"]}, "needs source"),
+        ({"tests": [], "source": ["src"]}, "tests names no root"),
+        ({"tests": ["tests"], "source": ["src"], "budget": 60}, "budget needs command"),
+        ({"tests": ["t"], "source": ["s"], "command": "x", "budget": 0}, "positive number"),
+        ({"tests": ["t"], "source": ["s"], "command": "x", "budget": True}, "positive number"),
+        ({"tests": ["t"], "source": ["s"], "command": "x", "budget": "60"}, "positive number"),
+        ({"tests": ["t"], "source": ["s"], "command": " "}, "command must be"),
+    ],
+)
+def test_a_suite_table_out_of_shape_fails_naming_what(tmp_path, table, says):
+    with pytest.raises(ConfigError, match=says):
+        parse({"suite": table}, tmp_path)

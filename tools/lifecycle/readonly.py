@@ -187,6 +187,9 @@ def _gh(args: list[str]) -> bool:
 
 def _reader(name: str, args: list[str]) -> bool:
     if name == "lifecycle":
+        if args[:1] == ["suite"]:
+            # --time, in any spelling argparse takes, runs the test suite, which writes.
+            return all(arg == "--json" for arg in args[1:])
         return args[:1] in (["config"], ["doctor"], ["version"], ["where"])
     if name == "find":
         return not FIND_WRITES.intersection(args)

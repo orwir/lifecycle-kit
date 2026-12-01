@@ -13,6 +13,8 @@ Run this template when accumulated drift is felt but hard to name — typically 
 
 **Minimum viable review.** When a full pass is too heavy right now, run Phase 0 → Phase 1 → Phase 3 → close-out and skip the rest deliberately: baseline, doc truth-up, the architecture/simplification audit, delta + ledger. That loop catches the highest-value drift; an abandoned full template catches nothing.
 
+**A test-suite review** is Phase 10 run alone: Phase 0, Phase 10 and the close-out, recorded as `docs/reviews/YYYY-MM-test-suite-review.md`, a short review of the code kind (`review_machinery.md` § Phase 0 reads). It is due when `lifecycle suite` prints a `due:` line naming a trigger at release prep: the tests grew well past their size at the last test-suite or code review, and faster than the source; with no review of the suite on record, they pass the top of 10.A's test:source band; a quarter has passed since the last one, or since the first commit where none is on record; or the whole suite ran over the budget the repository sets in `.lifecycle.toml`. The command holds the thresholds, which are starting points to re-derive as reviews record more.
+
 ## Stance: Simplicity First
 
 The review's bias is toward removal, not addition: removal is a lens every phase carries. What it looks for is code, abstractions, and machinery that pulled their weight under an earlier assumption that no longer holds — patterns chosen for the right reason at the time but kept past the moment that reason eroded. Long-lived projects accumulate this residue because each individual erosion (an ADR revision, a follow-up PR, a scope cut) was too small to justify restructuring on its own.
@@ -434,7 +436,7 @@ Severity vocabulary: `Real bug` for an actively exploitable issue, which takes t
 
 ### Phase 10 sub-checks — test suite health
 
-A passing suite with adequate coverage is necessary but not sufficient. Tests accumulate redundancy invisibly: framework-behavior tests, layered duplication, mock-heavy fixtures that brittle on every refactor. Phase 10 audits the suite as a system, not as a coverage number. Run sub-checks A→E in order; A frames the rest.
+A passing suite with adequate coverage is necessary but not sufficient. Tests accumulate redundancy invisibly: framework-behavior tests, layered duplication, mock-heavy fixtures that brittle on every refactor. Phase 10 audits the suite as a system, not as a coverage number, and judges each test by what its history shows it guards. Run sub-checks A→G in order; A frames the rest.
 
 #### 10.A Scale & runtime snapshot
 
@@ -457,6 +459,8 @@ find tests -name "*.py" -printf "%s %p\n" | sort -rn | head -10
 # Wall time + slowest tests
 pytest --durations=20
 ```
+
+On a repository on the kit, `lifecycle suite` prints the test and source lines and their ratio over the roots its `.lifecycle.toml` names, and their growth since the last review of the suite; `--time` adds the wall time of one whole run.
 
 Starting heuristics, not derived caps — calibrate per repo the way the comment budget is: test:source 0.8–1.5x for logic-heavy code; parametrize fan-out under ~20% of total count; no single test file over ~800 lines without a clear reason.
 
@@ -493,6 +497,7 @@ grep -rEn "@pytest.mark.parametrize" tests/ --include="*.py" -A1
 ```
 
 - **Snapshot / golden tests with no semantic value.** Tests that lock current output without claiming it's correct. Rename or replace with property-based assertions.
+- **Sentence pins.** A test that asserts a guide's, a prompt's or a message's sentence word for word, where nothing keys on it, fails on a rewording exactly as on a regression, and guards whichever rules the last task happened to pin. 10.G probes them.
 
 #### 10.D Quality & rule signals
 
@@ -524,9 +529,29 @@ A naive mirror script over-flags because nested packages can collapse into a sin
 - **Source file with no test, and no test inheritance from a higher-level file.** Real gap.
 - **Test file with no source file.** Stale test (source moved/renamed without updating the test path) or coverage of removed code.
 
+#### 10.F What each test guards, by its history
+
+Coverage says a line ran, not what a test would catch. For each test file, or the tests of one behaviour, read:
+
+- **The commit that added it:** a `fix:` names a bug that happened; a test added with nothing beside it was written for a number.
+- **What it caught since:** red CI runs, and the failures of tests that already existed when a session began, in the assistant's session logs where it keeps them, outside a redesign that rewrote the test on purpose.
+- **Its churn:** the commits that touched it beside the source it tests, and the assertions they added against those they removed.
+
+Each verdict, keep, convert or delete, carries that evidence.
+
+#### 10.G Mutation probe on tests that read prose
+
+Tests that read guides, prompts, templates or messages rather than run code are probed on a scratch worktree (`git worktree add --detach`), one one-line edit at a time, those tests run after each:
+
+- **a meaningful edit** to a rule a test is meant to guard: it should fail;
+- **a rewording that keeps the meaning:** it should pass;
+- **the deletion of a central rule no test names:** does anything fail at all?
+
+A test that fails on both edits pins wording; a rule whose deletion fails nothing is unguarded. Keep a class check (a rule over every file), a cross-file contract (a marker, lead or command a tool, skill or reader keys on, or two copies held in step) and a negative on a prior an issue measured; convert a pin to the contract it stands for; delete wording no tool or reader keys on.
+
 #### Phase 10 working habits
 
-- Don't blanket-prune. Each test removal needs a one-line "what does this assert that another test already covers" justification.
+- Don't blanket-prune. Each test removal needs a one-line justification: what another test already covers, or which behaviour left the code.
 - Trim *layered redundancy* before *trivial assertions* — the line-count payoff is bigger.
 - Coverage drops on prune are expected; coverage drops on *new code* are the real signal. Track separately in the Phase 12.2 delta table.
 - A passing suite with high coverage doesn't disprove bloat; that's exactly when bloat is hardest to spot.

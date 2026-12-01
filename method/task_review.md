@@ -161,7 +161,7 @@ Decisions taken alone: <the plan's `Taken:` and `Taken after go:` lines and the 
 Where to look (2-3 hunks):
 - <path:line> — relies on <invariant>; enforced by <test> | stated only
 
-Verification: <N passed, coverage X%, lint clean>; fails without the change: <test ids>
+Verification: <N passed[, coverage X%], lint clean>; fails without the change: <test ids>
 NOT RUN: <what and why> | nothing
 Docs: <files touched per the change → doc mapping>; CHANGELOG: "<the line>" | none, because <why>
 ```
@@ -287,7 +287,7 @@ The hand-back brief's *Reviewed* names the reviewers that read the tree and says
   1. **Scope** — does the diff do what the accepted plan says, and only that, with every departure recorded under its *Departures*? Drive-by changes are findings even when correct.
   2. **Decisions** — would the maintainer have made each one the packet lists, and each one it omits? Did each one-way door among them (*Terms*) stop for the maintainer first? Does each issue filed since the plan's acceptance pass the bar (*Developer rules*), one the maintainer named aside? One that fails is `Drift`.
   3. **Invariants** — is every invariant the change relies on enforced by a test or a loader check, or only stated in prose? Does each rule the diff adds hold at every sibling — the other entry point, writer, route, transport or reply site?
-  4. **Tests** — does each scenario in the plan, and each other new behaviour, have a test that fails without it, the refused, failed, empty and capped paths included, each asserting its true reason? Can every new test fail, with no skip, glob or parametrize that can run empty? Is the database real where it could be?
+  4. **Tests** — does each scenario in the plan, and each other new behaviour, have a test that fails without it, the refused, failed, empty and capped paths included, each asserting its true reason? Can every new test fail, with no skip, glob or parametrize that can run empty? Is the database real where it could be? Is each test at the cheapest level that catches the bug, and not repeated at another layer, where each layer mocking the other leaves the join untested? Does it assert the contract, failing on the bug and surviving a rewording? A test over prose guards the absence of the wrong claim or checks the rendered output, and pins wording only where a tool, a skill or a reader keys on it (a marker, a lead, a command) or where it holds two copies in step; a pin that fails on a rewording is converted to the contract it stands for or deleted, never pinned to the new words. Which tests does the change make obsolete, and are they gone in the same diff? For each test the diff deletes, is the behaviour it guarded gone from the code, or guarded by another test?
   5. **Truth** — is every sentence the diff adds, or leaves beside what it changes, true of the code for each reader and state it reaches: copy, messages, help, model-facing text, docs, comments? Comments within the repository's comment budget, present tense, why not what, no tombstones or issue-number changelogs.
   6. **Docs** — the change → doc mapping applied, the CHANGELOG line one claim, user-visible, under the cap, and nothing outside the diff still naming what it removed or renamed.
   7. **Simplicity** — what could go, and does any abstraction the diff touches still earn its shape? Did the diff bolt a special case or a one-off flag onto a flow whose shape should change instead? Does a restructure delete concepts, or only move them?
