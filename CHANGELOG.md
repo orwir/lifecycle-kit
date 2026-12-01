@@ -29,6 +29,7 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - A review waits after a wave only for the phases of the next wave that read an open answer (#82)
 - A review's document keeps its questions for the maintainer, each carried until it is answered (#82)
 - The upgrade skill stops before it writes in one brief, a decision row per step outside the tree or kept file (#82)
+- `lifecycle unreleased <commit>` names each changelog entry a release's head still holds as unreleased (#56)
 
 ### Changed
 - The AGENTS template asks for a testing profile, recorded in an ADR, in place of a coverage floor's number (#84)
@@ -79,6 +80,8 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - Brief rules separate the rules every brief keeps from those of a task's two briefs (#82)
 - An upgrade's hand-back names the steps that did not apply on one row (#82)
 - An agent handing back an idea's work says where it stands, what still runs and what waits on its person (#82)
+- The release skill's stop runs `lifecycle unreleased` and moves the entries it names into the release (#56)
+- The CONTRIBUTING template's release review reads `lifecycle unreleased` on the commit it reviews (#56)
 
 ### Removed
 - The lead's own spot-check as a comprehensive review's verification, which the claim check replaces (#86)

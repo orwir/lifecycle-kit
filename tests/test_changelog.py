@@ -2,16 +2,20 @@
 
 Every release is read, not only the newest, since doctor shows released entries to every
 repository; so is the ``## Unreleased`` section a task's entries wait in, since a release
-dates it as it stands.
+dates it as it stands. ``lifecycle unreleased`` reads a release's head for entries that
+would ship while still saying they wait, in any repository's spelling of the heading.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
+import stat
 
 import pytest
-from lifecycle import KIT_ROOT, changelog
+from conftest import git
+from lifecycle import KIT_ROOT, changelog, cli
 from lifecycle.changelog import CAP
 
 CHANGELOG = KIT_ROOT / "CHANGELOG.md"
@@ -208,3 +212,199 @@ def test_sections_carry_each_entrys_group(tmp_path):
         ("1.2.0", [(None, "loose"), ("Fixed", "fixed")]),
         ("1.1.0", [(None, "older")]),
     ]
+
+
+RELEASE = "## [1.0.0] — 2026-11-23\n\n### Added\n- shipped (#1)\n"
+
+
+@pytest.mark.parametrize(
+    ("text", "heading", "entries"),
+    [
+        ("## Unreleased\n\n### Added\n- late (#2)\n\n" + RELEASE, "## Unreleased", ["- late (#2)"]),
+        ("## [Unreleased]\n- late (#2)\n" + RELEASE, "## [Unreleased]", ["- late (#2)"]),
+        (
+            "## [unreleased] - ReleaseDate\n* starred\n",
+            "## [unreleased] - ReleaseDate",
+            ["* starred"],
+        ),
+        (
+            "## Unreleased changes\nA line of prose.\n",
+            "## Unreleased changes",
+            ["A line of prose."],
+        ),
+        (RELEASE + "## Unreleased\n- stranded (#3)\n", "## Unreleased", ["- stranded (#3)"]),
+    ],
+    ids=["kit", "keep-a-changelog", "words-after", "prose", "below-a-release"],
+)
+def test_an_entry_under_any_unreleased_heading_is_named(text, heading, entries):
+    assert changelog.unreleased(text) == [(heading, entries)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["## [Unreleased]\n\n### Added\n\n" + RELEASE, RELEASE, "## Unreleasedness\n- x\n"],
+    ids=["empty-heading", "no-heading", "another-word"],
+)
+def test_a_heading_with_no_entry_or_none_names_nothing(text):
+    assert changelog.unreleased(text) == []
+
+
+@pytest.fixture
+def scratch(tmp_path, monkeypatch):
+    """A repository on the kit with no commit, the command run from its root."""
+    for key in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(key, "t")
+    for key in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.setenv(key, "t@t")
+    root = tmp_path / "repo"
+    root.mkdir()
+    git(root, "init", "-q", "-b", "main")
+    (root / ".lifecycle.toml").write_text('[branches]\nintegration = "main"\n', encoding="utf-8")
+    monkeypatch.chdir(root)
+    return root
+
+
+def commit(root, files):
+    for name, text in files.items():
+        if isinstance(text, bytes):
+            (root / name).write_bytes(text)
+        else:
+            (root / name).write_text(text, encoding="utf-8")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "c")
+    return git(root, "rev-parse", "HEAD")
+
+
+def run(sha, capsys):
+    code = cli.main(["unreleased", sha])
+    out, err = capsys.readouterr()
+    return code, out, err
+
+
+def test_entries_at_the_commit_are_named_on_stderr_alone_the_verdict_last(scratch, capsys):
+    """Lines split across two streams can arrive out of order where they are captured
+    together, and the release stop reads the last line."""
+    sha = commit(
+        scratch,
+        {
+            "CHANGELOG.md": "## Unreleased\n\n### Fixed\n- Ответ — короче (#2)\n\n" + RELEASE,
+            "UPGRADING.md": "## Unreleased\n\n- in `x.toml`, a step (#2)\n",
+        },
+    )
+
+    code, out, err = run(sha, capsys)
+
+    assert (code, out) == (1, "")
+    assert err.splitlines() == [
+        "CHANGELOG.md, ## Unreleased:",
+        "  - Ответ — короче (#2)",
+        "UPGRADING.md, ## Unreleased:",
+        "  - in `x.toml`, a step (#2)",
+        f"unreleased: 2 lines wait under an unreleased heading at {sha}: "
+        "move them into the release's section",
+    ]
+
+
+def test_one_waiting_line_is_named_as_one(scratch, capsys):
+    sha = commit(scratch, {"CHANGELOG.md": "## [Unreleased]\n- late (#2)\n" + RELEASE})
+
+    assert run(sha, capsys)[2].splitlines()[-1] == (
+        f"unreleased: 1 line waits under an unreleased heading at {sha}: "
+        "move it into the release's section"
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "entry"),
+    [
+        (b"## Unreleased\n- caf\xe9 (#2)\n", "  - caf\N{REPLACEMENT CHARACTER} (#2)"),
+        ("\N{BYTE ORDER MARK}## Unreleased\n- late (#2)\n".encode(), "  - late (#2)"),
+    ],
+    ids=["not-utf-8", "byte-order-mark"],
+)
+def test_a_changelog_in_another_encoding_is_still_read_whole(scratch, capsys, text, entry):
+    """Its headings are ASCII: a byte UTF-8 cannot decode is replaced, never a traceback,
+    and a byte-order mark never hides the first heading."""
+    sha = commit(scratch, {"CHANGELOG.md": text})
+
+    code, out, err = run(sha, capsys)
+
+    assert (code, out) == (1, "")
+    assert entry in err.splitlines()
+
+
+def test_a_release_under_an_empty_heading_is_clean_on_stdout_alone(scratch, capsys):
+    sha = commit(scratch, {"CHANGELOG.md": "## [Unreleased]\n\n" + RELEASE})
+
+    assert run(sha, capsys) == (0, f"unreleased: none at {sha} (read CHANGELOG.md)\n", "")
+
+
+def test_the_commit_is_read_never_the_tree(scratch, capsys):
+    waiting = commit(scratch, {"CHANGELOG.md": "## Unreleased\n- late (#2)\n" + RELEASE})
+    clean = commit(scratch, {"CHANGELOG.md": RELEASE})
+    (scratch / "CHANGELOG.md").write_text(
+        "## Unreleased\n- uncommitted (#3)\n" + RELEASE, encoding="utf-8"
+    )
+
+    assert run(clean, capsys)[0] == 0
+    code, _, err = run(waiting, capsys)
+    assert code == 1 and "  - late (#2)" in err.splitlines()
+
+
+def test_a_commit_with_neither_file_reads_nothing_and_says_so(scratch, capsys):
+    sha = commit(scratch, {"f.txt": "x"})
+
+    assert run(sha, capsys) == (
+        0,
+        f"unreleased: none at {sha} (no CHANGELOG.md or UPGRADING.md there, nothing read)\n",
+        "",
+    )
+
+
+@pytest.mark.parametrize(
+    ("missing", "failed"),
+    [(":CHANGELOG.md", "cannot read"), ("^{tree}", "cannot list")],
+    ids=["its-blob", "the-commits-tree"],
+)
+def test_a_file_the_commit_holds_that_cannot_be_read_is_unread_never_clean(
+    scratch, capsys, missing, failed
+):
+    """``git show`` fails alike on a missing path and a missing object, and a failed
+    ``ls-tree`` lists nothing, as for an absent file: either would pass as clean."""
+    sha = commit(scratch, {"CHANGELOG.md": RELEASE})
+    gone = git(scratch, "rev-parse", f"{sha}{missing}")
+    loose = scratch / ".git" / "objects" / gone[:2] / gone[2:]
+    os.chmod(loose, stat.S_IWRITE)
+    loose.unlink()
+
+    code, out, err = run(sha, capsys)
+
+    assert (code, out) == (1, "")
+    assert err.startswith(f"lifecycle: {failed} CHANGELOG.md at {sha}: ")
+
+
+def test_a_name_that_is_no_commit_is_unread(scratch, capsys):
+    commit(scratch, {"CHANGELOG.md": RELEASE})
+
+    assert run("nope", capsys) == (
+        1,
+        "",
+        "lifecycle: nope is not a commit in this repository\n",
+    )
+
+
+@pytest.mark.parametrize(
+    ("path", "start", "end"),
+    [
+        ("skills/release/SKILL.md", "## Phase 2", "## Phase 3"),
+        ("method/contributing_template.md", "## Releasing", "## Hotfixes"),
+        ("AGENTS.md", "### Releasing", None),
+    ],
+)
+def test_every_release_checklist_runs_lifecycle_unreleased_at_its_stop(path, start, end):
+    """The stop before the ship is where a release's head is read: the kit's, a repository's
+    own checklist, and the skill that runs either."""
+    text = (KIT_ROOT / path).read_text(encoding="utf-8")
+    section = text[text.index(start) : text.index(end) if end else None]
+
+    assert re.search(r"lifecycle unreleased <(?:head|sha)>", section)

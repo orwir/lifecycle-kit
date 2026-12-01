@@ -15,6 +15,7 @@ from . import (
     METHOD,
     base,
     board,
+    changelog,
     ci,
     doctor,
     gap,
@@ -185,6 +186,14 @@ def _ci(args: argparse.Namespace) -> int:
         ref = args.ref or config.integration
         code, line = ci.push(config.root, _commit(config, args.commit), ref)
     print(f"ci: {line}", file=sys.stdout if code == ci.PASSED else sys.stderr)
+    return code
+
+
+def _unreleased(args: argparse.Namespace) -> int:
+    config = _config()
+    code, lines = changelog.unreleased_at(config.root, _commit(config, args.commit))
+    for line in lines:
+        print(line, file=sys.stdout if code == 0 else sys.stderr)
     return code
 
 
@@ -401,6 +410,12 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--ref", help="the branch it was pushed to (default: the integration branch)")
     p.add_argument("--pr", type=int, help="a pull request: wait on its checks instead")
     p = sub.add_parser(
+        "unreleased",
+        help="name each changelog entry a release's head would still ship under an unreleased "
+        "heading, read from the commit",
+    )
+    p.add_argument("commit", help="the head the release review reads")
+    p = sub.add_parser(
         "merge",
         help="squash-merge a pull request, read its state after, and delete its branch on "
         "GitHub and here where nothing is lost; a linked worktree's branch stays",
@@ -500,6 +515,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "board": _board,
             "release": _release,
             "ci": _ci,
+            "unreleased": _unreleased,
             "merge": _merge,
             "base": _base,
             "tidy": _tidy,
@@ -514,6 +530,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         base.BaseError,
         guides.GuidesError,
         board.BoardError,
+        changelog.ChangelogError,
         ship.ReleaseError,
         merge.MergeError,
         gap.GapError,

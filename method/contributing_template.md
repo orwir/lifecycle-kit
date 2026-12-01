@@ -43,8 +43,14 @@ no shortcuts:
 5. **Review the release** on the compare link from the last tag (`git fetch
    --tags origin` first: the workflow makes the tags on GitHub) to that commit
    (`https://github.com/<owner>/<repo>/compare/v<last>...<sha>`), with the
-   readings of every check that runs only before a release. A correction lands
-   on `{{INTEGRATION_BRANCH}}`, and the review reads the new head.
+   readings of every check that runs only before a release, and of
+   `lifecycle unreleased <sha>`, which names each `CHANGELOG.md` entry the
+   commit still holds under an unreleased heading. A correction lands on
+   `{{INTEGRATION_BRANCH}}`, and the review reads the new head. An entry the
+   release commit left unreleased, or a correction or a task landed after it,
+   moves into the release's section by one more commit, which deletes a line
+   that is no entry (a placeholder, a comment), the version picked again, never
+   a second release commit.
 6. **— Checkpoint —** If an AI assistant is driving, it stops here and waits
    for explicit approval. Step 7 is irreversible and ships to production; a
    prior "do the release" does not extend past this line.

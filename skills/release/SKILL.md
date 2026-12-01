@@ -31,8 +31,13 @@ Reversible; nothing here needs a go-ahead except a paid check.
 
 ## Phase 2 — Review: stop
 
-Surface the compare link from the last tag to the release branch's head (`https://github.com/<owner>/<repo>/compare/v<last>...<head>`, the head as a full SHA), a one-paragraph summary, the checks' readings, `lifecycle ci`'s last line on that head among them, each line a hook printed at the release commit or its push saying a check did not run, and the reviews that are due, then wait for an explicit "proceed"; "ship it" is not one: ask. The head this stop shows is the one Phase 3 ships, and it carries its own CI reading by Phase 1's step 4: 0, or a missing one this stop names. Corrections are worked here, and you stop again:
+Surface the compare link from the last tag to the release branch's head (`https://github.com/<owner>/<repo>/compare/v<last>...<head>`, the head as a full SHA), a one-paragraph summary, the checks' readings, `lifecycle ci`'s and `lifecycle unreleased`'s last lines on that head among them, each line a hook printed at the release commit or its push saying a check did not run, and the reviews that are due, then wait for an explicit "proceed"; "ship it" is not one: ask. The head this stop shows is the one Phase 3 ships, and it carries its own CI reading by Phase 1's step 4: 0, or a missing one this stop names.
 
+Before each stop, `lifecycle unreleased <head>` reads the head's `CHANGELOG.md` and `UPGRADING.md`, never the tree, and names each entry still under an unreleased heading, which would ship in the release while saying it waits. Its last line says how it ended, and its exit code matches: 0, none; 1 naming entries, held: the correction below; 1 with a `lifecycle:` line, unread, never clean: read it again before the stop.
+
+Corrections are worked here, and you stop again:
+
+- lines `lifecycle unreleased` names, which the release commit left or a correction or a task landed after it: one more commit on top moves each entry into the release's section and deletes each line that is no entry (a placeholder, a comment), the version picked again by Phase 1's step 1, never a second release commit; then Phase 1's CI reading and this stop on the new head;
 - a finding that holds the release, a red CI reading among them, is fixed or reverted on the release branch through the task workflow, and the checks run again;
 - any other correction re-reads the checks: a reading covers only the commit it ran on, and the next stop shows the new head, its CI read again;
 - *The branch moved* past the head the release read (Phase 1's `superseded`, or Phase 3's refusal as moved): `git pull`, then check Phase 1's version and changelog, and its milestone where the checklist keeps one, against the new head again, and fix any by one more commit on top, the version included where the new commits change it, never a second release commit; then Phase 1's CI reading and this stop on the new head.
@@ -41,7 +46,7 @@ A prior "do the release" never reaches past this stop.
 
 ## Phase 3 — Ship, on "proceed" only
 
-The "proceed" authorizes the whole phase as one batch, with no prompt between steps, for the head the last stop showed with its CI reading: never a red, running or unread one. The dispatch is irreversible: the workflow ships as soon as its checks pass. Report each step with its coordinates, and anything left to the maintainer.
+The "proceed" authorizes the whole phase as one batch, with no prompt between steps, for the head the last stop showed with its CI reading, never a red, running or unread one, and `lifecycle unreleased` clean on it. The dispatch is irreversible: the workflow ships as soon as its checks pass. Report each step with its coordinates, and anything left to the maintainer.
 
 1. **Probe a new release workflow.** A workflow with no successful dispatched run (`gh run list --workflow <workflow> --event workflow_dispatch --status success --limit 1` lists none), or one whose file changed since that run (`git log -1 --format=%cI -- .github/workflows/<workflow>` later than the run's `createdAt`, from the same `gh run list` with `--json createdAt`), is probed before the real dispatch. Each probe ships nothing that was not reviewed, even if its check is broken:
    - `lifecycle release <the commit before the head> --ref <release branch>`: expect exit 3, refused as moved;
