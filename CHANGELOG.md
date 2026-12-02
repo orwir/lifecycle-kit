@@ -8,7 +8,7 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 
 ---
 
-## Unreleased
+## [0.20.0] — 2026-12-02
 
 ### Added
 - `lifecycle plan` makes each change to an issue's plan and refuses one that rewords an accepted line (#34)

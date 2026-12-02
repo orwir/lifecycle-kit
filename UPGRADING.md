@@ -10,7 +10,7 @@ holds beside it. The release's `Repositories:` entries in [CHANGELOG.md](CHANGEL
 say in one claim each what its steps do. A task's steps wait under `## Unreleased`
 at the top until a release dates them.
 
-## Unreleased
+## [0.20.0] — 2026-12-02
 
 - in `.claude/settings.json` or any other assistant's tracked permission settings, where a rule lets `lifecycle where` or `lifecycle method` run without asking, rules let `lifecycle tally` and `lifecycle check` run the same way, and where a rule lets `gh issue edit` run without asking, one lets `lifecycle plan` run the same way, since the skills now edit a plan by `lifecycle plan` instead of rewriting the issue body with `gh issue edit` (`git grep -n -e "lifecycle where" -e "lifecycle method" -e "gh issue edit"` lists those rules).
 - in `.lifecycle.toml`, a `[context]` table names what every session and reviewer carries: `files`, the git pathspecs of `AGENTS.md` and of the rules files the assistant loads with it (`.claude/rules/` in Claude Code, where it holds any), and, where the repository has skills or agents of its own, `descriptions`, the pathspecs of their definitions (`.claude/skills/*/SKILL.md`, say), whose front matter every session lists; `budget` is the total `lifecycle context` prints when none is set, run once the templates are ported, since this release's AGENTS template adds to `AGENTS.md`; and the gate (`[gate] commands`, or where it names none the lint and test commands in `AGENTS.md` § Commands) runs `lifecycle context` after its other checks, so a diff that grows the set past the number fails until the same diff raises it; a repository with no gate, such as an ideas home, has no step to make.
