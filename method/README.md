@@ -30,9 +30,10 @@ return, and the kit's own task changes the guide.
 - **`contributing_template.md`** — copy-and-fill skeleton for a new repo's
   `CONTRIBUTING.md`: local setup and the repository's release specifics, which the
   kit's release skill reads.
-- **`issue_template_bug.md`** / **`issue_template_task.md`** — copy-and-fill issue
-  templates; install to `.github/ISSUE_TEMPLATE/` as `bug.md` / `task.md`.
-- **`pr_template.md`** — copy-and-fill PR template; install to
+- **`issue_template_bug.md`** / **`issue_template_task.md`** — the issue templates the
+  kit reads where a repository has none; a repository may copy them to
+  `.github/ISSUE_TEMPLATE/` as `bug.md` / `task.md`.
+- **`pr_template.md`** — the PR template; a repository may copy it to
   `.github/pull_request_template.md`.
 - **`task.md`** — how a task runs: simplicity first, the plan written into the issue
   and read by a reviewer agent with no author context before any code, the diff read

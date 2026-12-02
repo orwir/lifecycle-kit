@@ -27,6 +27,10 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - A settings key the kit dropped, or a `.lifecycle.lock`, is read past and named by `lifecycle doctor` (#106)
 - A repository goes on the kit with its settings and one line in `AGENTS.md`, porting no template (#106)
 - Repositories: the dropped settings, the lock and each mention of a removed command or skill go (#106)
+- A kit gap is filed in the kit's words, naming nothing of the repository, or kept in the plan where GitHub refuses (#110)
+
+### Fixed
+- A kit gap filed from another repository takes no label or card on that repository's board (#110)
 
 ### Removed
 - `task_review.md`, merged into `task.md` (#105)

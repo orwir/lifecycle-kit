@@ -19,13 +19,12 @@ You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle —
 - **Mechanics that guard a step live in the tools, the rest in the skills' words.** A step that cannot be undone, or that an agent has got wrong — a push, a merge, a CI read, a board move, a guard — is a `lifecycle` subcommand with a test, and the skill calls it.
 - **Skills keep to the portable Agent Skills subset**: `name`, `description`, and the body. A Claude-only field is harmless where others ignore it (`argument-hint`, `disable-model-invocation`), but no step may depend on one.
 - **The adapter stays thin.** `.claude-plugin/`, `hooks/` and `bin/` wire the tools into Claude Code and hold no logic of their own; any other agent runs `bin/lifecycle` from a clone and reads `skills/`.
-- **Repository specifics never enter the kit.** A skill reads them from the repository: structured values from `.lifecycle.toml`, everything else from its `AGENTS.md`.
+- **Repository specifics never enter the kit.** A skill reads them from the repository: structured values from `.lifecycle.toml`, everything else from its `AGENTS.md` or a file the skill names, such as a release section in `CONTRIBUTING.md`.
 
 ## Task workflow
 
 A kit issue runs the task every repository on the kit runs (`method/task.md`), by the kit's own skills: clarify writes the plan into the issue and runs the plan round, review runs the work round and hands back, and complete lands the task on the maintainer's go-ahead (`/lifecycle:clarify <N>`, `/lifecycle:review <N>`, `/lifecycle:complete <N>`), reading this repository's settings from `.lifecycle.toml`.
 
-- **The plan** takes the shape of `method/issue_template_task.md`'s *Plan*: the kit keeps no `.github/` copy of it.
 - **Parts a decision can touch:** the method, the `lifecycle` command, the skills and the reviewer, the adapter.
 - **Labels:** an issue split off or deferred takes `enhancement`, `bug` or `documentation`.
 - **The board** is [orwir's project 17](https://github.com/users/orwir/projects/17), named in `.lifecycle.toml`: the skills move its cards with `lifecycle board`, and moving a card from Backlog to Ready, and the order within Ready, are the maintainer's triage call; on that call, `lifecycle board <N>... Ready [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it.
@@ -41,7 +40,7 @@ Work lands on `next`, from a worktree branch or directly, and reaches `main` onl
 
 | Change | Also update |
 |---|---|
-| a `lifecycle` subcommand, its output, or a skill's steps | `README.md` and `docs/guide.md` where they describe them |
+| a `lifecycle` subcommand added, renamed or removed, or a skill's steps | `README.md` and `docs/guide.md` where they name them |
 | how a repository goes on the kit | `docs/guide.md` § Put a repository on the kit, and the README's install prompt |
 | a `.lifecycle.toml` key | `docs/guide.md` § Settings |
 | anything a repository picks up | an entry under `## Unreleased` in `CHANGELOG.md`, in the style its header states |

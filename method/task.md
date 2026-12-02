@@ -125,7 +125,7 @@ The severities: **Real bug** (the plan or the diff ships a defect) and **Drift**
 - A `Real bug` in a work return buys its reviewer one second pass: once the fixes are in and the gate is green, the developer replies to that reviewer, one line per finding id (`fixed <how>` · `disputed <why>`), and acts on its second return the same way. There is never a third pass: what the second leaves disputed goes by its door. The plan round has no second pass.
 - A dispute, a `Decision pending` and a question the developer cannot settle go by their door: a two-way one is taken and written as a `Taken:` line, `Taken after go:` in the work round, naming the reviewer's option where the pick differs; a one-way one is a D-row.
 - A plan or a diff that does two things that should land apart is a split, which moves the ticket's scope: a D-row, the part split off filed as its own issue where the maintainer picks it.
-- A follow-up is filed as an issue only where a task paid for it: a failure, a rework, or a wrong step followed as written, with its coordinates. A gap in one of the kit's guides passes the same bar, and the kit's maintainer files it on the kit: `gh issue create --repo orwir/lifecycle-kit`. Anything unseen is a `Watch: <the risk> — <its trigger>` line under the plan's *Decisions* and in the commit body, which the comprehensive reviews read.
+- A follow-up is filed as an issue only where a task paid for it: a failure, a rework, or a wrong step followed as written, with its coordinates. A gap in one of the kit's guides passes the same bar, and the developer files it on the kit when the task finds it, saying what the task met in the kit's words and naming no issue or surface of the repository: `gh issue create --repo orwir/lifecycle-kit`. Where GitHub refuses the session, as it refuses anyone but the kit's collaborators, the gap is written under the plan's *Decisions* instead, for the maintainer to file. Anything unseen is a `Watch: <the risk> — <its trigger>` line under the plan's *Decisions* and in the commit body, which the comprehensive reviews read.
 - An exploitable finding is fixed in the task or goes by `review_machinery.md` § The private route, and no public record — issue, plan, commit, PR, changelog — carries its location or detail until its fix ships.
 
 ## The brief
@@ -164,7 +164,7 @@ What the maintainer reads of each round, the Clarify brief and the hand-back, in
 ```
 
 - Chat markdown in plain words, readable alone: every lead bold, a blank line between blocks, no headings, tables, fences or finding ids; a block or bullet with nothing to say is left out. Only a hand-back has *Verified*, only a Clarify brief *Scenarios to check*, and that only the scenarios a reader might argue with.
-- *Taken alone* holds the choices a reasonable reader could take the other way, every issue filed and every `Watch:` line; a minor choice stays in the plan.
+- *Taken alone* holds the choices a reasonable reader could take the other way, every issue filed, every kit gap left unfiled and every `Watch:` line; a minor choice stays in the plan.
 - *For you* is the last block, and where the message must end on a question, its last sentence. A go-ahead given with a D-row open takes its recommended option.
 - Nothing is in a brief that is not in the plan, a packet or the tree.
 
