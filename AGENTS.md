@@ -23,7 +23,7 @@ You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle —
 
 ## Task workflow
 
-A kit issue runs the task every repository on the kit runs (`method/task.md`), by the kit's own skills: clarify writes the plan into the issue and runs the plan round, review runs the work round where the diff is risky and hands back, and complete lands the task on the maintainer's go-ahead (`/lifecycle:clarify <N>`, `/lifecycle:review <N>`, `/lifecycle:complete <N>`), reading this repository's settings from `.lifecycle.toml`.
+A kit issue runs the task every repository on the kit runs (`method/task.md`), by the kit's own skills: clarify writes the plan into the issue and runs the plan round, review runs the work round and hands back, and complete lands the task on the maintainer's go-ahead (`/lifecycle:clarify <N>`, `/lifecycle:review <N>`, `/lifecycle:complete <N>`), reading this repository's settings from `.lifecycle.toml`.
 
 - **The plan** takes the shape of `method/issue_template_task.md`'s *Plan*: the kit keeps no `.github/` copy of it.
 - **Parts a decision can touch:** the method, the `lifecycle` command, the skills and the reviewer, the adapter.
@@ -64,11 +64,12 @@ Each `UPGRADING.md` step (§ Change → docs) is one line, worded so a repositor
 
 ### Releasing
 
-The release skill runs these steps, in order, on the release branch: `next`, or, for a fix that must ship without what `next` holds, a `hotfix/<name>` branch cut from the last release's tag, wherever the steps name `next`.
+The kit's release section, which the release skill (`skills/release/SKILL.md`) reads for the kit's specifics; its phases, stops and CI read are the skill's:
 
-1. **The version:** on a branch brought onto `origin/next` as a task starts (§ Task workflow), `git fetch --tags origin`, then by the list above, over what landed since the last tag (`git log v<last>..origin/next`).
-2. **The release commit:** the version in `.claude-plugin/plugin.json`; `## Unreleased` renamed `## [<version>] — <date>`, dated the day of this commit, in `CHANGELOG.md` and, where it holds one, `UPGRADING.md`; those files committed by name as `chore(release): v<version>` and pushed with `git push origin HEAD:next`, which ships nothing.
-3. **The review** reads the compare link from `v<last>` to the release commit, given as a full SHA. The head it shows holds no entry under `## Unreleased` (`bin/lifecycle unreleased <sha>` exits 0, reading `CHANGELOG.md` and `UPGRADING.md` at the commit): where the release commit left one, or a correction or a task landed after it, one more commit moves the entries into the release, deleting a line that is no entry (a placeholder, a comment), and picks the version again, never a second release commit, and the review reads the new head.
-4. **— Checkpoint —** An assistant stops here for the maintainer's explicit "proceed": step 5 ships to every repository on the kit.
-5. **Ship the reviewed commit,** not `next`'s head, so whatever landed since waits for the next release: `git tag v<version> <sha>`, then `git push --atomic origin <sha>:refs/heads/main v<version>`. `main` only fast-forwards; a push refused because `main` holds a commit `next` lacks ships nothing, its tag included: delete the local tag (`git tag -d v<version>`), which every worktree shares, and stop for the maintainer.
-6. **A hotfix branch** is merged into `next` afterwards, by the release skill.
+- **The release branch** is `next`, brought onto its remote head by `git fetch origin` and `git rebase origin/next` (§ Task workflow), or, for a fix that must ship without what `next` holds, a `hotfix/<name>` branch cut from the last release's tag, wherever these lines name `next`.
+- **The version** lives in `.claude-plugin/plugin.json`, picked by the list above over what landed since the last tag (`git log v<last>..origin/next`).
+- **The release commit** renames `## Unreleased` to `## [<version>] — <date>`, dated the day of the commit, in `CHANGELOG.md` and, where it holds one, `UPGRADING.md`; those files and `plugin.json` are committed by name as `chore(release): v<version>` and pushed with `git push origin HEAD:next`, which ships nothing.
+- **Checks:** none beyond the gate and CI.
+- **Ship the reviewed commit,** not `next`'s head, so whatever landed since waits for the next release: `git tag v<version> <sha>`, then `git push --atomic origin <sha>:refs/heads/main v<version>`. `main` only fast-forwards; a push refused because `main` holds a commit `next` lacks ships nothing, its tag included: delete the local tag (`git tag -d v<version>`), which every worktree shares, and stop for the maintainer.
+- **Verify:** the atomic push succeeded, `main` and the tag both at the shipped commit.
+- **A hotfix branch** is merged into `next` once it ships, by the skill.

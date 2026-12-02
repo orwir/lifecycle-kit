@@ -17,6 +17,7 @@ from . import (
     doctor,
     hook,
     kit_version,
+    lenses,
     merge,
     ship,
     tidy,
@@ -144,6 +145,13 @@ def _merge(args: argparse.Namespace) -> int:
     for line in lines:
         print(line, file=sys.stdout if code == merge.MERGED else sys.stderr)
     return code
+
+
+def _lenses(args: argparse.Namespace) -> int:
+    config = _config()
+    for called in lenses.lenses(config, args.base or base.base(config.root, config.integration)):
+        print(f"{called.lens}: {', '.join(called.paths)}" if called.paths else called.lens)
+    return 0
 
 
 def _base(args: argparse.Namespace) -> int:
@@ -290,6 +298,12 @@ def parser() -> argparse.ArgumentParser:
         help="the commit a task's work is measured from: where HEAD forked from the integration "
         "branch, here or on origin, as a full SHA",
     )
+    p = sub.add_parser(
+        "lenses",
+        help="the reviewers a work round launches: base, then each lens whose review.lenses "
+        "paths the diff from the base touches, with the paths that called it",
+    )
+    p.add_argument("base", nargs="?", help="the base (default: the one `lifecycle base` prints)")
     summary = (
         "fast-forward the primary checkout's integration branch to origin's, and list "
         "the linked worktrees whose own work has landed, detached ones included, and the "
@@ -338,6 +352,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "ci": _ci,
             "merge": _merge,
             "base": _base,
+            "lenses": _lenses,
             "tidy": _tidy,
             "hook": _hook,
         }[args.command]
@@ -345,6 +360,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (
         ConfigError,
         base.BaseError,
+        lenses.LensesError,
         board.BoardError,
         ship.ReleaseError,
         merge.MergeError,

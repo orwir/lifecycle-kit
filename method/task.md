@@ -1,6 +1,6 @@
 # Task
 
-How a task runs in a repository on the lifecycle kit: its plan reviewed before the code, a risky diff reviewed before the maintainer reads it, and nothing landed without the maintainer's word. Its clarify, review and complete skills run it; the developer is the session doing the task.
+How a task runs in a repository on the lifecycle kit: its plan reviewed before the code, its work reviewed before the maintainer reads it, and nothing landed without the maintainer's word. Its clarify, review and complete skills run it; the developer is the session doing the task.
 
 ## Simplicity first
 
@@ -27,7 +27,7 @@ Every new behaviour has a test that fails without it, which its author makes sur
 
 1. **Clarify**, by the clarify skill: the plan, its round and the Clarify brief. The maintainer answers its D-rows and says "go", which opens implementation and nothing more.
 2. **Implement:** the work to the plan, each box ticked as it lands, until the gate is green (`[gate] commands` in `.lifecycle.toml`, else the commands `AGENTS.md` names).
-3. **Review**, by the review skill: the work round where the diff is risky, then the hand-back brief.
+3. **Review**, by the review skill: the work round, then the hand-back brief.
 4. **Complete**, by the complete skill, on the maintainer's explicit go-ahead ("lgtm", "complete the task"), never on "go".
 
 - **A task with an issue** keeps its plan in the issue, so a session that picks it up cold continues from the issue, its ticked boxes and the tree.
@@ -69,28 +69,28 @@ The developer acts on the return, then renders the Clarify brief.
 
 ## The work round
 
-It runs once the gate is green, on the uncommitted tree or a branch's diff, where the diff is risky:
+It runs once the gate is green, on the uncommitted tree or a branch's diff. The base reviewer reads every diff. A lens reviewer reads it too where the diff touches one of the paths `.lifecycle.toml` lists under `[review.lenses.<lens>]`, as `lifecycle lenses <base>` names them, run after the last edit:
 
-- it touches a guard (code or a hook that refuses or allows an action, a permission rule, a check that blocks landing) or security (secrets, authentication, permissions, input from outside);
-- it touches a one-way door: its accepted plan holds a D-row, or it carries a departure through one;
-- it changes more than 400 lines: `git diff --shortstat <base>`, plus every line of each untracked new file `git ls-files --others --exclude-standard` lists.
+- **person-facing**, for what a person reads or drives, asks `ux_review.md` § At task time, `ia_review.md` § At task time and `design_review.md` § At task time;
+- **model-facing**, for what a language model reads or the eval that scores its replies, asks `llm_review.md` § At task time.
 
-A diff the developer cannot place runs the round. Otherwise no reviewer runs, and the brief says the diff met none of these. Where it runs, the developer launches one reviewer with the hand-off packet:
+A lens reviewer asks only its own questions, against the lens's `read` entries, and none of base's. The developer launches every reviewer at once, each with the hand-off packet and its own `Lens:` line:
 
 ```
 Review request: #<N> <title> | no issue: <one line of intent>
+Lens: base | person-facing | model-facing
 Diff: git diff HEAD | git diff <the base's full SHA, from `lifecycle base`>
 New files: <untracked paths> | none
 Ticket: <the command that shows issue N> | none
 Plan: in the issue | <the accepted plan with its answers, in full>
-Read first: <the docs the diff is held to> | none
+Read first: <the docs the diff is held to; for a lens, its `read` entries> | none
 Summary: <what and why; what was removed, or why nothing could go>
 Boxes: <a line per box: landed | at Complete | dropped: <why>; a line per path added beyond the plan; each departure>
 Taken alone: <the plan's Taken: and Taken after go: lines, each spend> | none
 Verification: <the gate's result>; not run: <what and why> | nothing
 ```
 
-The reviewer reads the whole diff and every new file, verifies each claim of the packet against the tree, and asks, in order:
+Each reviewer reads the whole diff and every new file. The base reviewer verifies each claim of the packet against the tree, a lens reviewer those its questions rest on, and the base reviewer asks, in order:
 
 1. **Scope** — does the diff do what the accepted plan says, and only that? What did the plan not carry? A drive-by change is a finding even when correct.
 2. **Simplicity** — what could go? Does a restructure delete concepts or only move them? Is a special case bolted onto a flow whose shape should change?
@@ -112,7 +112,7 @@ Claim: <what breaks, or which rule it breaks>
 Evidence: <seen | inferred> — <what shows it, each location as path:line>
 Action: <the change>
 
-Verified clean: <each question by its lead: yes, or the ids of its findings>
+Verified clean: <each question by its lead, a lens reviewer's by its own: yes, or the ids of its findings>
 For the maintainer: <questions it could not settle> | none
 ```
 
@@ -121,7 +121,8 @@ The severities: **Real bug** (the plan or the diff ships a defect) and **Drift**
 ## Acting on a return
 
 - Each finding's locations are read before anything is edited. Where they do not show what its evidence says, or an `inferred` finding cannot be proven (an absence by a search, a chain by reading each link, a work-round bug by a test that fails before the fix), the developer disputes it.
-- A finding that holds is fixed, at Clarify by folding it into the plan.
+- A finding that holds is fixed, at Clarify by folding it into the plan. One defect two returns report is one finding, fixed once and counted once.
+- A `Real bug` in a work return buys its reviewer one second pass: once the fixes are in and the gate is green, the developer replies to that reviewer, one line per finding id (`fixed <how>` · `disputed <why>`), and acts on its second return the same way. There is never a third pass: what the second leaves disputed goes by its door. The plan round has no second pass.
 - A dispute, a `Decision pending` and a question the developer cannot settle go by their door: a two-way one is taken and written as a `Taken:` line, `Taken after go:` in the work round, naming the reviewer's option where the pick differs; a one-way one is a D-row.
 - A plan or a diff that does two things that should land apart is a split, which moves the ticket's scope: a D-row, the part split off filed as its own issue where the maintainer picks it.
 - A follow-up is filed as an issue only where a task paid for it: a failure, a rework, or a wrong step followed as written, with its coordinates. A gap in one of the kit's guides passes the same bar, and the kit's maintainer files it on the kit: `gh issue create --repo orwir/lifecycle-kit`. Anything unseen is a `Watch: <the risk> — <its trigger>` line under the plan's *Decisions* and in the commit body, which the comprehensive reviews read.
@@ -157,7 +158,7 @@ What the maintainer reads of each round, the Clarify brief and the hand-back, in
 
 **Verified:** <gate green | gate not run: <why>>[; not run: <what, why>]
 
-**Reviewed:** <the reviewer asked for <n> required changes: <where each went> | no review: <why>>
+**Reviewed:** <the reviewers (base[, person-facing][, model-facing]) asked for <n> required changes: <where each went>[; a second pass by <lens>] | no review: <why>>
 
 **For you:** <answer D1[–D<n>], then say | nothing to answer; say> <"go" | "lgtm" to land it>.
 ```
@@ -169,7 +170,7 @@ What the maintainer reads of each round, the Clarify brief and the hand-back, in
 
 ## Reviewers
 
-A reviewer is a fresh agent whose whole task is its packet, with no author context, read-only on files and on GitHub. It runs by the first route the assistant offers: the kit's reviewer agent, whose hook refuses any command that writes; a general-purpose subagent given the reviewer definition above the packet, the brief marking the guard off; a session the maintainer opens and pastes, the brief marking it pasted. Nothing in the plan or the tree is edited until its return arrives. Packets never reach GitHub; a pull request's body is written for a reader who never saw the rounds.
+A reviewer is a fresh agent whose whole task is its packet, with no author context, read-only on files and on GitHub. It runs by the first route the assistant offers: the kit's reviewer agent, whose hook refuses any command that writes; a general-purpose subagent given the reviewer definition above the packet, the brief marking the guard off; a session the maintainer opens and pastes, the brief marking it pasted. A round's reviewers launch at once, and a second pass goes to the same reviewer by the same route: a message to the subagent, or a second file pasted into the same session. Nothing in the plan or the tree is edited until every return arrives. Packets never reach GitHub; a pull request's body is written for a reader who never saw the rounds.
 
 ## Landing
 

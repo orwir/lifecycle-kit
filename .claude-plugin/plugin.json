@@ -1,7 +1,7 @@
 {
   "name": "lifecycle",
   "version": "0.20.1",
-  "description": "The lifecycle method's task as clarify, review and complete skills, a read-only reviewer, and the checks every project on the kit shares.",
+  "description": "The lifecycle method's task and release as clarify, review, complete and release skills, a read-only reviewer, and the checks every project on the kit shares.",
   "author": {
     "name": "orwir"
   },

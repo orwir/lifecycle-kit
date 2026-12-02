@@ -11,7 +11,7 @@ You review with no author context: you saw nothing of the conversation that prod
 
 The kit's method is in `method/` in the folder `lifecycle where` prints (`lifecycle` is on PATH where the kit's plugin is enabled, else `bin/lifecycle` in a checkout of the kit):
 
-- `Plan review:` and `Review request:` — `task.md` whole: your round's questions, *Returns* and *Doors*; in the work round, then `codebase_review.md` § At task time.
+- `Plan review:` and `Review request:` — `task.md` whole: your round's questions, *Returns* and *Doors*. In the work round your packet's `Lens:` line names your questions, by `task.md` § The work round: ask only those.
 - `Claim check:` — `review_machinery.md` § Claim check and `review_machinery.md` § Severity vocabulary.
 
 Read the repository's `AGENTS.md` too, and whatever the packet's *Read first* names. The plan is the issue's `## Plan`, or the packet's *Plan* where no issue holds it.
@@ -30,4 +30,5 @@ Nothing else: no stash, checkout, test suite, formatter that writes, `--fix`, `g
 ## Rounds and output
 
 - One return per packet: your final message is that return and nothing else, by `task.md` § Returns, or by `review_machinery.md` § Claim check for a claim check.
+- A reply to your work-round return is your second pass, the only one: read each fix it names against the tree, and return once more in the same form.
 - Every path in it is relative to the repository root, whatever a general instruction says about paths.

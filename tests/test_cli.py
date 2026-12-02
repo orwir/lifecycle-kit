@@ -112,7 +112,6 @@ REMOVED = (
     ["context"],
     ["upgrade"],
     ["unreleased", "HEAD"],
-    ["lenses"],
     ["gap", "--title", "t", "--body-file", "b"],
     ["plan", "1"],
     ["tally", "--return", "base: Required: none"],

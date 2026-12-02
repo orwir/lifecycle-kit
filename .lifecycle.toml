@@ -19,3 +19,11 @@ commands = [
   "python -m pytest tests -q -p no:cacheprovider -n auto",
   "claude plugin validate . --strict",
 ]
+
+[review.lenses.model-facing]
+# The text the agents read: the skills, the reviewer and the method (#109's D1).
+paths = ["skills/", "agents/", "method/"]
+read = [
+  "AGENTS.md § Rules — skills keep to the portable Agent Skills subset; mechanics that guard a step live in the tools, the rest in the skills' words",
+  "method/task.md — a rule a skill or guide restates keeps its one home there",
+]

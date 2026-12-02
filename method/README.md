@@ -28,15 +28,16 @@ return, and the kit's own task changes the guide.
 - **`agents_template.md`** — copy-and-fill skeleton for a new repo's `AGENTS.md`
   (the operating contract AI assistants read).
 - **`contributing_template.md`** — copy-and-fill skeleton for a new repo's
-  `CONTRIBUTING.md`: local setup, the release checklist and hotfixes.
+  `CONTRIBUTING.md`: local setup and the repository's release specifics, which the
+  kit's release skill reads.
 - **`issue_template_bug.md`** / **`issue_template_task.md`** — copy-and-fill issue
   templates; install to `.github/ISSUE_TEMPLATE/` as `bug.md` / `task.md`.
 - **`pr_template.md`** — copy-and-fill PR template; install to
   `.github/pull_request_template.md`.
 - **`task.md`** — how a task runs: simplicity first, the plan written into the issue
-  and read by a reviewer agent with no author context before any code, a risky diff
-  read the same way before the hand-back, one brief shape for both, and landing on the
-  maintainer's word.
+  and read by a reviewer agent with no author context before any code, the diff read
+  the same way before the hand-back, by a lens reviewer too where it touches a surface
+  the repository lists, one brief shape for both, and landing on the maintainer's word.
 - **`review_machinery.md`** — what every comprehensive review shares: the five kinds,
   the order they run in and when each is due; a parent issue per review; a lead with
   phase agents in waves, each wave's claims checked by a fresh agent; findings with their

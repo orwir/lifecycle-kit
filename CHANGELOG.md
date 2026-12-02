@@ -15,9 +15,9 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - Simplicity first is the method's first rule: a plan answers what exists, what is simpler, what goes, and its case (#105)
 
 ### Changed
-- The work round runs one reviewer, and only on a risky diff: a guard, security, a one-way door or 400+ lines (#105)
 - The Clarify brief and the hand-back share one shape (#105)
 - Only a one-way door is a question to the maintainer, a disputed finding included (#105)
+- The release skill holds a release's steps, and a repository's `CONTRIBUTING.md` only its release specifics (#109)
 - The clarify, review and complete skills are rewritten on `task.md`, at a third of their old size (#105)
 - A work reviewer runs at the reviewer definition's level, `xhigh`, as the plan reviewer does (#105)
 - The issue templates' plans open with a Simplicity section of four answers, which takes in `Removes:` (#105)
@@ -33,11 +33,11 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - The handback skill: the review skill renders the hand-back (#105)
 - `lifecycle check` and the Stop hook that held each brief to its template (#105)
 - The work round's run of new tests on a worktree of the base: `[gate] targeted` is read no more (#105)
-- The work reviewer's second pass on a `Real bug`: the gate and its test prove the fix (#105)
-- `lifecycle method`, `context`, `upgrade`, `unreleased`, `lenses`, `gap`, `plan`, `tally`, `home`, `suite`, `version` (#106)
-- The capture, release and upgrade skills (#106)
+- `lifecycle method`, `context`, `upgrade`, `unreleased`, `gap`, `plan`, `tally`, `home`, `suite`, `version` (#106)
+- The capture and upgrade skills (#106)
+- The release skill's probe of a new release workflow before its first dispatch (#109)
 - The Antigravity adapter: its plugin, its reviewer agent and its hooks (#106)
-- The settings `[review]`, `[gate] targeted`, `[suite]`, `[context]`, `[templates]`, `[guides]` and the lock (#106)
+- The settings `[review] allow`, `[gate] targeted`, `[suite]`, `[context]`, `[templates]`, `[guides]` and the lock (#106)
 - `lifecycle board setup`'s exception for `kit-gap` issues, which no repository files since 1.0
 - The reviewer guard's `[review] allow` checks and its PowerShell mode (#106)
 

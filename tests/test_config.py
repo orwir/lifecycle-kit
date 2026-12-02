@@ -1,5 +1,5 @@
 import pytest
-from lifecycle.config import ConfigError, load, parse
+from lifecycle.config import ConfigError, Lens, load, parse
 
 
 def test_defaults_when_the_file_is_empty(tmp_path):
@@ -46,13 +46,61 @@ def test_a_key_the_kit_dropped_is_read_past_and_listed(tmp_path):
     assert config.dropped == (
         "[context]",
         "[guides]",
-        "[review]",
         "[suite]",
         "[templates]",
         "[branches] protected",
         "[gate] targeted",
+        "[review] allow",
     )
-    assert set(config.as_dict()) == {"root", "branches", "board", "gate", "release"}
+    assert config.lenses == {"person-facing": Lens(paths=("web/",))}
+    assert set(config.as_dict()) == {"root", "branches", "board", "gate", "release", "review"}
+
+
+def test_lens_tables_are_read_with_their_paths_and_reads(tmp_path):
+    config = parse(
+        {
+            "review": {
+                "lenses": {
+                    "person-facing": {"paths": ["web/", "i18n/"], "read": ["design.md"]},
+                    "model-facing": {"paths": ["prompts/"]},
+                }
+            }
+        },
+        tmp_path,
+    )
+    assert config.lenses == {
+        "person-facing": Lens(paths=("web/", "i18n/"), read=("design.md",)),
+        "model-facing": Lens(paths=("prompts/",)),
+    }
+    assert config.dropped == ()
+    assert config.as_dict()["review"]["lenses"]["model-facing"] == {
+        "paths": ["prompts/"],
+        "read": [],
+    }
+
+
+@pytest.mark.parametrize(
+    "lenses, match",
+    [
+        ({"ux": {"paths": ["web/"]}}, "unknown lens 'ux'"),
+        ({"model-facing": {"paths": ["p/"], "launch": "always"}}, "'launch'"),
+        ({"model-facing": {"paths": "p/"}}, "paths must be a list of strings"),
+        ({"model-facing": {"paths": ["p/", " "]}}, "empty path"),
+        ({"model-facing": ["p/"]}, "must be a table"),
+        (["p/"], r"\[review.lenses\] must be a table"),
+    ],
+    ids=[
+        "unknown-lens",
+        "unknown-key",
+        "paths-not-a-list",
+        "empty-path",
+        "not-a-table",
+        "lenses-not-a-table",
+    ],
+)
+def test_a_lens_table_the_method_does_not_know_fails_loudly(tmp_path, lenses, match):
+    with pytest.raises(ConfigError, match=match):
+        parse({"review": {"lenses": lenses}}, tmp_path)
 
 
 def test_a_key_no_release_had_fails_beside_a_dropped_one(tmp_path):

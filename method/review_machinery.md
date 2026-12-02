@@ -18,7 +18,7 @@ A review of any kind starts by reading the open work of the latest review of eve
 
 ## When a review is due
 
-Each kind's guide names its triggers under *When to use*. They are checked, not remembered: at every release prep the project's release checklist goes through them, computing what can be computed — days and releases since the last review of each kind, growth since that review's baseline, bug issues by area since then — and names each trigger that fired. The test suite's are counted from its lines (`codebase_review.md` § When to use). A fired trigger is a proposal to the maintainer, never a review started on its own; when several fire, they run in the order above.
+Each kind's guide names its triggers under *When to use*. They are checked, not remembered: at every release prep the kit's release skill goes through them, computing what can be computed — days and releases since the last review of each kind, growth since that review's baseline, bug issues by area since then — and names each trigger that fired. The test suite's are counted from its lines (`codebase_review.md` § When to use). A fired trigger is a proposal to the maintainer, never a review started on its own; when several fire, they run in the order above.
 
 ## How a review runs
 
@@ -129,7 +129,7 @@ What the maintainer reads of a review: one brief at the end of Phase 0, after ea
 
 ## Landing fixes
 
-A fix the maintainer authorizes during a review is that review's work and runs the project's task workflow (`task.md`): each phase's authorized fixes land as one hand-back, with its own work round where the diff is risky, and its own go-ahead, under the parent issue.
+A fix the maintainer authorizes during a review is that review's work and runs the project's task workflow (`task.md`): each phase's authorized fixes land as one hand-back, with its own work round and its own go-ahead, under the parent issue.
 
 An item of one of four kinds, where plans have shipped holes, is not fixed inside the review; it becomes a child issue and gets its own plan round: a rule that must hold at more than one entry point; persisted, billed, auth or safety state; a wait, retry or failure the user sees; a decision that wants an ADR.
 

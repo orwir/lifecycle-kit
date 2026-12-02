@@ -3,7 +3,7 @@
 How your projects run, from an idea to its releases, kept in one place: the method every repository follows, and the agent skills and command that carry it out. It is orwir's personal kit, built for their own repositories and public so others can read and install it; its issues and pull requests come from orwir alone, and this page speaks to orwir as "you".
 
 - **A plan reviewed before the code.** A task's plan goes into its issue, and a reviewer agent with none of the author's context reads it against the code first.
-- **The work reviewed before you read it, where it is risky.** Once the gate is green, a fresh reviewer reads a diff that touches a guard, security or a one-way door, or is large, against the plan. You read one hand-back brief: what changed, what was checked, what is yours to decide.
+- **The work reviewed before you read it.** Once the gate is green, a fresh reviewer reads the diff against the plan, joined by a lens reviewer where the diff touches what a person or a model reads, by paths the repository lists. You read one hand-back brief: what changed, what was checked, what is yours to decide.
 - **Nothing lands without your word.** The agent commits the task, pushes, closes the issue and ships a release only on your go-ahead; on a feature branch it may save work in progress.
 - **Every repository on one method.** Each reads the guides from the kit installed on this machine, so a release reaches every repository at once. A repository changes for a release only where the release breaks what it holds, and `UPGRADING.md` says what to change.
 
@@ -33,10 +33,10 @@ In Claude Code the skills are `/lifecycle:<name>`; with another agent, ask for t
 1. **Open an issue** from the task template.
 2. **Clarify** (`/lifecycle:clarify <N>`). The agent writes the plan into the issue, runs the plan round, and hands you the Clarify brief. Answer what it asks and say "go": a question you leave unanswered takes its recommended option.
 3. **The work.** The agent builds it and runs the gate.
-4. **Review** (`/lifecycle:review <N>`). The work round where the diff is risky, ending in the hand-back brief.
+4. **Review** (`/lifecycle:review <N>`). The work round, ending in the hand-back brief.
 5. **Answer what it asks, and say "lgtm".** A question you leave unanswered takes its recommended option. The agent makes your answers, then lands it: the commit, the push, a read of the CI the push started, the issue closed, and any gap it found in a guide already filed on the kit. Where that CI is red, the issue stays open until a fix or a re-run turns it green and you say to go on. Landed from a linked worktree, it fast-forwards the primary checkout too, and counts the other worktrees whose work has landed, and the landed branches no checkout holds: `lifecycle tidy --remove` removes them, the worktrees with their branches, when you say so. A veto, or an answer bigger than the brief said, comes back as a new brief that waits for your "lgtm" again.
 
-A change with no issue runs steps 2 and 4 with no number, its plan carried in the briefs; one obvious change with nothing to decide skips both rounds, and its brief says so. An idea that is not a project yet goes to your ideas home, run by the method's `idea_gauntlet.md`. A release runs by the repository's own release checklist, and `lifecycle release` ships the reviewed commit through its release workflow. When a new release of the kit breaks something a repository holds, its `UPGRADING.md` step says what to change, and the session start names any setting the kit no longer reads.
+A change with no issue runs steps 2 and 4 with no number, its plan carried in the briefs; one obvious change with nothing to decide skips both rounds, and its brief says so. An idea that is not a project yet goes to your ideas home, run by the method's `idea_gauntlet.md`. A release runs by the release skill (`/lifecycle:release`): it prepares the release, stops with the compare link and CI's reading, and ships the reviewed commit through the release workflow only on your "proceed", reading the repository's own specifics from its `CONTRIBUTING.md`. When a new release of the kit breaks something a repository holds, its `UPGRADING.md` step says what to change, and the session start names any setting the kit no longer reads.
 
 ## More
 

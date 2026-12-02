@@ -10,29 +10,42 @@ from __future__ import annotations
 
 import subprocess
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 FILE = ".lifecycle.toml"
 
 _SCHEMA: dict[str, set[str]] = {
-    "": {"branches", "board", "gate", "release"},
+    "": {"branches", "board", "gate", "release", "review"},
     "branches": {"integration"},
     "board": {"owner", "number"},
     "gate": {"commands"},
     "release": {"workflow"},
+    "review": {"lenses"},
+    "lens": {"paths", "read"},
 }
 #: The keys 1.0 dropped, by the table they sit in ("" for the top level): read past, and
 #: listed in ``Config.dropped`` for ``doctor``.
 DROPPED: dict[str, set[str]] = {
-    "": {"context", "guides", "review", "suite", "templates"},
+    "": {"context", "guides", "suite", "templates"},
     "branches": {"protected"},
     "gate": {"targeted"},
+    "review": {"allow"},
 }
+#: The lens reviewers beside base, as the method's task.md names them.
+LENSES = {"person-facing", "model-facing"}
 
 
 class ConfigError(Exception):
     pass
+
+
+@dataclass(frozen=True)
+class Lens:
+    """A lens reviewer's settings: the git pathspecs whose change calls it, and what it reads."""
+
+    paths: tuple[str, ...] = ()
+    read: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -44,6 +57,8 @@ class Config:
     gate: tuple[str, ...] = ()
     #: The workflow ``lifecycle release`` dispatches, by its file name.
     release_workflow: str | None = None
+    #: The lens reviewers a diff may call beside base, by name.
+    lenses: dict[str, Lens] = field(default_factory=dict)
     #: The dropped keys the file still holds, as ``[table]`` or ``[table] key``.
     dropped: tuple[str, ...] = ()
 
@@ -54,6 +69,12 @@ class Config:
             "board": {"owner": self.board_owner, "number": self.board_number},
             "gate": {"commands": list(self.gate)},
             "release": {"workflow": self.release_workflow},
+            "review": {
+                "lenses": {
+                    name: {"paths": list(lens.paths), "read": list(lens.read)}
+                    for name, lens in self.lenses.items()
+                }
+            },
         }
 
 
@@ -90,7 +111,7 @@ def _strings(value: object, where: str) -> tuple[str, ...]:
 
 def parse(data: dict, root: Path) -> Config:
     dropped = _check_keys(data, "", "the top level")
-    for section in ("branches", "board", "gate", "release"):
+    for section in ("branches", "board", "gate", "release", "review"):
         if section in data:
             if not isinstance(data[section], dict):
                 raise ConfigError(f"{FILE}: [{section}] must be a table")
@@ -98,6 +119,23 @@ def parse(data: dict, root: Path) -> Config:
     branches = data.get("branches", {})
     board = data.get("board", {})
     gate = data.get("gate", {})
+    lenses = {}
+    review_lenses = data.get("review", {}).get("lenses", {})
+    if not isinstance(review_lenses, dict):
+        raise ConfigError(f"{FILE}: [review.lenses] must be a table")
+    for name, table in review_lenses.items():
+        if name not in LENSES:
+            raise ConfigError(f"{FILE}: unknown lens {name!r}; the method's are {sorted(LENSES)}")
+        if not isinstance(table, dict):
+            raise ConfigError(f"{FILE}: [review.lenses.{name}] must be a table")
+        _check_keys(table, "lens", f"[review.lenses.{name}]")
+        paths = _strings(table.get("paths", []), f"[review.lenses.{name}] paths")
+        if not all(spec.strip() for spec in paths):
+            raise ConfigError(f"{FILE}: [review.lenses.{name}] paths holds an empty path")
+        lenses[name] = Lens(
+            paths=paths,
+            read=_strings(table.get("read", []), f"[review.lenses.{name}] read"),
+        )
     if bool(board.get("owner")) != bool(board.get("number")):
         raise ConfigError(f"{FILE}: [board] needs both owner and number")
     return Config(
@@ -107,6 +145,7 @@ def parse(data: dict, root: Path) -> Config:
         board_number=board.get("number"),
         gate=_strings(gate.get("commands", []), "[gate] commands"),
         release_workflow=data.get("release", {}).get("workflow") or None,
+        lenses=lenses,
         dropped=tuple(dropped),
     )
 

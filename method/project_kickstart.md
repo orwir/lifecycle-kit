@@ -79,7 +79,7 @@ The smell test: **can you add a second transport — another chat platform, a CL
 How a repository's tests are shaped is its own decision, recorded in an ADR before the first test and named in `AGENTS.md`'s *Tests and quality gates*. No one shape fits every repository, so the profile has three parts, each chosen:
 
 - **Coverage.** The check's shape, one of three:
-  - **None:** coverage reported for information, never a gate. It fits where every change carries a test that fails without it (`task.md`), the work round reading that test on a risky diff.
+  - **None:** coverage reported for information, never a gate. It fits where every change carries a test that fails without it (`task.md`), the work round reading that test.
   - **A deletion guard,** kept while tests are deliberately cut, so a module's tests cannot go wholesale unseen, and removed when the cut ends.
   - **A floor per module,** set near each module's measured coverage and re-derived at each review of the suite (`codebase_review.md` § 10.B), where a module's tests must not thin unseen.
 
@@ -105,7 +105,7 @@ Every new project should have these on day zero. Each one has a single job; resi
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | `README.md`                                                      | Front page for anyone landing on the repo: what the project is, how to install it, where to find more; how to use it, until that outgrows a minute's read. | Project identity            |
 | `CHANGELOG.md`                                                   | What changed between releases, grouped Added/Changed/Fixed/Removed.                                                                                  | Release history             |
-| `CONTRIBUTING.md`                                                | Setting the repository up, the release checklist and hotfixes; branching and commits are `AGENTS.md`'s.                                              | Setup and releasing         |
+| `CONTRIBUTING.md`                                                | Setting the repository up, and its release specifics; branching and commits are `AGENTS.md`'s.                                                        | Setup and releasing         |
 | `LICENSE`                                                        | Legal terms of use. MIT/Apache-2.0/BSD for OSS, or an "All rights reserved" notice for closed-source.                                                | Legal                       |
 | `.env.example`                                                   | Every environment variable the app reads, grouped Required/Optional, with inline comments on where to obtain each value. Never commit a real `.env`. | Runtime configuration shape |
 | `.gitignore`                                                     | What never enters git: secrets, build artifacts, venvs, caches, IDE config.                                                                          | Repo hygiene                |
@@ -178,7 +178,7 @@ git push
 
 The gate runs the identical lint, format-check, and test commands (with any coverage floor the testing profile keeps) that CI runs, on the tree before it is pushed: the kit's skills run it before the work round, before they land, and again on a tree rebased when a push is refused. So every push the skills make has already cleared the CI gate locally, and the pre-push hook keeps the fast checks rather than running the suite a second time on the tree the gate just read; where people push to the integration branch by hand, the hook runs the suite too. CI itself re-runs on the push, and the kit's complete skill waits on that run and holds the task when it fails: CI alone reads a clean checkout on a fresh resolve, which catches the dependency breaks every local run passes. A push ships nothing: a release goes out only through the release workflow, dispatched on a reviewed commit (*Release process*). Broken commits on `main` are a fix-forward or `git revert` problem, not a crisis — nothing is deployed.
 
-The gate is the mechanical check; the read is the review rounds of `task.md` (beside this playbook in the kit), by reviewers with no author context: the plan before any code, and a risky diff before the maintainer reads it.
+The gate is the mechanical check; the read is the review rounds of `task.md` (beside this playbook in the kit), by reviewers with no author context: the plan before any code, and the work before the maintainer reads it.
 
 ### Feature-branch flow (escape hatch for riskier work)
 
@@ -210,16 +210,16 @@ Until then, a release as an event of its own costs one dispatch and buys a batch
 
 ## Release process
 
-Codify release as a numbered checklist in `CONTRIBUTING.md`. Not "the maintainer knows how" — a literal numbered list anyone on the team could execute.
+Codify release as steps anyone on the team could execute, not "the maintainer knows how". The lifecycle kit's release skill holds the steps, and `CONTRIBUTING.md` § Releasing what is this repository's own: the version's home, the checks before the bump, the release workflow and the verification.
 
 Use [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`, picked by what landed since the last tag.
 
-The checklist itself, the hotfix variant included, is the CONTRIBUTING template's § Releasing and § Hotfixes, which a repository fills in for its own build and deploy. Why it runs that way:
+The steps, the hotfix variant included, are the kit's release skill; the CONTRIBUTING template's § Releasing is what a repository fills in for its own build and deploy. Why it runs that way:
 
 - **Plan by Ready's order, ship what has landed.** On a board, triage moves an issue from `Backlog` to `Ready`, in order, and the top card is next; without one, the open issues are the plan (*Project board*). A release ships whatever has landed since the last one, with no list of its own to keep. Where a release's scope is fixed outside the project, a milestone holds it (*GitHub tracking setup*, *Milestones*).
 - **The release is a reviewed commit.** The version bump and the dated CHANGELOG land on `main` like any other commit, and the review reads the compare link from the last tag to that commit. A correction lands on `main`, and the review reads the new head, its CHANGELOG entries moved into the release's section by one more commit, so none ships still saying it waits.
 - **A dispatch ships, and only the reviewed commit,** so nothing ships that the review did not read, and a failed release leaves no tag (*CI/CD recipe*, `release.yml`).
-- **What the dispatch's CI will read is read before the bump.** `release.yml` calls `ci.yml` under the dispatch's event, so a job keyed to the event can read more there than on a push: gitleaks-action reads a push's commits, and the whole history under a dispatch. The checklist runs that job's check at the dispatch's reach, with the version and config the job uses, before the bump, and what it finds lands before the review: a secret is rotated and allowlisted (*Secret rotation*). Found at the dispatch instead, its fix moves the branch past the reviewed commit.
+- **What the dispatch's CI will read is read before the bump.** `release.yml` calls `ci.yml` under the dispatch's event, so a job keyed to the event can read more there than on a push: gitleaks-action reads a push's commits, and the whole history under a dispatch. The release section's check before the bump runs that job's check at the dispatch's reach, with the version and config the job uses, before the bump, and what it finds lands before the review: a secret is rotated and allowlisted (*Secret rotation*). Found at the dispatch instead, its fix moves the branch past the reviewed commit.
 - **An assistant stops before the dispatch.** It is irreversible and deploys to production, so an AI agent drafts, pushes the release commit, surfaces the compare link, and waits for explicit approval; a prior "do the release" does not reach it. The AGENTS template states it as a gate.
 - **A hotfix ships from its own branch.** Cut from the last release's tag while `main` holds unreleased work, it is released from the branch, then merged into `main` with a merge commit, never squashed, so the tag stays in `main`'s history and the next release's compare starts after it. With nothing unreleased on `main`, a fix is an ordinary task and an ordinary patch release.
 
@@ -424,7 +424,7 @@ Each document answers a different question. If two docs are answering the same q
 | ---------------- | ------------------------ | --------------------------------------------------------------------------------------- |
 | **Entry**        | `README.md`              | "What is this? How do I install it?" — and "How do I use it?" until the user guide splits off |
 | **User guide**   | `docs/guide.md`          | "How do I use it?" — every task, setting and error path, in the order of the user journeys |
-| **Contribution** | `CONTRIBUTING.md`        | "How do I set it up and release it?" — setup, the release checklist, hotfixes          |
+| **Contribution** | `CONTRIBUTING.md`        | "How do I set it up and release it?" — setup, the release specifics                    |
 | **History**      | `CHANGELOG.md`           | "What changed between versions?"                                                        |
 | **Vision**       | `docs/product/vision.md` | "What problem does this solve? Who is it for? What does success look like?" — owns the CUJ inventory |
 | **Research**     | `docs/product/competitors.md`, `docs/product/feasibility.md` | "What exists already, and how do we compare?" · "What did we learn about building it?" — started in the gauntlet; the comparison stays living, the feasibility record feeds ADRs and architecture |
@@ -532,7 +532,7 @@ Avoid `good-first-issue`, `help-wanted`, `wontfix` noise until you have contribu
 
 None by default. The plan is Ready's order where the repository keeps a board, and its open issues where it keeps none (*Project board*); a release ships what has landed, and the record of what shipped where is the CHANGELOG, whose entries cite their issues, and the tags. A milestone kept beside the board is a second plan, and the two drift apart: scope gets moved out of it at every release.
 
-A milestone earns its place where something outside the project fixes a release's scope, and the maintainer chooses one: a store submission, an event's demo, a v0.1 whose date someone else set. It then adds two steps to the release checklist in `CONTRIBUTING.md`, each for a release a milestone names and no other: before the bump, confirm it is clean (`gh issue list --milestone v<X.Y> --state open` returns nothing; close or move out the rest), and after the ship, close it; the dispatch step's recheck of a moved branch checks that milestone again. A hotfix skips both, since the milestone holds the unreleased work, and the checklist's § Hotfixes says so beside them.
+A milestone earns its place where something outside the project fixes a release's scope, and the maintainer chooses one: a store submission, an event's demo, a v0.1 whose date someone else set. It then adds two checks to `CONTRIBUTING.md` § Releasing, the repository's release specifics, each for a release a milestone names and no other: before the bump, confirm it is clean (`gh issue list --milestone v<X.Y> --state open` returns nothing; close or move out the rest), and after the ship, close it. A hotfix skips both, since the milestone holds the unreleased work, and the section says so beside them.
 
 ### Project board
 

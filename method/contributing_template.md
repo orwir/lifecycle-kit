@@ -1,11 +1,12 @@
 <!-- Installs to CONTRIBUTING.md at the repo root. Fill every {{token}}, delete
-     sections that don't apply. It holds the steps run as written, by a person or
-     by an agent: setting up, releasing, hotfixing.
+     sections that don't apply. It holds what a person or an agent needs here that
+     the lifecycle kit does not hold: setting up, and this repository's release
+     specifics, which the kit's release skill reads.
      Everything an assistant applies on every change lives in AGENTS.md. -->
 
 # Contributing — {{PROJECT_NAME}}
 
-How to set this repository up and how to release it. Branching, commits, the
+How to set this repository up, and what its releases need. Branching, commits, the
 quality gates, the task's review rounds and the board are this repository's
 operating contract, [AGENTS.md](AGENTS.md); why each rule exists is the lifecycle
 kit's
@@ -26,65 +27,28 @@ kit's
 
 ## Releasing
 
-[SemVer](https://semver.org), picked by what landed since the last tag: a
-release ships what has landed. The checklist is literal — execute it in order,
-no shortcuts:
+Releases run by the lifecycle kit's release skill
+([skills/release/SKILL.md](https://github.com/orwir/lifecycle-kit/blob/main/skills/release/SKILL.md)),
+in three phases: prepare, a review stop, and ship only on the maintainer's explicit
+"proceed", which a prior "do the release" does not reach. The version is
+[SemVer](https://semver.org), picked by what landed since the last tag. A fix that
+cannot wait for what `{{INTEGRATION_BRANCH}}` holds ships from a `hotfix/<name>`
+branch cut from the last release's tag, by the same skill. This repository's
+specifics:
 
-1. **Read what the dispatch's CI will read** (drop this step where no job of
-   `ci.yml` reads more under the release's dispatch than on a push): run
-   {{WIDENED_CHECK}} ({{e.g., the secret scan, which gitleaks-action runs over
-   the whole history under a dispatch: `gitleaks git -v --redact` on a fresh
-   clone, which holds what the dispatch's checkout holds, at the job's gitleaks
-   version and config}}) and land what it finds before the bump. A
-   secret it finds is rotated and its finding allowlisted ({{e.g., its
-   fingerprint in `.gitleaksignore`}}), never only deleted: the history keeps it.
-2. **Bump the version** in `{{VERSION_FILE}}` — the single source of truth.
-3. **Update `CHANGELOG.md`**: date the new section, group entries under
-   Added / Changed / Fixed / Removed, reference issues (`#N`).
-4. **Commit and push** the release commit to `{{INTEGRATION_BRANCH}}`.
-5. **Review the release** on the compare link from the last tag (`git fetch
-   --tags origin` first: the workflow makes the tags on GitHub) to that commit
-   (`https://github.com/<owner>/<repo>/compare/v<last>...<sha>`), with the
-   readings of every check that runs only before a release, and of
-   `CHANGELOG.md` at that commit, which must hold no entry under an
-   unreleased heading. A correction lands on
-   `{{INTEGRATION_BRANCH}}`, and the review reads the new head. An entry the
-   release commit left unreleased, or a correction or a task landed after it,
-   moves into the release's section by one more commit, which deletes a line
-   that is no entry (a placeholder, a comment), the version picked again, never
-   a second release commit.
-6. **— Checkpoint —** If an AI assistant is driving, it stops here and waits
-   for explicit approval. Step 7 is irreversible and ships to production; a
-   prior "do the release" does not extend past this line.
-7. **Dispatch the release workflow** (`{{RELEASE_WORKFLOW}}`, named under
-   `[release]` in `.lifecycle.toml`) on the reviewed commit, and watch the run
-   to its end: `lifecycle release <sha>`. It refuses when
-   `{{INTEGRATION_BRANCH}}` moved since the review (check the version and the
-   changelog against the new head, review it, then dispatch that) or when the
-   version is tagged already; otherwise it builds, ships, and creates the tag
-   and the GitHub Release last.
-8. **Verify the deployment**: `{{VERSION_PROBE}}` ({{e.g., `curl
-   https://…/health`, `--version` of the published artifact}}) reports the new
-   version. A release isn't done until this passes.
-
-## Hotfixes
-
-For an urgent production fix while `{{INTEGRATION_BRANCH}}` holds unreleased
-work:
-
-1. Cut `hotfix/…` from the last release's tag: `git fetch --tags origin`, then
-   `git switch -c hotfix/<name> v<last>`. Where that tag is older than the release workflow, bring the
-   workflow file over from `{{INTEGRATION_BRANCH}}` first: a dispatch runs the
-   workflow file of the branch it names.
-2. Fix, with a test that fails before and passes after, and push the branch.
-   Nothing merges it yet.
-3. Release from the branch by the Releasing steps, with `hotfix/<name>`
-   wherever they name `{{INTEGRATION_BRANCH}}`: the patch version, the release
-   commit pushed to the branch, corrections landed on it, and the dispatch
-   `lifecycle release <sha> --ref hotfix/<name>`.
-4. Merge the branch into `{{INTEGRATION_BRANCH}}` with a merge commit (`git
-   merge --no-ff`), never squashed, so the tag stays in its history, and push.
-5. Delete the hotfix branch — remote and local.
-
-With nothing unreleased on `{{INTEGRATION_BRANCH}}`, a fix is an ordinary task
-and an ordinary patch release.
+- **The version** lives in `{{VERSION_FILE}}`, its single source of truth.
+- **Before the bump:** {{WIDENED_CHECK}} ({{e.g., the secret scan, which
+  gitleaks-action runs over the whole history under a dispatch: `gitleaks git -v
+  --redact` on a fresh clone, at the job's gitleaks version and config}}), since the
+  dispatch's CI reads more than a push's. A secret it finds is rotated and its
+  finding allowlisted ({{e.g., its fingerprint in `.gitleaksignore`}}), never only
+  deleted: the history keeps it. (Drop this item where no job of `ci.yml` reads more
+  under the release's dispatch than on a push.)
+- **Ship:** the release workflow `{{RELEASE_WORKFLOW}}`, named under `[release]` in
+  `.lifecycle.toml`, dispatched on the reviewed commit; it builds, ships, and
+  creates the tag and the GitHub Release last. {{Where no workflow ships: the ship
+  steps, each command in order, and what refuses them, such as a push `main`
+  refuses where it holds a commit the release branch lacks.}}
+- **Verify:** `{{VERSION_PROBE}}` ({{e.g., `curl https://…/health`, `--version` of
+  the published artifact}}) reports the new version. A release isn't done until
+  this passes.
