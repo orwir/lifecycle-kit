@@ -5,8 +5,8 @@ guides every project follows, from an idea's gauntlet to its releases and review
 project keeps no copy: its agents read the guides from the installed kit, in `method/`
 of the folder `lifecycle where` prints, so every project reads the installed release
 from its next session. How a repository uses the kit is the kit's `docs/guide.md`; a
-gap a project finds in a guide is filed with `lifecycle gap`, by `task_review.md`
-§ Developer rules, and the kit's own task changes the guide.
+gap a project finds in a guide is filed with `lifecycle gap`, by `task.md` § Acting
+on a return, and the kit's own task changes the guide.
 
 ## Files (lifecycle order)
 
@@ -33,14 +33,10 @@ gap a project finds in a guide is filed with `lifecycle gap`, by `task_review.md
   templates; install to `.github/ISSUE_TEMPLATE/` as `bug.md` / `task.md`.
 - **`pr_template.md`** — copy-and-fill PR template; install to
   `.github/pull_request_template.md`.
-- **`task_review.md`** — a task's two review rounds, each read by a reviewer agent
-  with no author context (a subagent, where the assistant can launch one). The plan
-  round, at Clarify, reads every tracked task's plan in the issue against the code, and
-  ends in the Clarify brief; the work round,
-  before the hand-back, reads the tree against the accepted plan, with a lens reviewer
-  for each of the person- and model-facing lenses the diff touches, and ends in the hand-back
-  brief. The packets between the agents, the briefs, and each role's rules;
-  the same rounds whether the work rides a PR or lands on the integration branch.
+- **`task.md`** — how a task runs: simplicity first, the plan written into the issue
+  and read by a reviewer agent with no author context before any code, a risky diff
+  read the same way before the hand-back, one brief shape for both, and landing on the
+  maintainer's word.
 - **`review_machinery.md`** — what every comprehensive review shares: the five kinds,
   the order they run in and when each is due; a parent issue per review; a lead with
   phase agents in waves, each wave's claims checked by a fresh agent; findings with their

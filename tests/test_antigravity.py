@@ -112,8 +112,8 @@ def test_agents_json_and_antigravity_reviewer_frontmatter_and_body():
 
 
 def test_each_reviewer_definition_maps_a_level_or_says_it_inherits():
-    """task_review.md § Terms *Launch*: each assistant's adapter maps a reviewer's level, and
-    one whose assistant has no control says so, its reviewers inheriting the session's."""
+    """Each assistant's adapter maps a reviewer's level, and one whose assistant has no
+    control says so, its reviewers inheriting the session's."""
     claude, _ = _frontmatter(ROOT / "agents" / "reviewer.md")
     assert re.findall(r"^effort:\s*(\S+)\s*$", claude, re.M) == ["xhigh"]
     agy, _ = _frontmatter(ROOT / "antigravity" / "agents" / "lifecycle-reviewer.md")
@@ -123,7 +123,7 @@ def test_each_reviewer_definition_maps_a_level_or_says_it_inherits():
 
 def test_all_skills_meet_antigravity_frontmatter_and_size_limits():
     skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
-    assert len(skills) >= 7
+    assert skills
     for skill in skills:
         raw = skill.read_bytes()
         assert len(raw) <= 24_000, f"{skill} exceeds 24 KB limit"

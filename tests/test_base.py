@@ -2,7 +2,6 @@
 from the integration branch, read here or on origin, whichever exists, never from a stale
 local branch alone. The review skill and the hand-off packet take it from there."""
 
-import re
 import subprocess
 from pathlib import Path
 
@@ -161,8 +160,4 @@ def test_the_work_round_reads_its_base_only_from_lifecycle_base():
         for path in sorted((KIT / folder).rglob("*.md"))
     }
     assert [path for path, text in texts.items() if "merge-base" in text] == []
-    review = texts["skills/review/SKILL.md"]
-    assert "`lifecycle base`" in review and "git diff --stat <base>" in review
-    assert re.search(
-        r"^Diff: git diff HEAD \| git diff <the base", texts["method/task_review.md"], re.M
-    )
+    assert "`lifecycle base`" in texts["skills/review/SKILL.md"]

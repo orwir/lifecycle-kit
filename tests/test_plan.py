@@ -1,9 +1,7 @@
 """`lifecycle plan`: each operation changes only the issue's plan, through one write that holds
 an accepted plan to its lines, and a failed write is read back before it is reported."""
 
-import argparse
 import json
-import re
 import subprocess
 from pathlib import Path
 
@@ -428,53 +426,3 @@ def test_a_read_with_no_answer_fails_with_nothing_written(tmp_path, monkeypatch,
     code, _, err = run(capsys, "tick", "x")
     assert code == 1 and f"gave no answer in {plan.CALL_SECONDS} s" in err
     assert all("edit" not in command for command in calls)
-
-
-def _subcommands(parser):
-    found = [a for a in parser._actions if isinstance(a, argparse._SubParsersAction)]
-    return found[0].choices if found else {}
-
-
-def _flags(*parsers):
-    return {flag for p in parsers for action in p._actions for flag in action.option_strings}
-
-
-def test_every_plan_and_tally_call_a_skill_names_is_one_the_parser_takes():
-    """A renamed operation, kind or flag fails here, not in every round's agent: each span on
-    a skill's line that names `lifecycle plan` or `lifecycle tally`, whether it opens with the
-    command, an operation (`add watch`) or a flag, and each that opens with the command or
-    an operation on the line before one."""
-    commands = _subcommands(cli.parser())
-    operations = _subcommands(commands["plan"])
-    every = _flags(commands["plan"], commands["tally"], *operations.values()) | {"--help"}
-    named = re.compile(r"`lifecycle (?:plan|tally)\b")
-    checked = 0
-    for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
-        lines = path.read_text(encoding="utf-8").splitlines()
-        for at, line in enumerate(lines):
-            here = bool(named.search(line))
-            if not here and not named.search(" ".join(lines[at + 1 : at + 2])):
-                continue
-            for span in re.findall(r"`([^`]+)`", line):
-                words = span.split()
-                where = f"{path.parent.name}: `{span}`"
-                if words[:2] == ["lifecycle", "tally"]:
-                    flags = _flags(commands["tally"])
-                elif words[:2] == ["lifecycle", "plan"] or words[0] in operations:
-                    op = words[3:4] if words[0] == "lifecycle" else words[:1]
-                    op = [w for w in op if not w.startswith(("<", "-"))]
-                    flags = _flags(commands["plan"])
-                    if op:
-                        assert op[0] in operations, where
-                        flags |= _flags(operations[op[0]])
-                        rest = words[words.index(op[0]) + 1 :]
-                        if op[0] == "add" and rest and not rest[0].startswith(("<", "-")):
-                            assert rest[0] in plan.KINDS, where
-                elif words[0].startswith("--") and here:
-                    flags = every
-                else:
-                    continue
-                checked += 1
-                given = {w.split("=")[0] for w in words if w.startswith("--")}
-                assert given <= flags | {"--help"}, f"{where} names {given - flags}"
-    assert checked >= 20

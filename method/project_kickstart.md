@@ -79,7 +79,7 @@ The smell test: **can you add a second transport — another chat platform, a CL
 How a repository's tests are shaped is its own decision, recorded in an ADR before the first test and named in `AGENTS.md`'s *Tests and quality gates*. No one shape fits every repository, so the profile has three parts, each chosen:
 
 - **Coverage.** The check's shape, one of three:
-  - **None:** coverage reported for information, never a gate. It fits where every change runs the work round, whose *Tests* question asks each change for a test that fails without it.
+  - **None:** coverage reported for information, never a gate. It fits where every change carries a test that fails without it (`task.md`), the work round reading that test on a risky diff.
   - **A deletion guard,** kept while tests are deliberately cut, so a module's tests cannot go wholesale unseen, and removed when the cut ends.
   - **A floor per module,** set near each module's measured coverage and re-derived at each review of the suite (`codebase_review.md` § 10.B), where a module's tests must not thin unseen.
 
@@ -178,7 +178,7 @@ git push
 
 The gate runs the identical lint, format-check, and test commands (with any coverage floor the testing profile keeps) that CI runs, on the tree before it is pushed: the kit's skills run it before the work round, before they land, and again on a tree rebased when a push is refused. So every push the skills make has already cleared the CI gate locally, and the pre-push hook keeps the fast checks rather than running the suite a second time on the tree the gate just read; where people push to the integration branch by hand, the hook runs the suite too. CI itself re-runs on the push, and the kit's complete skill waits on that run and holds the task when it fails: CI alone reads a clean checkout on a fresh resolve, which catches the dependency breaks every local run passes. A push ships nothing: a release goes out only through the release workflow, dispatched on a reviewed commit (*Release process*). Broken commits on `main` are a fix-forward or `git revert` problem, not a crisis — nothing is deployed.
 
-The gate is the mechanical check; the read is the two review rounds of `task_review.md` (beside this playbook in the kit), by reviewers with no author context, so what a gate cannot check is read before the maintainer reads anything.
+The gate is the mechanical check; the read is the review rounds of `task.md` (beside this playbook in the kit), by reviewers with no author context: the plan before any code, and a risky diff before the maintainer reads it.
 
 ### Feature-branch flow (escape hatch for riskier work)
 
@@ -476,7 +476,7 @@ Documentation drift is the single most common way a well-organized project turns
 
 Write the mapping down where it's read on every change: `AGENTS.md`. The template (`agents_template.md`) ships the standard **change → required doc** table pre-filled — that copy is the operative one; extend it there, not here. The shape, compressed: new env var → `.env.example` + the user doc (the README, or the guide once split, with its twins); new component or changed data flow → `docs/architecture/architecture.md`; non-obvious decision → new ADR; any user-visible change → `CHANGELOG.md`; a process change → `AGENTS.md`, or `CONTRIBUTING.md` for setup and releasing, and a pattern reusable across projects is filed with `lifecycle gap`.
 
-What to verify before a task is called done is the AGENTS template's Definition of Done, item 5; a reusable *pattern* is filed with `lifecycle gap` by `task_review.md` § Developer rules, so future projects inherit it.
+What to verify before a task is called done is the AGENTS template's Definition of Done, item 5; a reusable *pattern* a task paid for is filed with `lifecycle gap` by `task.md` § Acting on a return, so future projects inherit it.
 
 ### AI agent instructions
 
@@ -506,7 +506,7 @@ If you use AI assistants to write code (Claude Code, Antigravity, Codex, Cursor,
 
 **The lifecycle kit carries the mechanics.** The method these guides describe ships with its machinery as the lifecycle kit (`orwir/lifecycle-kit`): the guides are served from the installed kit, never copied; the `lifecycle` command brings a repository's templates and settings up to a new release, moves board cards into a column in the order given, at its top or after a card already there, ships a reviewed commit through the release workflow and watches the run, files a gap in a guide where its finder can write, and says what a repository needs before its next task; the kit's skills run the review rounds, the close-out and the release for any agent that loads Agent Skills. A new project turns it on at day zero:
 
-- `.lifecycle.toml` at the root names its integration branch, its board where it keeps one, the gate's commands (everything CI runs on the tree: lint, format, any type check, the suite and any coverage floor, never the hooks' subset), release workflow, its test suite's roots and review lenses — the structured values the skills read. Everything else they need stays in `AGENTS.md`.
+- `.lifecycle.toml` at the root names its integration branch, its board where it keeps one, the gate's commands (everything CI runs on the tree: lint, format, any type check, the suite and any coverage floor, never the hooks' subset), release workflow and its test suite's roots — the structured values the skills read. Everything else they need stays in `AGENTS.md`.
 - The kit's upgrade skill makes the first move: it compares any guide named like one of the kit's, runs `lifecycle upgrade --adopt` (which deletes each copy that is the kit's text, keeps the rest for the comparison, and writes `.lifecycle.lock`, the release and the text of each template the repository follows), ports the templates and makes every upgrade step up to the installed release.
 - The agent's adapter: for Claude Code, the kit's marketplace and plugin turned on in the committed `.claude/settings.json`; for Antigravity, the global plugin in `~/.gemini/config/plugins/lifecycle`, by the kit's `docs/guide.md` (*Put a repository on the kit*).
 

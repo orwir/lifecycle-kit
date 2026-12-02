@@ -15,16 +15,15 @@ You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle —
 ## Rules
 
 - **Tools are standard-library Python 3.11+.** No dependency: they run in every repository, in its git hooks and CI, whatever its stack.
-- **Mechanics live in the tools, words in the skills.** A step a skill would have an agent re-derive each time — a board move, a version check, a guard — is a `lifecycle` subcommand with a test, and the skill calls it.
+- **Simplicity first:** `method/task.md` § Simplicity first holds for the kit's own code, guides and tests: each earns its place by a real case.
+- **Mechanics that guard a step live in the tools, the rest in the skills' words.** A step that cannot be undone, or that an agent has got wrong — a push, a merge, a CI read, a board move, a guard — is a `lifecycle` subcommand with a test, and the skill calls it.
 - **Skills keep to the portable Agent Skills subset**: `name`, `description`, and the body. A Claude-only field is harmless where others ignore it (`argument-hint`, `disable-model-invocation`), but no step may depend on one.
 - **The adapters stay thin.** `.claude-plugin/`, `hooks/`, `.antigravity-plugin/`, `hooks.json`, `hooks-reviewer.json`, `agents.json`, `antigravity/agents/` and `bin/` wire the tools into Claude Code and Antigravity and hold no logic of their own.
-- **A new file in `method/` needs the justification of a new dependency.** Extend an existing guide first.
 - **Repository specifics never enter the kit.** A skill reads them from the repository: structured values from `.lifecycle.toml`, everything else from its `AGENTS.md`.
-- Every new behaviour gets a test in `tests/` that fails without it.
 
 ## Task workflow
 
-A kit issue runs the two review rounds every repository on the kit runs (`method/task_review.md`), by the kit's own skills: clarify writes the plan into the issue and runs the plan round, review runs the work round, and complete lands the task on the maintainer's go-ahead (Claude: `/lifecycle:clarify <N>`, `/lifecycle:review <N>`, `/lifecycle:complete <N>`; Antigravity: `/clarify <N>`, `/review <N>`, `/complete <N>`), reading this repository's settings from `.lifecycle.toml`.
+A kit issue runs the task every repository on the kit runs (`method/task.md`), by the kit's own skills: clarify writes the plan into the issue and runs the plan round, review runs the work round where the diff is risky and hands back, and complete lands the task on the maintainer's go-ahead (Claude: `/lifecycle:clarify <N>`, `/lifecycle:review <N>`, `/lifecycle:complete <N>`; Antigravity: `/clarify <N>`, `/review <N>`, `/complete <N>`), reading this repository's settings from `.lifecycle.toml`.
 
 - **The plan** takes the shape of `method/issue_template_task.md`'s *Plan*: the kit keeps no `.github/` copy of it.
 - **Parts a decision can touch:** the method, the `lifecycle` command, the skills and the reviewer, the adapters.

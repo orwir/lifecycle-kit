@@ -33,13 +33,19 @@ Issues, ADRs, PRs, external docs. | none
 
 **Status:** proposed | accepted YYYY-MM-DD
 
+### Simplicity
+
+- Exists: <what the system already has that does this or nearly does, found by searching>
+- Simpler: <a smaller change to what exists, or nothing at all, and why it does not do>
+- Merges and goes: <what this merges with, and what goes because of it, with what depends on that> | none
+- Case: <the real case each new piece answers: a need someone has or a failure that happened>
+
 ### Behaviour
 
 One scenario per line, from the side of whoever uses it, failure paths included:
 
 - WHEN <situation> THEN <what they see or get, and for how long>
 - Changes: <existing behaviour that changes, and what depends on it> | none
-- Removes: <existing behaviour that goes, and what depends on it> | none
 
 **Seams:** <every entry point the rule must hold at> | one surface
 
@@ -59,9 +65,7 @@ track progress).
 ### Decisions
 
 D-rows for the maintainer and `Taken:` lines for the choices made without them, as
-the lifecycle kit's [task_review.md § Terms](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md#terms)
-and [task_review.md § Developer rules](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md#developer-rules)
-set them.
+the lifecycle kit's [task.md § Doors](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md#doors) sets them.
 
 - **D1.** (<part> | none) <question> (A) <option> · (B) <option> — recommended A | picked A: <why>
 - Taken: <what> — <why>
@@ -76,7 +80,7 @@ holds.
 ### Departures
 
 Where the work left the accepted plan, each written when it happens, as
-[task_review.md § Developer rules](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md#developer-rules)
+[task.md § The plan](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md#the-plan)
 sets them. | none
 
 - <the section or box it amends>: <what changed> — <why>

@@ -57,6 +57,13 @@ Name the file (`path/to/file.py`), the invariant that breaks, and why.
 
 **Status:** proposed | accepted YYYY-MM-DD
 
+### Simplicity
+
+- Exists: <what the system already has that does this or nearly does, found by searching>
+- Simpler: <a smaller change to what exists, or nothing at all, and why it does not do>
+- Merges and goes: <what this merges with, and what goes because of it, with what depends on that> | none
+- Case: <the real case each new piece answers: a need someone has or a failure that happened>
+
 ### Behaviour
 
 - WHEN <the reproduction> THEN <the expected result> — fails today
@@ -79,9 +86,7 @@ track progress).
 ### Decisions
 
 D-rows for the maintainer and `Taken:` lines for the choices made without them, as
-the lifecycle kit's [task_review.md § Terms](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md#terms)
-and [task_review.md § Developer rules](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md#developer-rules)
-set them.
+the lifecycle kit's [task.md § Doors](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md#doors) sets them.
 
 - **D1.** (<part> | none) <question> (A) <option> · (B) <option> — recommended A | picked A: <why>
 - Taken: <what> — <why>
@@ -96,7 +101,7 @@ repository's `AGENTS.md` holds.
 ### Departures
 
 Where the work left the accepted plan, each written when it happens, as
-[task_review.md § Developer rules](https://github.com/orwir/lifecycle-kit/blob/main/method/task_review.md#developer-rules)
+[task.md § The plan](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md#the-plan)
 sets them. | none
 
 - <the section or box it amends>: <what changed> — <why>

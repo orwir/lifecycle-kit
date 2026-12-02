@@ -10,6 +10,10 @@ holds beside it. The release's `Repositories:` entries in [CHANGELOG.md](CHANGEL
 say in one claim each what its steps do. A task's steps wait under `## Unreleased`
 at the top until a release dates them.
 
+## Unreleased
+
+- in `AGENTS.md`, `.github/ISSUE_TEMPLATE/*.md` and any tracked permission settings such as `.claude/settings.json`, each link to the kit's `task_review.md` points at `task.md`, its section by what the link is about (§ Terms becomes § Doors; § Developer rules becomes § The plan, or § Acting on a return for a gap or a follow-up; § Work questions becomes § Simplicity first; § Brief rules becomes § The brief; § Return packet becomes § Returns), each mention of the `handback` skill names the review skill, and a rule that lets `lifecycle check` run goes: `git grep -n "task_review\|handback\|lifecycle check"` lists them
+
 ## [0.20.0] — 2026-12-02
 
 - in `.claude/settings.json` or any other assistant's tracked permission settings, where a rule lets `lifecycle where` or `lifecycle method` run without asking, rules let `lifecycle tally` and `lifecycle check` run the same way, and where a rule lets `gh issue edit` run without asking, one lets `lifecycle plan` run the same way, since the skills now edit a plan by `lifecycle plan` instead of rewriting the issue body with `gh issue edit` (`git grep -n -e "lifecycle where" -e "lifecycle method" -e "gh issue edit"` lists those rules).

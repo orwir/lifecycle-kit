@@ -8,6 +8,28 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 
 ---
 
+## Unreleased
+
+### Added
+- `method/task.md`: the one guide a task reads, in place of `task_review.md` (#105)
+- Simplicity first is the method's first rule: a plan answers what exists, what is simpler, what goes, and its case (#105)
+
+### Changed
+- The work round runs one reviewer, and only on a risky diff: a guard, security, a one-way door or 400+ lines (#105)
+- The Clarify brief and the hand-back share one shape (#105)
+- Only a one-way door is a question to the maintainer, a disputed finding included (#105)
+- The clarify, review and complete skills are rewritten on `task.md`, at a third of their old size (#105)
+- A work reviewer runs at the reviewer definition's level, `xhigh`, as the plan reviewer does (#105)
+- The issue templates' plans open with a Simplicity section of four answers, which takes in `Removes:` (#105)
+- Repositories: links to `task_review.md`, the handback skill and `lifecycle check` rules are repointed or dropped (#105)
+
+### Removed
+- `task_review.md`, merged into `task.md` (#105)
+- The handback skill: the review skill renders the hand-back (#105)
+- `lifecycle check` and the Stop hook that held each brief to its template (#105)
+- The work round's run of new tests on a worktree of the base: `[gate] targeted` is read no more (#105)
+- The work reviewer's second pass on a `Real bug`: the gate and its test prove the fix (#105)
+
 ## [0.20.1] — 2026-12-02
 
 ### Fixed

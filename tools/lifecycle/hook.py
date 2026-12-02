@@ -1,8 +1,7 @@
 """Agent hook entry points: a JSON event on stdin, a verdict back.
 
-Claude Code hooks use ``pre_bash`` / ``session_start`` / ``stop`` (``tool_input.command``,
-``agent_type``, ``cwd``, ``last_assistant_message``; exit 2 on block, which a stop turns into
-the turn going on, plain stdout on session start). Antigravity hooks use
+Claude Code hooks use ``pre_bash`` / ``session_start`` (``tool_input.command``,
+``agent_type``, ``cwd``; exit 2 on block, plain stdout on session start). Antigravity hooks use
 ``agy_pre_command`` / ``agy_session_start`` (``toolCall.args.CommandLine``, ``cwd``,
 ``workspacePaths``; JSON on stdout with exit 0, since non-zero fails open in Antigravity).
 Claude's guard filters by ``agent_type``; Antigravity's attaches only to the reviewer agent.
@@ -13,7 +12,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from . import check, doctor, readonly
+from . import doctor, readonly
 from .config import ConfigError, find_root, load
 
 # The plugin-scoped name Claude Code gives a plugin subagent's events, as its docs say;
@@ -54,22 +53,6 @@ def session_start(event: dict) -> str:
         return ""
     findings = doctor.check(config)
     return _format_findings(findings) if findings else ""
-
-
-def stop(event: dict) -> str | None:
-    """What a turn that ends on a broken task brief is sent back with, or None: the brief as
-    printed, checked once a turn, since a turn the hook already sent back passes."""
-    if event.get("stop_hook_active"):
-        return None
-    problems = check.brief(event.get("last_assistant_message") or "")
-    if not problems:
-        return None
-    listed = "\n".join(f"- {problem}" for problem in problems)
-    return (
-        f"The task brief breaks its shape (task_review.md § Brief rules):\n{listed}\n"
-        "Print the brief again, fixed, as the whole message: nothing before its first line, "
-        "nothing after *For you*."
-    )
 
 
 def _deny(reason: str) -> dict:

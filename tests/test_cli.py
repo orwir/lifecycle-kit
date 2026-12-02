@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -199,7 +200,7 @@ def test_the_move_from_copies_names_what_it_deletes(monkeypatch, capsys, repo):
 
 def test_the_removed_subcommands_are_usage_errors(monkeypatch, capsys, repo):
     monkeypatch.chdir(repo.root)
-    for argv in (["upgraded"], ["guides", "check"], ["guides", "push", "-F", "x"]):
+    for argv in (["upgraded"], ["guides", "check"], ["guides", "push", "-F", "x"], ["check"]):
         with pytest.raises(SystemExit) as exited:
             cli.main(argv)
         assert exited.value.code == 2 and "invalid choice" in capsys.readouterr().err
@@ -446,3 +447,32 @@ def test_a_board_call_out_of_shape_is_a_usage_error(monkeypatch, capsys, repo, a
     with pytest.raises(SystemExit) as exited:
         cli.main(argv)
     assert exited.value.code == 2 and says in capsys.readouterr().err
+
+
+KIT = Path(__file__).resolve().parents[1]
+
+
+def _choices(parser, dest):
+    """The names a parser's subparsers action named ``dest`` takes."""
+    action = next(a for a in parser._actions if getattr(a, "dest", None) == dest)
+    return action.choices
+
+
+def test_each_subcommand_the_task_core_names_is_one_the_parser_takes():
+    """A subcommand cut from the tools while a skill still runs it breaks every task."""
+    commands = _choices(cli.parser(), "command")
+    core = [KIT / "method" / "task.md", *sorted((KIT / "skills").glob("*/SKILL.md"))]
+    named = {
+        (path.relative_to(KIT).as_posix(), word)
+        for path in core
+        for word in re.findall(r"`lifecycle ([a-z]+)\b", path.read_text(encoding="utf-8"))
+    }
+    assert named and [hit for hit in sorted(named) if hit[1] not in commands] == []
+
+
+def test_each_hook_the_plugin_wires_is_an_event_lifecycle_hook_takes():
+    """A wired hook whose event the command no longer takes fails at every firing."""
+    events = _choices(_choices(cli.parser(), "command")["hook"], "event")
+    wired = json.loads((KIT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    commands = [h["command"] for groups in wired.values() for g in groups for h in g["hooks"]]
+    assert commands and [c for c in commands if c.rsplit(" hook ", 1)[1] not in events] == []

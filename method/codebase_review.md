@@ -6,7 +6,7 @@ When the user asks for a comprehensive codebase review (multi-phase walk through
 
 Run this template when accumulated drift is felt but hard to name — typically after a major release, quarterly, or at the close of a heavy build phase. Don't run it for:
 
-- Hot-path bug fixes — too slow; do the fix first, and the drift beside it goes by `task_review.md` § Developer rules.
+- Hot-path bug fixes — too slow; do the fix first, and the drift beside it goes by `task.md` § Acting on a return.
 - Sub-week projects — the payback isn't there.
 - Active feature work on the same surface — the codebase is moving; reviews need a stable target.
 - Pre-launch hardening — that's a security review (Phase 5 alone), not a 13-phase walk.
@@ -628,7 +628,7 @@ Explain the deltas — coverage drops on real new code at <100% are expected and
 
 ## At task time
 
-What a task's work round asks of one diff for this review (`task_review.md` § Lens reviewers): the classes of finding this review keeps meeting that a reader can see in the change that introduces them. The base reviewer asks them of every diff, after the work-round questions, which already cover siblings, failure paths, removals and growth.
+What a task's work round asks of one diff for this review (`task.md` § The work round): the classes of finding this review keeps meeting that a reader can see in the change that introduces them. The work reviewer asks them of a risky diff, after its own questions, which already cover siblings, failure paths and removals.
 
 - **Trust boundary.** Where does input the diff newly accepts — text, a header, a provider's error, a model's output — reach a prompt, storage, a log, a page or a query, and is it escaped, bound, signed and authorized for every actor there (5.3–5.5, 5.7)?
 - **Bounds.** What bounds each input, collection, loop and in-memory map the diff adds, and what happens at zero, at the cap and past it (5.5; *Starter sub-checks*, runtime hygiene)?

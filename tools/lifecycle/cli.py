@@ -16,7 +16,6 @@ from . import (
     base,
     board,
     changelog,
-    check,
     ci,
     context,
     doctor,
@@ -323,23 +322,6 @@ def _tally(args: argparse.Namespace) -> int:
     return 0
 
 
-def _check(args: argparse.Namespace) -> int:
-    if args.file:
-        text = _text(args.file, check.CheckError)
-    else:
-        text = sys.stdin.buffer.read().decode("utf-8-sig", errors="replace")
-    problems = check.brief(text)
-    if problems is None:
-        raise check.CheckError(
-            "no task brief: no line opens like a brief's first, `**Plan [#…` or `**Hand-back`"
-        )
-    for problem in problems:
-        print(problem)
-    if not problems:
-        print("the brief keeps its shape")
-    return 1 if problems else 0
-
-
 def _home(args: argparse.Namespace) -> int:
     folder = Path(args.folder or ".").resolve()
     if args.check:
@@ -402,16 +384,6 @@ def _hook(args: argparse.Namespace) -> int:
                 "injectSteps": [{"systemMessage": {"systemMessage": f"lifecycle kit: {error}"}}]
             }
         print(json.dumps(reply, ensure_ascii=False))
-        return 0
-    if args.event == "stop":
-        try:
-            reason = hook.stop(json.loads(raw.decode("utf-8") or "{}"))
-        except Exception as error:  # a broken check never holds a turn
-            print(f"lifecycle hook: {error}", file=sys.stderr)
-            return 0
-        if reason:
-            print(reason, file=sys.stderr)
-            return 2
         return 0
     text = hook.session_start(json.loads(raw.decode("utf-8") or "{}"))
     if text:
@@ -479,7 +451,7 @@ def parser() -> argparse.ArgumentParser:
         help="a guide of the installed kit's method/, or only the sections named, each with "
         "its subsections, in the guide's order",
     )
-    p.add_argument("guide", help="the guide's file name, as task_review.md")
+    p.add_argument("guide", help="the guide's file name, as task.md")
     p.add_argument("sections", nargs="*", help="each section's heading, whole, in any case")
     sub.add_parser(
         "context",
@@ -694,12 +666,6 @@ def parser() -> argparse.ArgumentParser:
         help="a lens launched without the guard (off) or read in a pasted session (pasted)",
     )
     p = sub.add_parser(
-        "check",
-        help="a task brief, as printed, against its template and the brief rules: a line per "
-        "break and exit 1, exit 1 where the message holds no brief, or exit 0",
-    )
-    p.add_argument("file", nargs="?", help="the message holding the brief (default: stdin)")
-    p = sub.add_parser(
         "home",
         help="set up an ideas home in a folder, committed; --check writes nothing, --github "
         "backs it up to a new private GitHub repository",
@@ -741,7 +707,7 @@ def parser() -> argparse.ArgumentParser:
     p = sub.add_parser("hook", help="an agent hook: the event as JSON on stdin")
     p.add_argument(
         "event",
-        choices=("pre-bash", "session-start", "stop", "agy-pre-command", "agy-session-start"),
+        choices=("pre-bash", "session-start", "agy-pre-command", "agy-session-start"),
     )
     return root
 
@@ -791,7 +757,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             "context": _context,
             "plan": _plan,
             "tally": _tally,
-            "check": _check,
             "home": _home,
             "hook": _hook,
         }[args.command]
@@ -811,7 +776,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         context.ContextError,
         plan.PlanError,
         tally.TallyError,
-        check.CheckError,
     ) as error:
         print(f"lifecycle: {error}", file=sys.stderr)
         return 1

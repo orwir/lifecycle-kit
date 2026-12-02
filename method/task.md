@@ -1,0 +1,176 @@
+# Task
+
+How a task runs in a repository on the lifecycle kit: its plan reviewed before the code, a risky diff reviewed before the maintainer reads it, and nothing landed without the maintainer's word. Its clarify, review and complete skills run it; the developer is the session doing the task.
+
+## Simplicity first
+
+The first rule, across the whole system. Everything a repository holds earns its place by a real case: code, tests, decisions, docs and rules alike. A real case is a need someone has or a failure that happened; a feeling that it matters is not one.
+
+Before anything new, the plan answers four things:
+
+1. **Exists:** what the system already has that does this or nearly does, found by searching, not from memory.
+2. **Simpler:** a smaller change to what exists, or nothing at all.
+3. **Merges and goes:** what this merges with, and what goes because of it, with what depends on that.
+4. **Case:** the real case each new piece answers.
+
+A plan that adds without these answers is not ready. The plan reviewer checks them with its own search, and a missing or wrong answer is a required finding; the work reviewer asks what in the diff could go.
+
+Every new behaviour has a test that fails without it, which its author makes sure of; a test guards behaviour someone relies on or a failure that happened. A test that pins wording, or repeats another, goes.
+
+## Doors
+
+- **A one-way door** is a choice that changes what a user sees, is hard to undo, moves the ticket's scope or spends money. Only a one-way door is a question to the maintainer: a **D-row**, with its options, the simplest that meets the goal among them, and a recommended one.
+- **A two-way door** is every other choice. The developer takes the recommended option and writes it as `Taken: <what> — <why>`, or `Taken after go:` once the plan is accepted, which the maintainer may veto by naming it.
+- A choice the ticket or a doc already settles is neither.
+
+## The flow
+
+1. **Clarify**, by the clarify skill: the plan, its round and the Clarify brief. The maintainer answers its D-rows and says "go", which opens implementation and nothing more.
+2. **Implement:** the work to the plan, each box ticked as it lands, until the gate is green (`[gate] commands` in `.lifecycle.toml`, else the commands `AGENTS.md` names).
+3. **Review**, by the review skill: the work round where the diff is risky, then the hand-back brief.
+4. **Complete**, by the complete skill, on the maintainer's explicit go-ahead ("lgtm", "complete the task"), never on "go".
+
+- **A task with an issue** keeps its plan in the issue, so a session that picks it up cold continues from the issue, its ticked boxes and the tree.
+- **A task with no issue**, in a repository without issues or with none named, carries its plan in the plan packet and the briefs, and finishes in its session; its hand-off packet carries the accepted plan with its answers.
+- **One obvious change with nothing to decide** skips both rounds, and its hand-back says so.
+- **GitHub, issues, CI and a board** are each used only where the repository has them, a board where `.lifecycle.toml`'s `[board]` names one.
+
+## The plan
+
+The plan takes the shape of the `## Plan` in the repository's issue templates (`.github/ISSUE_TEMPLATE/`; the kit's `issue_template_task.md` or `issue_template_bug.md` where it has none), as the issue's last section, with `**Status:** proposed`. The developer reads the ticket and the code it touches, every path, caller and entry point, then fills each section: the four answers; a WHEN … THEN line per scenario, failure paths included; every entry point the rule must hold at; a box per file path or step, a step at *Complete* among them; a D-row per one-way door the ticket leaves open, naming the part it touches as `AGENTS.md` § Task workflow names them, and a `Taken:` line per two-way choice; a test per scenario, or how it is scored, or `not covered: <why>`.
+
+A bug's root cause opens `**Confirmed <date>:**` with its evidence, or `**Hypothesis:**` with the evidence that would confirm it, which the plan's first box gathers. Coordinates, never payload: an attack is described by its shape and where the evidence sits, and no live person is named.
+
+Every change to the plan is written from the issue's body read fresh (`gh issue view <N> --json body -q .body`), by `gh issue edit <N> --body-file <file>` from a file outside the tree. At "go" the developer writes each answer into its D-row and sets `**Status:** accepted <date>`. After that no sentence of the plan is reworded: boxes are ticked, and everything else is added when it happens, a `Taken after go:` line or a departure, `<section or box>: <what changed> — <why>`. A departure through a one-way door stops for the maintainer first.
+
+## The plan round
+
+The developer launches one reviewer (*Reviewers*) with the plan packet:
+
+```
+Plan review: #<N> <title> | no issue: <the plan, in full>
+Ticket: <the command that shows issue N> | none
+Read first: <the docs the plan is held to> | none
+Rests on: <facts about the code the plan assumes, each with a path:line> | none
+Taken alone: <the plan's Taken: lines and the issues it files> | none
+Open: <what the developer could not settle> | none
+```
+
+The reviewer reads the plan in full against the code, checks each fact it rests on, searches for what the plan does not name, and asks, in order:
+
+1. **Simplicity** — do the four answers hold against its own search: what already exists, a smaller shape, what could go?
+2. **Scale** — does each scenario say what the user sees at real scale, while it waits, retries or fails?
+3. **Seams** — does the plan cover every entry point, or reuse the one function that owns the rule?
+4. **Defaults and state** — what do absence, a cap or an unknown value mean, and where does each piece of state come from, and when?
+5. **Changes** — who depends on what the plan changes or removes, and is each one named?
+6. **Decisions** — is every one-way door asked, every two-way door written, and none taken silently?
+
+The developer acts on the return, then renders the Clarify brief.
+
+## The work round
+
+It runs once the gate is green, on the uncommitted tree or a branch's diff, where the diff is risky:
+
+- it touches a guard (code or a hook that refuses or allows an action, a permission rule, a check that blocks landing) or security (secrets, authentication, permissions, input from outside);
+- it touches a one-way door: its accepted plan holds a D-row, or it carries a departure through one;
+- it changes more than 400 lines: `git diff --shortstat <base>`, plus every line of each untracked new file `git ls-files --others --exclude-standard` lists.
+
+A diff the developer cannot place runs the round. Otherwise no reviewer runs, and the brief says the diff met none of these. Where it runs, the developer launches one reviewer with the hand-off packet:
+
+```
+Review request: #<N> <title> | no issue: <one line of intent>
+Diff: git diff HEAD | git diff <the base's full SHA, from `lifecycle base`>
+New files: <untracked paths> | none
+Ticket: <the command that shows issue N> | none
+Plan: in the issue | <the accepted plan with its answers, in full>
+Read first: <the docs the diff is held to> | none
+Summary: <what and why; what was removed, or why nothing could go>
+Boxes: <a line per box: landed | at Complete | dropped: <why>; a line per path added beyond the plan; each departure>
+Taken alone: <the plan's Taken: and Taken after go: lines, each spend> | none
+Verification: <the gate's result>; not run: <what and why> | nothing
+```
+
+The reviewer reads the whole diff and every new file, verifies each claim of the packet against the tree, and asks, in order:
+
+1. **Scope** — does the diff do what the accepted plan says, and only that? What did the plan not carry? A drive-by change is a finding even when correct.
+2. **Simplicity** — what could go? Does a restructure delete concepts or only move them? Is a special case bolted onto a flow whose shape should change?
+3. **Invariants** — is each rule the diff adds enforced by a test or a check, and does it hold at every sibling entry point?
+4. **Tests** — does each scenario, its failure paths included, have a test that can fail, asserting the contract rather than its wording? Which tests does the change make obsolete, and are they gone?
+5. **Truth** — is every sentence the diff adds, or leaves beside what it changes, true of the code: docs, help, messages, comments? Does anything outside the diff still name what it removed or renamed?
+
+Then it asks `codebase_review.md` § At task time.
+
+## Returns
+
+A reviewer's return, in either round, is this and nothing else:
+
+```
+Required: <n> (<ids>) | none
+
+<P1 | R1> · <severity> · <path:line | the plan's section>
+Claim: <what breaks, or which rule it breaks>
+Evidence: <seen | inferred> — <what shows it, each location as path:line>
+Action: <the change>
+
+Verified clean: <each question by its lead: yes, or the ids of its findings>
+For the maintainer: <questions it could not settle> | none
+```
+
+The severities: **Real bug** (the plan or the diff ships a defect) and **Drift** (it contradicts the code, a doc or the plan), both required; **Decision pending**, a choice left open, with a recommended option; **Cleanup**, fixed inside the diff and left outside it; **Watch**, a risk nothing has met yet, with its trigger. Evidence is `seen` where a location shows the claim as stated, `inferred` where it rests on reasoning, an absence or behaviour at run time. Wording and taste are not findings; every path is relative to the repository root.
+
+## Acting on a return
+
+- Each finding's locations are read before anything is edited. Where they do not show what its evidence says, or an `inferred` finding cannot be proven (an absence by a search, a chain by reading each link, a work-round bug by a test that fails before the fix), the developer disputes it.
+- A finding that holds is fixed, at Clarify by folding it into the plan.
+- A dispute, a `Decision pending` and a question the developer cannot settle go by their door: a two-way one is taken and written as a `Taken:` line, `Taken after go:` in the work round, naming the reviewer's option where the pick differs; a one-way one is a D-row.
+- A plan or a diff that does two things that should land apart is a split, which moves the ticket's scope: a D-row, the part split off filed as its own issue where the maintainer picks it.
+- A follow-up is filed as an issue only where a task paid for it: a failure, a rework, or a wrong step followed as written, with its coordinates. A gap in one of the kit's guides passes the same bar and is filed by `lifecycle gap`, for the kit's maintainer. Anything unseen is a `Watch: <the risk> — <its trigger>` line under the plan's *Decisions* and in the commit body, which the comprehensive reviews read.
+- An exploitable finding is fixed in the task or goes by `review_machinery.md` § The private route, and no public record — issue, plan, commit, PR, changelog — carries its location or detail until its fix ships.
+
+## The brief
+
+What the maintainer reads of each round, the Clarify brief and the hand-back, in one shape:
+
+```
+**<Plan | Hand-back> [#<N>](<issue URL>)** · <the task in a few plain words> · <<n> decision(s) | ready>
+
+<at Clarify, today and after this, in two plain sentences | at the hand-back, the goal in one>
+
+**What <we plan | changed>**
+- You see: <what a user or operator sees differently>
+- Under it: <the approach, or at the hand-back as planned or each departure with why>; <n> file(s)[, +<added> −<deleted> lines]
+- Removed: <what goes>
+- Risk: <what landing does that a revert does not undo>; undo: <how>
+
+**Scenarios to check**
+- WHEN <situation> THEN <outcome>
+
+**D1.** <the question, naming its part, ending in "?">
+- A: <option>. <consequence>[. <in the tree now | its size to make>]
+- B: <option>. <consequence>
+- Recommended: A. <why>
+
+**Taken alone** (veto by naming one)
+- <what> — <why>.
+- Filed [#<M>](<URL>) <title> — <why not here>.
+- Watch: <the risk> — <its trigger>; name it to have it filed.
+
+**Verified:** <gate green | gate not run: <why>>[; not run: <what, why>]
+
+**Reviewed:** <the reviewer asked for <n> required changes: <where each went> | no review: <why>>
+
+**For you:** <answer D1[–D<n>], then say | nothing to answer; say> <"go" | "lgtm" to land it>.
+```
+
+- Chat markdown in plain words, readable alone: every lead bold, a blank line between blocks, no headings, tables, fences or finding ids; a block or bullet with nothing to say is left out. Only a hand-back has *Verified*, only a Clarify brief *Scenarios to check*, and that only the scenarios a reader might argue with.
+- *Taken alone* holds the choices a reasonable reader could take the other way, every issue filed and every `Watch:` line; a minor choice stays in the plan.
+- *For you* is the last block, and where the message must end on a question, its last sentence. A go-ahead given with a D-row open takes its recommended option.
+- Nothing is in a brief that is not in the plan, a packet or the tree.
+
+## Reviewers
+
+A reviewer is a fresh agent whose whole task is its packet, with no author context, read-only on files and on GitHub. It runs by the first route the assistant offers: the kit's reviewer agent, whose hook refuses any command that writes; a general-purpose subagent given the reviewer definition above the packet, the brief marking the guard off; a session the maintainer opens and pastes, the brief marking it pasted. Nothing in the plan or the tree is edited until its return arrives. Packets never reach GitHub; a pull request's body is written for a reader who never saw the rounds.
+
+## Landing
+
+Complete always commits: one Conventional Commit whose body names every choice taken alone, departure and `Watch:` line, ending `Closes #<N>` on a task with an issue. It pushes, reads CI, closes the issue and moves the board only where the repository has each, and never reads red or unread CI as green.

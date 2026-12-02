@@ -32,20 +32,19 @@ command = "python -m pytest tests -q -p no:cacheprovider -n auto"
 
 [context]
 # What an agent carries on every kit task: the kit's contract, the guide the task skills
-# and the reviewer read, the reviewer, the four task skills, and every skill's and agent's
+# and the reviewer read, the reviewer, the three task skills, and every skill's and agent's
 # front matter. tests/test_context.py runs `lifecycle context` on it, in the gate and CI.
 files = [
   "AGENTS.md",
-  "method/task_review.md",
+  "method/task.md",
   "agents/reviewer.md",
   "skills/clarify/SKILL.md",
   "skills/review/SKILL.md",
-  "skills/handback/SKILL.md",
   "skills/complete/SKILL.md",
 ]
 descriptions = ["skills/*/SKILL.md", "agents/*.md"]
-# Raised only by the diff that grows the set past it, which the work round then asks about.
-budget = 92327
+# Raised only by the diff that grows the set past it: the gate fails over it.
+budget = 36449
 
 [review]
 allow = [
@@ -63,5 +62,5 @@ paths = ["skills/", "agents/", "antigravity/agents/", "docs/guide.md", "method/"
 read = [
   "AGENTS.md § Releases — an UPGRADING.md step is one line, worded so a repository's agent can make it, and names the file it changes",
   "AGENTS.md § Rules — skills keep to the portable Agent Skills subset; mechanics live in the tools, words in the skills",
-  "method/task_review.md — a rule a skill restates keeps its one home in the guide",
+  "method/task.md — a rule a skill restates keeps its one home in the guide",
 ]

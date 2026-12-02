@@ -1,6 +1,5 @@
 """A round's tally: every required finding gets one outcome, a defect two returns report counts
-once, and disputes on evidence stay apart from disputes on scope. That the lines it writes are
-the ones task_review.md shows as worked examples is tests/test_briefs.py's."""
+once, and disputes on evidence stay apart from disputes on scope."""
 
 import pytest
 from lifecycle import cli, tally
