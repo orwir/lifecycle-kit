@@ -1,9 +1,9 @@
 """What a repository needs before its next task, cheap enough for every session start.
 
 The method is served live from the installed kit, so a release reaches every repository at
-once and asks nothing of one unless it breaks what the repository holds, which its
-``UPGRADING.md`` step says. Each finding names its fix. Every check is offline: nothing
-here asks the kit's remote.
+once and asks nothing of one unless it breaks what the repository holds or fixes a recipe
+the repository copied, which its ``UPGRADING.md`` step says. Each finding names its fix.
+Every check is offline: nothing here asks the kit's remote.
 """
 
 from __future__ import annotations

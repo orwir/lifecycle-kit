@@ -1,12 +1,14 @@
 # Upgrading
 
-What each kit release asks of every repository on the kit, newest first, one step
-per line, each naming the file it changes. A repository's own task makes the steps it
-owes, oldest release first. Every step, released or to come, leaves a repository's
-accepted ADRs, released CHANGELOG sections and frozen records as written whatever files
-it lists: a step need not repeat it, and a step's own exception holds beside it. The release's `Repositories:` entries in [CHANGELOG.md](CHANGELOG.md)
-say in one claim each what its steps do. A task's steps wait under `## Unreleased`
-at the top until a release dates them.
+What each major kit release asks of every repository on the kit, newest first: a step
+for each change that breaks what a repository holds, or fixes a recipe it copied, one
+step per line, each naming the file it changes. A patch or a minor release asks nothing;
+before 1.0, minor releases carried steps too.
+A repository's own task makes the steps it owes, oldest release first. Every step,
+released or to come, leaves a repository's accepted ADRs, released CHANGELOG sections
+and frozen records as written whatever files it lists: a step need not repeat it, and a
+step's own exception holds beside it. A task's steps wait under `## Unreleased` at the
+top until a release dates them.
 
 ## Unreleased
 

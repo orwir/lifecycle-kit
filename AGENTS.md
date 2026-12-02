@@ -29,7 +29,7 @@ A kit issue runs the task every repository on the kit runs (`method/task.md`), b
 - **Labels:** an issue split off or deferred takes `enhancement`, `bug` or `documentation`.
 - **The board** is [orwir's project 17](https://github.com/users/orwir/projects/17), named in `.lifecycle.toml`: the skills move its cards with `lifecycle board`, and moving a card from Backlog to Ready, and the order within Ready, are the maintainer's triage call; on that call, `lifecycle board <N>... Ready [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it.
 - **A task starts on `next`**, where tasks land, while a session's worktree is cut from `main`, the last release. Before a task first reads the code in a fresh worktree — at clarify, as an untracked task's first step, or picking a task up cold — `git fetch origin` and `git rebase origin/next`, then read this file again: the session loaded the release's copy. A tree that holds a task's edits started on `next` already, and its push rebases; a `hotfix/<name>` branch starts at the last release's tag and stays off `next` (§ Releasing). The session start's `lifecycle doctor` notes a fresh branch behind `origin/next`.
-- **A task lands on `next`** by the complete skill's plain push, with no release of its own: its entries under `## Unreleased` at the top of `CHANGELOG.md`, and of `UPGRADING.md` where it has steps, with no version bump and no tag. A release ships them (§ Releases).
+- **A task lands on `next`** by the complete skill's plain push, with no release of its own: its line under `## Unreleased` at the top of `CHANGELOG.md`, and its steps under the same heading in `UPGRADING.md` where it has any (§ Change → docs), with no version bump and no tag. A release ships them (§ Releases).
 - **The installed plugin runs the rounds**, not this checkout: its skills read the method from its own `method/` (the folder `lifecycle where` prints), and `lifecycle doctor` notes when it is older than the release `main` serves, and how to update it. A fix to the method reaches the kit's own rounds once it is released.
 
 ## Branching and commits
@@ -43,21 +43,20 @@ Work lands on `next`, from a worktree branch or directly, and reaches `main` onl
 | a `lifecycle` subcommand added, renamed or removed, or a skill's steps | `README.md` and `docs/guide.md` where they name them |
 | how a repository goes on the kit | `docs/guide.md` § Put a repository on the kit, and the README's install prompt |
 | a `.lifecycle.toml` key | `docs/guide.md` § Settings |
-| anything a repository picks up | an entry under `## Unreleased` in `CHANGELOG.md`, in the style its header states |
-| a change every repository must make beyond its templates (a setting, a hook, a CI step, a renamed settings key) | its steps under `## Unreleased` in `UPGRADING.md`, and a `Repositories:` entry in `CHANGELOG.md` saying what they do |
-| a recipe a repository instantiates (a workflow, a hook, a script in `project_kickstart.md`) | a step under `## Unreleased` in `UPGRADING.md` naming the file each repository made from it, never a changelog fix alone |
-| a command, a flag, a setting key or a path a repository's tracked files may name (its docs, permission rules, hooks, scripts, CI), replaced, renamed or removed, a new command a skill runs in place of another among them | a step under `## Unreleased` in `UPGRADING.md` naming the files it changes and the old spelling, with the `git grep` that lists it, and a `Repositories:` entry in `CHANGELOG.md`, since the installed kit names only the new spelling |
+| anything a repository picks up | the task's one line under `## Unreleased` in `CHANGELOG.md`, linking its issue where it has one |
+| a change that breaks what a repository holds: a command, a flag, a setting key or a path its tracked files may name (its docs, permission rules, hooks, scripts, CI), replaced, renamed or removed, a new command a skill runs in place of another among them; or a change to what a key or a file it holds means | a step under `## Unreleased` in `UPGRADING.md` naming the files it changes, and for a spelling replaced, renamed or removed the old one, with the `git grep` that lists it, since the installed kit names only the new spelling; the release is major |
+| a fix to a recipe a repository instantiates (a workflow, a hook, a script in `project_kickstart.md`) | a step under `## Unreleased` in `UPGRADING.md` naming the file each repository made from it, never a changelog line alone, since the copy changes by no other route; the release is major, though nothing breaks |
 | a guide added, renamed or removed | its line in `method/README.md` |
 
 ## Releases
 
 The version lives in `.claude-plugin/plugin.json`, and every change that should reach repositories is a release, tagged `v<version>`. The marketplace serves `main`, so `main` holds only released commits. A release ships everything that has landed on `next` since the last one, at the end of a working session or at once for a bug that reaches repositories, and the largest change among them sets its version:
 
-- **patch** — guide wording, a skill or the tools, fixed or clarified: every repository reads it at once, and none owes an upgrade.
-- **minor** — a new skill, subcommand or settings-schema change, or anything a repository owes an upgrade for: a template's text or a step in `UPGRADING.md`.
-- **major** — a change that breaks what a repository already holds and that no upgrade step can carry, such as a lock or settings file the new kit cannot read.
+- **patch** — a guide, a skill or the tools, fixed or clarified.
+- **minor** — something added, changed or removed that breaks nothing: a skill, a subcommand, a setting, a rule, a template's text.
+- **major** — anything with a step in `UPGRADING.md` (§ Change → docs): a change that breaks what a repository holds, or a fix to a recipe it instantiated, major though it is a fix.
 
-Repositories stay on their cached copy until the version changes, so a commit without a bump reaches no one.
+A patch or a minor release asks nothing of a repository. Repositories stay on their cached copy until the version changes, so a commit without a bump reaches no one.
 
 Each `UPGRADING.md` step (§ Change → docs) is one line, worded so a repository's agent can make it, naming the file it changes. The release dates them, and a repository's own task makes each one.
 

@@ -1,60 +1,19 @@
 # Changelog
 
-What each kit release changed, newest first.
-
-Format: [Semantic Versioning](https://semver.org/)
-
-Style: one claim per entry, at most 120 characters before the `(#N)`, what a repository on the kit or its maintainer meets (a guide, a template, a skill, a `lifecycle` subcommand, a setting). A semicolon or dash welding a second claim means two entries, not a longer one. Link the issue (`(#N)`, an issue of `orwir/lifecycle-kit`) when the change has one: details live there, not here. A release groups its entries under Added / Changed / Fixed / Removed, each once, below `## [<version>] — <date>`, the day its release commit was made; a task's entries wait under `## Unreleased` at the top until a release dates them. An entry that starts `Repositories:` names a change every repository makes beyond its templates, and its steps are in [UPGRADING.md](UPGRADING.md). `tests/test_changelog.py` holds every release to this style, and [method/project_kickstart.md § CHANGELOG style](method/project_kickstart.md) is the long form.
+What each kit release changed, newest first: one line per task, linking its issue where it has one, since the details live there. A task's line waits under `## Unreleased` at the top until a release dates it as `## [<version>] — <date>`. Versions follow [Semantic Versioning](https://semver.org/): a major release has steps in [UPGRADING.md](UPGRADING.md) for what a repository must change, and a patch or a minor release asks nothing of one.
 
 ---
 
 ## Unreleased
 
-### Added
-- `method/task.md`: the one guide a task reads, in place of `task_review.md` (#105)
-- Simplicity first is the method's first rule: a plan answers what exists, what is simpler, what goes, and its case (#105)
-
-### Changed
-- The Clarify brief and the hand-back share one shape (#105)
-- Only a one-way door is a question to the maintainer, a disputed finding included (#105)
-- The release skill holds a release's steps, and a repository's `CONTRIBUTING.md` only its release specifics (#109)
-- The clarify, review and complete skills are rewritten on `task.md`, at a third of their old size (#105)
-- A work reviewer runs at the reviewer definition's level, `xhigh`, as the plan reviewer does (#105)
-- The issue templates' plans open with a Simplicity section of four answers, which takes in `Removes:` (#105)
-- Repositories: links to `task_review.md`, the handback skill and `lifecycle check` rules are repointed or dropped (#105)
-- Plain `lifecycle doctor` opens with the installed release, in place of `lifecycle version` (#106)
-- A gap in a kit guide is filed on the kit with `gh issue create`, in place of `lifecycle gap` (#106)
-- A settings key the kit dropped, or a `.lifecycle.lock`, is read past and named by `lifecycle doctor` (#106)
-- A repository goes on the kit with its settings and one line in `AGENTS.md`, porting no template (#106)
-- Repositories: the dropped settings, the lock and each mention of a removed command or skill go (#106)
-- A kit gap is filed in the kit's words, naming nothing of the repository, or kept in the plan where GitHub refuses (#110)
-- The AGENTS and CONTRIBUTING templates hold a project's own rules and nothing the kit's task or skills already say (#111)
-- The issue templates' Decisions give a `Watch:` line and a kit gap GitHub refused a slot each (#111)
-- The base work reviewer names each code question it asks by its lead in *Verified clean* (#113)
-- The kickstart's day zero writes `AGENTS.md` and puts the repository on the kit, so graduation runs it first (#112)
-- A design round runs inside the task: drawn and approved at Clarify, closed before the work round (#112)
-- A departure from an approved drawing that the build step allows goes on, and is judged at the hand-back (#112)
-
-### Fixed
-- A kit gap filed from another repository takes no label or card on that repository's board (#110)
-- The complete skill's report names each check a hook said did not run at the commit or the push (#112)
-
-### Removed
-- `task_review.md`, merged into `task.md` (#105)
-- The handback skill: the review skill renders the hand-back (#105)
-- `lifecycle check` and the Stop hook that held each brief to its template (#105)
-- The work round's run of new tests on a worktree of the base: `[gate] targeted` is read no more (#105)
-- `lifecycle method`, `context`, `upgrade`, `unreleased`, `gap`, `plan`, `tally`, `home`, `suite`, `version` (#106)
-- The capture and upgrade skills (#106)
-- The release skill's probe of a new release workflow before its first dispatch (#109)
-- The Antigravity adapter: its plugin, its reviewer agent and its hooks (#106)
-- The settings `[review] allow`, `[gate] targeted`, `[suite]`, `[context]`, `[templates]`, `[guides]` and the lock (#106)
-- `lifecycle board setup`'s exception for `kit-gap` issues, which no repository files since 1.0
-- The reviewer guard's `[review] allow` checks and its PowerShell mode (#106)
-- The base work reviewer's One position question, which caught nothing in past reviews or work rounds (#113)
-- The comprehensive reviews' conventions checklists, which restated their sections (#113)
-- The test-suite review's time trigger, which read a time no repository sets since `[suite]` went (#113)
-- The idea gauntlet's own rule for filing a gap in a template, for `task.md`'s (#112)
+- A task runs by one guide, `task.md`, and fresh clarify, review and complete skills; `task_review.md`, the handback skill and `lifecycle check` go (#105)
+- The kit keeps what its core calls: a repository goes on it with its settings and one line in `AGENTS.md`, and the subcommands, skills, settings, lock, `kit-gap` label and Antigravity adapter nothing calls go (#106)
+- The work round runs on every task, with a lens reviewer where the diff touches its surface and a second pass after a real bug, and releases run by a slim release skill (#109)
+- The core's texts say only what 1.0 does, and a kit gap is filed in the kit's words, with no label or card from the repository it came from (#110)
+- The AGENTS, CONTRIBUTING and issue templates hold a project's own rules, nothing the kit's task or skills already say (#111)
+- The library agrees with 1.0: a design round runs inside the task, the kickstart's day zero puts a repository on the kit, and the complete skill names each check a hook skipped (#112)
+- The comprehensive reviews keep what found defects: the work reviewer drops One position, and the conventions checklists and the test-suite review's time trigger go (#113)
+- An upgrade step comes only with a change that breaks what a repository holds, or a fix to a recipe it copied, and makes the release major; the changelog is one line per task (#107)
 
 ## [0.20.1] — 2026-12-02
 
