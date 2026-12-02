@@ -9,8 +9,7 @@ function looking and behaving the same everywhere, built from one set of tokens,
 accessibility baked in. The two pair at a release; neither replaces the other.
 
 Surface-agnostic, with surface tags (`review_machinery.md` § Surface tags) where a check differs;
-untagged checks apply everywhere. Run it on the trigger described in `design_workflow.md`
-§ *Triggers*.
+untagged checks apply everywhere.
 
 ## Shared machinery
 
@@ -18,8 +17,6 @@ Process is `review_machinery.md`'s and applies unchanged; the working document i
 `docs/reviews/YYYY-MM-design-review.md`, and the labels are translated for the visual system at the
 end. The per-phase **"what can go?"** habit applies with force here — a design pass that only
 *adds* tokens and never *collapses* a forked variant didn't look hard enough.
-
-This doc defines only what differs: the stance, the phases, the severity translation and its *At task time* questions.
 
 ## What this is *not*
 
@@ -36,8 +33,7 @@ This doc defines only what differs: the stance, the phases, the severity transla
 
 ## When to use
 
-Run it on a `design_workflow.md` trigger: the surface count doubled, a second surface appeared,
-pre-release polish, or a felt systemic inconsistency. The first run on a project that skipped the
+Run it on a trigger in `design_workflow.md` § *Triggers*. The first run on a project that skipped the
 founding step is an *establishment* pass (Phases 1–4 carry the weight); later runs are *evolution*
 passes (Phase 5, the conformance audit, carries it).
 
@@ -240,7 +236,7 @@ breached.
 
 ## At task time
 
-What a reviewer of one diff can ask for this review: the classes of finding this review keeps meeting that a reader can see in the change that introduces them. They are asked against the design-language reference.
+What the person-facing lens reviewer asks of a diff that touches its paths, for this review (`task.md` § The work round): the classes of finding this review keeps meeting that a reader can see in the change that introduces them. They are asked against the design-language reference.
 
 - **Conformance.** Does every component, data rendering and pattern the diff touches — lines it only moved included — match the design-language reference, with no raw value off its token scale (Phases 0 and 5)?
 - **State contract.** Does a new or changed component cover every state the shared contract defines: hover, focus, active, disabled, selected, loading, empty and error (Phase 4)?
@@ -258,7 +254,3 @@ Same seven labels, same default actions — design meanings:
 | **Minor**            | A single off-token value, a slight misalignment                                           |
 | **Acceptable**       | A deliberate, documented deviation (a fidelity-locked color, a justified one-off)         |
 | **Decision pending** | Competing directions; the maintainer picks via a decision shape                           |
-
-## When to update this template
-
-Per `review_machinery.md` § Updating a guide.

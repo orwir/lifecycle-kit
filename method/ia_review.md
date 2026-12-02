@@ -17,9 +17,6 @@ Process is `review_machinery.md`'s and applies unchanged; the working document i
 
 The per-phase **"what can go?"** habit applies with force: a surface that grew one feature at a time hides screens to merge, figures to drop and commands to retire.
 
-This doc defines only what differs: the stance, the backbone, the phases, the verdict set, the
-severity translation and its *At task time* questions.
-
 ## What this is *not*
 
 - **Not a UX review.** `ux_review.md` walks the journeys for friction, taking the structure as given. This pass decides the structure. A button that is hard to find is a UX finding. A fact shown in three places, or a screen whose data serves no decision, is an IA finding.
@@ -229,7 +226,7 @@ Each row gets a verdict, mapped to a label (`review_machinery.md` § Severity vo
 
 ## At task time
 
-What a reviewer of one diff can ask for this review: the classes of finding this review keeps meeting that a reader can see in the change that introduces them. They are asked against the IA section of the intent doc and the vocabulary its close-out wrote back.
+What the person-facing lens reviewer asks of a diff that touches its paths, for this review (`task.md` § The work round): the classes of finding this review keeps meeting that a reader can see in the change that introduces them. They are asked against the IA section of the intent doc and the vocabulary its close-out wrote back.
 
 - **One home.** Does the diff render in full a fact whose home is elsewhere, or show one fact twice on a page, instead of a reference to its home (Phases 2 and 4)?
 - **One name.** Does every reader-facing word the diff adds match the controlled vocabulary in every locale, with no new synonym and no word used for two things (Phase 6, *Labels*)?
@@ -249,7 +246,3 @@ Same seven labels, same default actions — structural meanings:
 | **Minor**            | A figure missing its unit, window or comparison where the reader can still infer it           |
 | **Acceptable**       | A deliberate reference to a fact's home, or a rare-by-design screen kept with its reason      |
 | **Decision pending** | Competing structures; the maintainer picks via a decision shape                               |
-
-## When to update this template
-
-Per `review_machinery.md` § Updating a guide.

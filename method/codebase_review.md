@@ -1,6 +1,6 @@
 # Codebase review template
 
-When the user asks for a comprehensive codebase review (multi-phase walk through every layer to catch drift, dead code, over-engineering, and quiet bugs after a heavy build phase), follow this template. It runs on `review_machinery.md`, its working document is `docs/reviews/YYYY-MM-codebase-review.md`, and it defines only what is particular to code: the stance, the phases and their sub-checks, and its *At task time* questions. Optimised for solo-maintained repos. The method is language-agnostic; the shell recipes are shown for a Python project, and [Project layout](#cross-phase-working-habits) says how to substitute your own toolchain.
+When the user asks for a comprehensive codebase review (multi-phase walk through every layer to catch drift, dead code, over-engineering, and quiet bugs after a heavy build phase), follow this template. It runs on `review_machinery.md`, and its working document is `docs/reviews/YYYY-MM-codebase-review.md`. Optimised for solo-maintained repos. The method is language-agnostic; the shell recipes are shown for a Python project, and [Project layout](#cross-phase-working-habits) says how to substitute your own toolchain.
 
 ## When to use this template
 
@@ -13,7 +13,7 @@ Run this template when accumulated drift is felt but hard to name — typically 
 
 **Minimum viable review.** When a full pass is too heavy right now, run Phase 0 → Phase 1 → Phase 3 → close-out and skip the rest deliberately: baseline, doc truth-up, the architecture/simplification audit, delta + ledger. That loop catches the highest-value drift; an abandoned full template catches nothing.
 
-**A test-suite review** is Phase 10 run alone: Phase 0, Phase 10 and the close-out, recorded as `docs/reviews/YYYY-MM-test-suite-review.md`, a short review of the code kind (`review_machinery.md` § Phase 0 reads). It is due when a trigger fires at release prep: the test lines grew more than 25% since the last test-suite or code review, and faster than the source; with no review of the suite on record, they pass 1.5 times the source's, the top of 10.A's test:source band; 90 days have passed since the last one, or since the first commit where none is on record; or the whole suite ran over the time the repository's `AGENTS.md` sets for it. The thresholds are starting points to re-derive as reviews record more.
+**A test-suite review** is Phase 10 run alone: Phase 0, Phase 10 and the close-out, recorded as `docs/reviews/YYYY-MM-test-suite-review.md`, a short review of the code kind (`review_machinery.md` § Phase 0 reads). It is due when a trigger fires at release prep: the test lines grew more than 25% since the last test-suite or code review, and faster than the source; with no review of the suite on record, they pass 1.5 times the source's, the top of 10.A's test:source band; or 90 days have passed since the last one, or since the first commit where none is on record. The thresholds are starting points to re-derive as reviews record more.
 
 ## Stance: Simplicity First
 
@@ -61,7 +61,7 @@ The 13 phases below cover most full-stack services. Skip irrelevant phases and a
 
 Translate the labels to your domain: a service with billing might hit all four; a screen-capture utility might have only *capture* and *render*; a CLI tool might collapse to a single *commands* phase. What matters is that each layer with its own correctness logic gets a focused phase — when in doubt, give an orchestration layer or a strict-liability surface its own phase rather than folding it into a neighbour. Order domain phases by execution flow (foundation → orchestration → gate → settlement) so each phase's findings are concrete by the time the dependent phase is picked up. The checks every domain phase runs first are under [Starter sub-checks](#starter-sub-checks--the-remaining-phases).
 
-**Phase numbers in this template.** The sub-check sections below carry the numbers of the default layout — exactly two domain phases, so security = 5, tests = 10, close-out = 12. If your table has more or fewer domain phases, renumber on use; the topics are canonical, not the numbers. Cross-references in the prose (12.2, Phase 10) use the default numbers too — read them as *close-out § final scan*, *tests*.
+**Phase numbers in this template.** The sub-check sections below carry the numbers of the default layout — exactly two domain phases, so security = 5, tests = 10, close-out = 12. If your table has more or fewer domain phases, renumber on use; the topics are canonical, not the numbers. Cross-references in the prose (12.2, Phase 10) use the default numbers too — read them as *close-out § final scan*, *tests*. Each phase keeps one sub-section numbering in a review's document, letters (3.W–3.Z, 10.A–10.G) or digits (5.1–5.9) as the template does, never both.
 
 ### Cross-phase working habits
 
@@ -628,20 +628,9 @@ Explain the deltas — coverage drops on real new code at <100% are expected and
 
 ## At task time
 
-What a task's work round asks of one diff for this review (`task.md` § The work round): the classes of finding this review keeps meeting that a reader can see in the change that introduces them. The base work reviewer asks them of every diff, after its own questions, which already cover siblings, failure paths and removals.
+What a task's work round asks of one diff for this review (`task.md` § The work round): the classes of finding this review keeps meeting that a reader can see in the change that introduces them. The base work reviewer asks them of every diff, after its own questions, which already cover siblings, failure paths and removals, and names each by its lead in *Verified clean* (`task.md` § Returns).
 
 - **Trust boundary.** Where does input the diff newly accepts — text, a header, a provider's error, a model's output — reach a prompt, storage, a log, a page or a query, and is it escaped, bound, signed and authorized for every actor there (5.3–5.5, 5.7)?
 - **Bounds.** What bounds each input, collection, loop and in-memory map the diff adds, and what happens at zero, at the cap and past it (5.5; *Starter sub-checks*, runtime hygiene)?
 - **Personal data.** Does the diff store, log or export personal data, and do erasure, export and the published policy reach it (5.1, 5.8)?
 - **External calls.** Does each new call to another service have a timeout and a bounded retry that is safe to repeat (*Starter sub-checks*, every external call)?
-- **One position.** Does each new setting, flag or mode have a second position someone will use, and each new table or column both a writer and a reader (Phases 4 and 6)?
-
-## Conventions checklist
-
-The machinery's checklist applies (`review_machinery.md` § Conventions checklist); the code review adds:
-
-- [ ] Phase 0 baseline metrics and hotspots captured before any code change; Phase 12.2 compares against the baseline.
-- [ ] Phase 2 covers comment & docstring hygiene against the project's "WHY not WHAT" rule, not just artifacts and tombstones.
-- [ ] Phase 3 produces a concept landscape map first (cite it in later phases), then runs the load-bearing assumption audit, pattern duplication, and ADR supersession against it.
-- [ ] Phase 3.W (load-bearing assumption audit) ran for every name in the concept map, with the surviving justification and any excess called out per row.
-- [ ] Sub-section numbering is consistent within each artifact (the template uses 3.W/3.X/3.Y/3.Z, 5.1/5.2, 10.A/10.B; pick one per phase, don't mix).

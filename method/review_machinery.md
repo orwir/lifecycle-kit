@@ -1,6 +1,6 @@
 # Review machinery
 
-What every comprehensive review shares, whatever it reviews: how a review is tracked and run, how its claims are checked, the working document, how findings are labelled, how action items close, the private route, the close-out and the Decision register. Written for whoever runs a review and for the maintainer who reads its record. Each kind's guide defines only what differs — its stance, backbone, phases, verdict set and severity translation — plus its *At task time* questions, what a reviewer of one diff can ask on the kind's behalf; a task's own plan and work rounds are `task.md`, not this.
+What every comprehensive review shares, whatever it reviews: how a review is tracked and run, how its claims are checked, the working document, how findings are labelled, how action items close, the private route, the close-out and the Decision register. Written for whoever runs a review and for the maintainer who reads its record. Each kind's guide defines only what differs — its stance, backbone, phases, verdict set and severity translation — plus its *At task time* questions, what a task's work reviewer asks of one diff on the kind's behalf (`task.md` § The work round); a task's own plan and work rounds are `task.md`, not this.
 
 ## The five kinds
 
@@ -96,7 +96,7 @@ Only what holds enters the conclusion, and the conclusion names each claim it le
 
 ### The brief at each stop
 
-What the maintainer reads of a review: one brief at the end of Phase 0, after each wave once its claim check is acted on, at a pause and at close-out. It keeps the rules under `task.md` § The brief's template, the parent issue standing in for a task's issue and the working document for its plan and packets, and "proceed" is its go-ahead.
+What the maintainer reads of a review: one brief at the end of Phase 0, after each wave once its claim check is acted on, at a pause and at close-out. It keeps the rules under the template in `task.md` § The brief, the parent issue standing in for a task's issue and the working document for its plan and packets, and "proceed" is its go-ahead.
 
 ```
 **<Kind> review [#<P>](<parent issue URL>)** · <Phase 0 | Wave <k> | Paused at Phase <n> | Close-out> · <<n> decision(s)[, <m> question(s)] | <m> question(s) | nothing to answer>, <waiting | going on | closed>
@@ -192,6 +192,7 @@ One list for every kind. A tagged check applies only to that surface, untagged c
 - **Delegate phases, keep the synthesis.** A phase agent writes its phase's findings; the claim check verifies them (*Claim check*), and the lead writes everything that spans phases (*How a review runs*).
 - **Numbering.** A finding is numbered per phase (`P3 #5`). An action item gets a kebab-case slug, unique across the plan, that survives into commit messages and issue titles; it cites the findings it addresses (`Addresses P10 #3, #4`).
 - **Severity is a commitment.** Each label changes the default action; pick deliberately.
+- **File and line references are links** (`[path:line](path#L123)`); a line anchor is fine in a frozen record.
 - **Unrun is not passed.** A check that could not run (tool missing, credentials absent, service down) is recorded as *unrun* with its reason, never folded into a clean phase.
 - **"What can go?"** Every phase closes with a written one-line answer: what did it reveal that can be deleted, collapsed or made cheaper? "Nothing" is a valid answer, but it is written. Where a finding admits an additive fix (wrap, guard, extend) and a subtractive one (delete, inline, collapse), the subtractive one is the default; an additive recommendation states its reason.
 
@@ -332,23 +333,6 @@ Rules:
 - **Third-review rule.** A row entering its third review is decided in that review's Phase 0 — by the maintainer, or by default to the recommendation. Three carries means the answer is the recommendation, or the question is dropped.
 - **Close-out block.** No action item is `[DONE]` while an Open row it depends on is still Open; note the block in the action item (*Cross-phase blocks*).
 - **Decision shapes stay put.** The `(A) / (B) / (C)` block lives in the phase's action items; the register links to it by slug and never repeats the options.
-
-## Conventions checklist
-
-Before a phase or the review closes:
-
-- [ ] The header names the parent issue, the goal as a question, the scope (in / out) and the phases deliberately skipped.
-- [ ] Phase 0 absorbed the leftovers and open children of the last review of its kind, closed that review's parent, and read the open issues in scope.
-- [ ] Findings are table rows (# / Finding / Location / Evidence / Severity), numbered per phase and labelled from the seven; every verdict row maps to a label and carries its evidence.
-- [ ] A claim about intent quotes its source; a fix on an inferred cause opens with `Hypothesis:`.
-- [ ] Every sub-check has a Checks-run line: clean, finding, unrun with its reason, or n/a.
-- [ ] Every phase has its written "what can go?" line.
-- [ ] Action items are checkboxes keyed by unique slugs; letter-shaped ones offer `(A) / (B) / (C)` with a recommendation and have a register row.
-- [ ] Cross-phase blocks sit in the blocking phase.
-- [ ] Each wave's output passed its claim check before the maintainer or a later wave read it, and each phase's *Claim check* block records the return.
-- [ ] Every stop reached the maintainer as a brief (*The brief at each stop*), and every question asked is in *Questions for the maintainer*, carried in each later brief until answered.
-- [ ] At close-out every item is DONE, FILED, LEFT IN the parent, REPORTED PRIVATELY or NOT TAKEN; the ledger, the per-phase yield, the task-time yield, the register, the conclusion and *Where the request's premise fails* are written, the last two checked; nothing exploitable is in the document.
-- [ ] File and line references are links (`[path:line](path#L123)`); line anchors are fine in a frozen record.
 
 ## Updating a guide
 

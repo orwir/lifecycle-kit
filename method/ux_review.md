@@ -6,11 +6,7 @@ Surface tags as in `review_machinery.md` § Surface tags; untagged checks apply 
 
 ## Shared machinery
 
-Process is `review_machinery.md`'s and applies unchanged; the working document is `docs/reviews/YYYY-MM-ux-review.md`, and the labels are translated to surfaces at the end. The per-phase **"what can go?"** habit applies here too — a written one-line answer before any phase closes.
-
-This doc defines only what differs: the stance, the CUJ backbone, the phases, its *At task time* questions, and the severity translation at the end.
-
-One addition to prioritisation: **fix order is label first, then the CUJ's frequency.** The labels are categories, not numbers; within one, a papercut on the daily journey outranks a broken corner on the quarterly one. Note the frequency next to each finding's CUJ.
+Process is `review_machinery.md`'s and applies unchanged; the working document is `docs/reviews/YYYY-MM-ux-review.md`, and the labels are translated to surfaces at the end. Each finding notes its CUJ's frequency, which orders fixes within a label (`review_machinery.md` § Severity vocabulary): a papercut on the daily journey outranks a broken corner on the quarterly one.
 
 ## When to use this template
 
@@ -172,7 +168,7 @@ The subtraction phase. Evidence first: the usage data from Phase 0's instrumenta
 
 ## At task time
 
-What a reviewer of one diff can ask for this review: the classes of finding this review keeps meeting that a reader can see in the change that introduces them.
+What the person-facing lens reviewer asks of a diff that touches its paths, for this review (`task.md` § The work round): the classes of finding this review keeps meeting that a reader can see in the change that introduces them.
 
 - **Readers.** Which readers, roles, tiers and configurations reach the change, and what does each see — a control shown to someone who cannot use it included (Phases 1 and 2)?
 - **Failed, empty, boundary.** What does each region or reply the diff touches show when its read fails, finds nothing, or sits on a boundary — zero, one, the cap, an exact page — and does it name the next step (Phases 2 and 3)?
@@ -193,7 +189,3 @@ Same seven labels, same default actions — surface meanings:
 | **Minor**            | Papercuts: wording, alignment, a weak default on a rare path                        |
 | **Acceptable**       | Deliberate trade-off, confirmed; note it for the record                             |
 | **Decision pending** | Competing patterns; the maintainer picks via a decision shape                       |
-
-## When to update this template
-
-Per `review_machinery.md` § Updating a guide.

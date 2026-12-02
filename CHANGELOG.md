@@ -30,6 +30,7 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - A kit gap is filed in the kit's words, naming nothing of the repository, or kept in the plan where GitHub refuses (#110)
 - The AGENTS and CONTRIBUTING templates hold a project's own rules and nothing the kit's task or skills already say (#111)
 - The issue templates' Decisions give a `Watch:` line and a kit gap GitHub refused a slot each (#111)
+- The base work reviewer names each code question it asks by its lead in *Verified clean* (#113)
 
 ### Fixed
 - A kit gap filed from another repository takes no label or card on that repository's board (#110)
@@ -46,6 +47,9 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - The settings `[review] allow`, `[gate] targeted`, `[suite]`, `[context]`, `[templates]`, `[guides]` and the lock (#106)
 - `lifecycle board setup`'s exception for `kit-gap` issues, which no repository files since 1.0
 - The reviewer guard's `[review] allow` checks and its PowerShell mode (#106)
+- The base work reviewer's One position question, which caught nothing in past reviews or work rounds (#113)
+- The comprehensive reviews' conventions checklists, which restated their sections (#113)
+- The test-suite review's time trigger, which read a time no repository sets since `[suite]` went (#113)
 
 ## [0.20.1] — 2026-12-02
 

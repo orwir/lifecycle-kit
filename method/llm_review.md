@@ -1,14 +1,12 @@
 # LLM review template
 
-When the user asks for a review of a product's **LLM surface** — what the product tells its language model, and how it knows the replies are good — follow this template. It covers the text the model reads (instructions, tool names and descriptions, argument schemas, the results and context handed back to it), the model settings, and the eval that measures the replies. Written for whoever runs the review and for the maintainer who reads its record. It does not cover that surface's security (`codebase_review.md` § Phase 5.7) or how people experience the feature (`ux_review.md`).
+When the user asks for a review of a product's **LLM surface** — what the product tells its language model, and how it knows the replies are good — follow this template. It covers the text the model reads (instructions, tool names and descriptions, argument schemas, the results and context handed back to it), the model settings, and the eval that measures the replies. Written for whoever runs the review and for the maintainer who reads its record, and drawn from four reviews of one product's model-facing text and eval, so its first runs elsewhere may need hand-edits (`review_machinery.md` § Updating a guide). It does not cover that surface's security (`codebase_review.md` § Phase 5.7) or how people experience the feature (`ux_review.md`).
 
 The whole guide is the `[llm]` surface (`review_machinery.md` § Surface tags).
 
 ## Shared machinery
 
 Process is `review_machinery.md`'s and applies unchanged; the working document is `docs/reviews/YYYY-MM-llm-review.md`, and the labels are translated at the end. The per-phase **"what can go?"** habit applies with force: always-on text is paid for on every request, and a surface grown one fix at a time hides clauses for cases that no longer occur.
-
-This doc defines only what differs: the stance, the backbone, the phases, the verdict set, the severity translation and its *At task time* questions.
 
 ## What this is *not*
 
@@ -155,7 +153,7 @@ Before anything is cut or rewritten:
 
 ## At task time
 
-What a reviewer of one diff can ask for this review: the classes of finding this review keeps meeting that a reader can see in the change that introduces them. They are asked against the product's prompt documentation and its eval cases.
+What the model-facing lens reviewer asks of a diff that touches its paths, for this review (`task.md` § The work round): the classes of finding this review keeps meeting that a reader can see in the change that introduces them. They are asked against the product's prompt documentation and its eval cases.
 
 - **One rule, one home.** Is a rule the diff writes already stated in, or contradicted by, the instructions, a tool description, a schema field or a sibling return (Phase 1)?
 - **Rent.** Is the new text sent on every request, and if it serves a rare case, why is it not on the tool, return or conditional block that case reaches (Stance 2; Phase 2, *move*)?
@@ -186,7 +184,3 @@ Same seven labels, same default actions — what they mean on the LLM surface:
 | **Minor**            | Wording the model reads correctly but a maintainer misreads                                     |
 | **Acceptable**       | Deliberate redundancy with eval evidence behind it                                              |
 | **Decision pending** | Competing prompt designs or instrument trade-offs; the maintainer picks via a decision shape    |
-
-## When to update this template
-
-Per `review_machinery.md` § Updating a guide. This guide was drawn from four reviews of one product's model-facing text and eval, so expect its first runs elsewhere to need hand-edits — and send them back.
