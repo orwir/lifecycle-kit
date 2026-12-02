@@ -17,7 +17,7 @@ number = 17
 commands = [
   "ruff check tools tests",
   "ruff format --check tools tests",
-  "python -m pytest tests -q -p no:cacheprovider",
+  "python -m pytest tests -q -p no:cacheprovider -n auto",
   "claude plugin validate . --strict",
 ]
 # {root} is a worktree of the base, {tests} the new tests as pytest node ids under it.
@@ -28,7 +28,7 @@ targeted = "python -m pytest -q -p no:cacheprovider --rootdir {root} {tests}"
 # the next test-suite or code review sets it from its own `lifecycle suite --time` runs.
 tests = ["tests"]
 source = ["tools"]
-command = "python -m pytest tests -q -p no:cacheprovider"
+command = "python -m pytest tests -q -p no:cacheprovider -n auto"
 
 [context]
 # What an agent carries on every kit task: the kit's contract, the guide the task skills
@@ -45,7 +45,7 @@ files = [
 ]
 descriptions = ["skills/*/SKILL.md", "agents/*.md"]
 # Raised only by the diff that grows the set past it, which the work round then asks about.
-budget = 92035
+budget = 92080
 
 [review]
 allow = [

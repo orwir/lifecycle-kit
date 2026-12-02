@@ -382,18 +382,21 @@ def test_the_kickstart_names_the_pr_verification_by_its_proof():
 CI_CHECKS = (
     r"ruff\S* check tools tests",
     r"ruff\S* format --check tools tests",
-    r"pytest",
+    r"pytest .*-n auto",  # the suite on one worker per core (#99)
     r"plugin validate",
 )
 
 
 def test_the_kits_gate_runs_what_ci_runs_and_its_push_hook_runs_no_suite():
     """The hook's suite read the tree the gate had just passed, so it found nothing new."""
-    gate = tomllib.loads(read(ROOT / ".lifecycle.toml"))["gate"]["commands"]
+    settings = tomllib.loads(read(ROOT / ".lifecycle.toml"))
+    gate = settings["gate"]["commands"]
     ci = read(ROOT / ".github" / "workflows" / "ci.yml")
     for check in CI_CHECKS:
         assert re.search(check, ci), check
         assert [command for command in gate if re.search(check, command)], check
+    # Release prep times the suite as the gate runs it.
+    assert settings["suite"]["command"] in gate
     hook = read(ROOT / ".githooks" / "pre-push").splitlines()
     assert [line for line in hook if "pytest" in line and not line.startswith("#")] == []
 

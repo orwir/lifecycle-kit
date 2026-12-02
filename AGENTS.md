@@ -6,7 +6,7 @@ You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle —
 
 ## Commands
 
-- Test: `python -m pytest tests -q -p no:cacheprovider`
+- Test: `python -m pytest tests -q -p no:cacheprovider -n auto`, needing `pytest` and `pytest-xdist`
 - Validate the plugin: `claude plugin validate . --strict` (where `agy` is installed, `agy plugin validate --json .` checks the Antigravity plugin too, ignoring multi-tool warnings on `AGENTS.md`, `hooks/hooks.json` and `.claude-plugin/`)
 - Lint: `ruff check tools tests && ruff format --check tools tests`
 - The gate, all of the above: `[gate] commands` in `.lifecycle.toml`, in order. The pre-push hook, `.githooks/pre-push` (`git config core.hooksPath .githooks` once per clone), runs only the lint, since the skills run the gate on the tree before they push and CI reads every push
