@@ -1,5 +1,5 @@
 """The always-on context's budget: the check every repository's gate runs, and the kit's
-own set held by the same function."""
+own set, held by running the command on the kit."""
 
 from pathlib import Path
 
@@ -10,27 +10,10 @@ from lifecycle.config import ConfigError, load
 
 ROOT = Path(__file__).resolve().parents[1]
 
-#: What an agent carries on every kit task: the four task skills, the guide they and the
-#: reviewer read, the reviewer, the kit's own contract, and every skill's and agent's
-#: front matter. Here, not in .lifecycle.toml, until the installed kit reads [context] (#87).
-KIT_FILES = (
-    "AGENTS.md",
-    "method/task_review.md",
-    "agents/reviewer.md",
-    "skills/clarify/SKILL.md",
-    "skills/review/SKILL.md",
-    "skills/handback/SKILL.md",
-    "skills/complete/SKILL.md",
-)
-KIT_DESCRIPTIONS = ("skills/*/SKILL.md", "agents/*.md")
-#: Raised only by the diff that grows the set past it, which the work round then asks about.
-KIT_BUDGET = 92035
 
-
-def test_the_kits_always_on_set_is_within_its_budget():
-    report = context.measure(ROOT, KIT_FILES, KIT_DESCRIPTIONS, KIT_BUDGET)
-    # The kit's [context] budget is KIT_BUDGET above, for now.
-    assert not report.over, "\n".join(report.lines())
+def test_the_kits_always_on_set_is_within_its_budget(monkeypatch, capsys):
+    code, out, err = run(monkeypatch, capsys, ROOT)
+    assert code == 0, out + err
 
 
 @pytest.fixture

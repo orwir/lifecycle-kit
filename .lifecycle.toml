@@ -23,6 +23,30 @@ commands = [
 # {root} is a worktree of the base, {tests} the new tests as pytest node ids under it.
 targeted = "python -m pytest -q -p no:cacheprovider --rootdir {root} {tests}"
 
+[suite]
+# Tool lines, as the test-suite reviews measure the suite against them. No budget yet:
+# the next test-suite or code review sets it from its own `lifecycle suite --time` runs.
+tests = ["tests"]
+source = ["tools"]
+command = "python -m pytest tests -q -p no:cacheprovider"
+
+[context]
+# What an agent carries on every kit task: the kit's contract, the guide the task skills
+# and the reviewer read, the reviewer, the four task skills, and every skill's and agent's
+# front matter. tests/test_context.py runs `lifecycle context` on it, in the gate and CI.
+files = [
+  "AGENTS.md",
+  "method/task_review.md",
+  "agents/reviewer.md",
+  "skills/clarify/SKILL.md",
+  "skills/review/SKILL.md",
+  "skills/handback/SKILL.md",
+  "skills/complete/SKILL.md",
+]
+descriptions = ["skills/*/SKILL.md", "agents/*.md"]
+# Raised only by the diff that grows the set past it, which the work round then asks about.
+budget = 92035
+
 [review]
 allow = [
   "ruff check tools tests",
