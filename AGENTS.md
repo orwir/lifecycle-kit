@@ -24,7 +24,7 @@ You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle —
 
 ## Task workflow
 
-A kit issue runs the two review rounds every repository on the kit runs (`method/task_review.md`), by the kit's own skills: clarify writes the plan into the issue and runs the plan round, review runs the work round, and complete lands the task on the maintainer's go-ahead (Claude: `/lifecycle:clarify <N>`, `/lifecycle:review <N>`, `/lifecycle:complete <N>`; Antigravity: `/clarify <N>`, `/review <N>`, `/complete <N>`). They read this repository's settings from `.lifecycle.toml`, and the method from the installed kit's `method/` (the folder `lifecycle where` prints), the release the rounds run on.
+A kit issue runs the two review rounds every repository on the kit runs (`method/task_review.md`), by the kit's own skills: clarify writes the plan into the issue and runs the plan round, review runs the work round, and complete lands the task on the maintainer's go-ahead (Claude: `/lifecycle:clarify <N>`, `/lifecycle:review <N>`, `/lifecycle:complete <N>`; Antigravity: `/clarify <N>`, `/review <N>`, `/complete <N>`), reading this repository's settings from `.lifecycle.toml`.
 
 - **The plan** takes the shape of `method/issue_template_task.md`'s *Plan*: the kit keeps no `.github/` copy of it.
 - **Parts a decision can touch:** the method, the `lifecycle` command, the skills and the reviewer, the adapters.
@@ -32,7 +32,7 @@ A kit issue runs the two review rounds every repository on the kit runs (`method
 - **The board** is [orwir's project 17](https://github.com/users/orwir/projects/17), named in `.lifecycle.toml`: the skills move its cards with `lifecycle board`, and moving a card from Backlog to Ready, and the order within Ready, are the maintainer's triage call; on that call, `lifecycle board <N>... Ready [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it.
 - **A task starts on `next`**, where tasks land, while a session's worktree is cut from `main`, the last release. Before a task first reads the code in a fresh worktree — at clarify, as an untracked task's first step, or picking a task up cold — `git fetch origin` and `git rebase origin/next`, then read this file again: the session loaded the release's copy. A tree that holds a task's edits started on `next` already, and its push rebases; a `hotfix/<name>` branch starts at the last release's tag and stays off `next` (§ Releasing). The session start's `lifecycle doctor` notes a fresh branch behind `origin/next`.
 - **A task lands on `next`** by the complete skill's plain push, with no release of its own: its entries under `## Unreleased` at the top of `CHANGELOG.md`, and of `UPGRADING.md` where it has steps, with no version bump and no tag. A release ships them (§ Releases).
-- **The installed plugin runs the rounds**, not this checkout: `lifecycle doctor` notes when it is older than the release `main` serves, and how to update it. A fix to the method reaches the kit's own rounds once it is released.
+- **The installed plugin runs the rounds**, not this checkout: its skills read the method from its own `method/` (the folder `lifecycle where` prints), and `lifecycle doctor` notes when it is older than the release `main` serves, and how to update it. A fix to the method reaches the kit's own rounds once it is released.
 
 ## Branching and commits
 
@@ -46,9 +46,9 @@ Work lands on `next`, from a worktree branch or directly, and reaches `main` onl
 | how a repository goes on the kit | `docs/guide.md` § Put a repository on the kit, and the README's install prompt |
 | a `.lifecycle.toml` key | `docs/guide.md` § Settings |
 | anything a repository picks up | an entry under `## Unreleased` in `CHANGELOG.md`, in the style its header states |
-| a change every repository must make beyond its templates | its steps under `## Unreleased` in `UPGRADING.md`, each naming the file it changes, and a `Repositories:` entry in `CHANGELOG.md` |
+| a change every repository must make beyond its templates (a setting, a hook, a CI step, a renamed settings key) | its steps under `## Unreleased` in `UPGRADING.md`, and a `Repositories:` entry in `CHANGELOG.md` saying what they do |
 | a recipe a repository instantiates (a workflow, a hook, a script in `project_kickstart.md`) | a step under `## Unreleased` in `UPGRADING.md` naming the file each repository made from it, never a changelog fix alone |
-| a command, a flag, a setting key or a path a repository's tracked files may name (its docs, permission rules, hooks, scripts, CI), replaced, renamed or removed, a new command a skill runs in place of another among them | a step under `## Unreleased` in `UPGRADING.md` naming the files it changes and the old spelling, with the `git grep` that lists it, and a `Repositories:` entry in `CHANGELOG.md`: an upgrade cannot learn the old spelling, since the installed kit's skills name only the new one and its CHANGELOG line need not name the old |
+| a command, a flag, a setting key or a path a repository's tracked files may name (its docs, permission rules, hooks, scripts, CI), replaced, renamed or removed, a new command a skill runs in place of another among them | a step under `## Unreleased` in `UPGRADING.md` naming the files it changes and the old spelling, with the `git grep` that lists it, and a `Repositories:` entry in `CHANGELOG.md`, since the installed kit names only the new spelling |
 | a guide added, renamed or removed | its line in `method/README.md` |
 
 ## Releases
@@ -61,7 +61,7 @@ The version lives in `.claude-plugin/plugin.json` and `.antigravity-plugin/plugi
 
 Repositories stay on their cached copy until the version changes, so a commit without a bump reaches no one.
 
-A change that requires a change in every repository beyond its templates — a setting, a hook, a CI step, a renamed settings key, a file a repository made from a recipe — writes its steps under `## Unreleased` in `UPGRADING.md`, one per line, worded so a repository's agent can make each and naming the file it changes, and says in the CHANGELOG what they do, in entries that start `Repositories:`. The release dates them; `lifecycle doctor` prints the steps a repository owes, and the upgrade skill makes each one.
+Each `UPGRADING.md` step (§ Change → docs) is one line, worded so a repository's agent can make it, naming the file it changes. The release dates them; `lifecycle doctor` prints the steps a repository owes, and the upgrade skill makes each one.
 
 ### Releasing
 

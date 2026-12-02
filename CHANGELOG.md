@@ -41,6 +41,8 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - `lifecycle unreleased <commit>` names each changelog entry a release's head still holds as unreleased (#56)
 
 ### Changed
+- The task skills, the reviewer and `task_review.md` state each rule once, the text every task reads 11% shorter (#26)
+- `lifecycle plan` says how to read a plan round's mark in an older shape where it meets one (#26)
 - The skills edit a plan by `lifecycle plan`, never rewriting the issue's whole body (#34)
 - `task_review.md` shows the round's mark and both *Reviewed* lines as examples of what the tools print (#34)
 - The plan round runs on every tracked task, not only on a plan with one of four shapes (#90)

@@ -157,20 +157,37 @@ def items(lines):
 
 
 def test_each_reviewer_runs_at_its_roles_level_at_every_launch():
-    """Claude Code's reviewer definition holds the plan reviewer's level; each launch in the
-    review skill names it and the work reviewer's, one level below, and no other."""
+    """Claude Code's reviewer definition holds the plan reviewer's level; the review skill's
+    launch names it and the work reviewer's, one level below, and no other, and each way of
+    launching runs at that level."""
     header = (ROOT / "agents" / "reviewer.md").read_text(encoding="utf-8").split("\n---\n")[0]
     (plan,) = re.findall(r"^effort:\s*(\S+)\s*$", header, re.M)
     work = LEVELS[LEVELS.index(plan) - 1]
     launch = section_of(REVIEW_SKILL.read_text(encoding="utf-8"), "2. Launch the reviewers")
+    whole = joined(launch)
+    assert f'effort: "{plan}"' in whole and f'`"{work}"` for a work reviewer' in whole
+    named = set(re.findall(r'effort: "([a-z]+)"', whole))
+    assert named == {plan}, "a launch names a level that is no role's"
     agent, fallback, pasted = items(launch)
     for item in (agent, fallback):
-        assert f'effort: "{plan}"' in item and f'"{work}"' in item
-    assert f"`{plan}`" in pasted and f"`{work}`" in pasted
-    named = set(re.findall(r'effort: "([a-z]+)"', joined(launch)))
-    assert named == {plan}, "a launch names a level that is no role's"
-    assert "`CLAUDE_CODE_EFFORT_LEVEL`" in joined(launch)
-    assert "`antigravity/agents/lifecycle-reviewer.md`" in agent
+        assert "its level" in item, item[:40]
+    # A pasted session's request names the level to open it at, or that its own applies.
+    assert "The request names its level" in pasted and "the session's own level" in pasted
+    assert "`CLAUDE_CODE_EFFORT_LEVEL`" in whole
+    assert "`antigravity/agents/lifecycle-reviewer.md` says" in whole
+
+
+def test_every_lens_reference_is_named_where_each_lens_reviewer_reads():
+    """A lens reviewer with no `review.lenses.<lens>.read` entry looks for the references
+    § Lens reviewers names, which both reviewer definitions have it print."""
+    lenses = joined(section_of(TASK_REVIEW.read_text(encoding="utf-8"), "Lens reviewers"))
+    for reference in (
+        "the intent doc's IA section",
+        "the design-language reference",
+        "the string catalogs",
+        "the prompt documentation",
+    ):
+        assert reference in lenses, reference
 
 
 def test_a_claim_check_names_the_plan_reviewers_level_on_either_host():

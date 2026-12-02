@@ -356,8 +356,17 @@ def test_an_upgrades_steps_that_did_not_apply_share_one_row():
     assert "one row naming the steps that did not apply here" in upgrade
     assert "where the round is skipped, beside its name in that row" in upgrade
     rules = section(TASK_REVIEW.read_text(encoding="utf-8"), "Brief rules")
-    for text in (rules, HANDBACK.read_text(encoding="utf-8")):
-        assert "save an upgrade's steps that did not apply, which share one row" in text
+    assert "save an upgrade's steps that did not apply, which share one row" in rules
+    # The handback skill renders *Taken alone* by those rules, and keeps no copy.
+    handback = " ".join(HANDBACK.read_text("utf-8").split())
+    assert "**Taken alone,** by § Brief rules" in handback
+
+
+def test_a_brief_rendered_again_asks_no_answered_d_row():
+    """The handback skill prints no § The work round, so it states step 5's rule itself."""
+    handback = " ".join(HANDBACK.read_text("utf-8").split())
+    assert "none the maintainer already answered at this hand-back" in handback
+    assert "a made answer or veto showing only in *What changed*" in handback
 
 
 def test_an_idea_agent_says_where_the_idea_stands_and_what_waits_on_you():

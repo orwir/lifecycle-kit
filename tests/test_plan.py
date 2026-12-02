@@ -165,6 +165,24 @@ def test_show_prints_the_state_and_the_clarify_briefs_reviewed(issues, capsys):
     assert "mark could not be read" in run(capsys)[1]
 
 
+@pytest.mark.parametrize(
+    "status",
+    [
+        "proposed, plan round 2026-11-01: corrections, 4 findings",
+        "proposed, plan round 2026-11-22: 2 required, 1 folded, D1 disputed",
+    ],
+    ids=["before 0.14.0", "0.14.0, a dispute with no kind"],
+)
+def test_an_unreadable_mark_is_shown_with_how_to_read_each_older_shape(issues, capsys, status):
+    """The rule for reading an older mark lives in the line that meets one, not in the text
+    every task reads."""
+    issues.bodies["5"] = body(status=status)
+    line = next(line for line in run(capsys)[1].splitlines() if "could not be read" in line)
+    assert "before 0.14.0" in line and "the folded and the disputed together" in line
+    assert "a split verdict names the issue split off" in line
+    assert "names no kind is rendered as it stands" in line
+
+
 def test_answer_then_accept_picks_the_rest_at_go_and_dates_the_plan(issues, capsys):
     assert run(capsys, "answer", "D2", "A", "the", "shorter", "word")[0] == 0
     assert run(capsys, "accept")[0] == 0

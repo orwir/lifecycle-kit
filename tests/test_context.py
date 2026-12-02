@@ -24,7 +24,7 @@ KIT_FILES = (
 )
 KIT_DESCRIPTIONS = ("skills/*/SKILL.md", "agents/*.md")
 #: Raised only by the diff that grows the set past it, which the work round then asks about.
-KIT_BUDGET = 103222
+KIT_BUDGET = 92035
 
 
 def test_the_kits_always_on_set_is_within_its_budget():

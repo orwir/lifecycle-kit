@@ -181,10 +181,10 @@ def test_a_departure_opens_with_what_it_amends():
     rules = flat(section(read(TASK_REVIEW), "## Developer rules"))
     assert "no sentence of the accepted plan is reworded" in rules
     assert "a departure, which opens with the section or box it amends" in rules
-    # The writes the rules name are made in place: the one exception.
-    assert "a section's `none` gives way to its first entry" in rules
-    assert "a filed issue's reference takes the place of the `Watch:` line" in rules
-    assert "an issue closed as not planned has its record rewritten" in rules
+    # Which writes are made in place is `lifecycle plan`'s to hold (tests/test_plan.py), but
+    # the rules name the one the Watch bullet asks for, which the tool allows.
+    assert "`lifecycle plan` makes every change to a plan" in rules
+    assert "rewritten once its issue is closed as not planned" in rules
 
 
 #: Each place that sends a choice taken alone after acceptance to the plan.
@@ -222,10 +222,10 @@ def test_the_work_round_writes_no_plain_taken_line_and_go_need_not_be_said():
     assert known in rules
 
 
-#: Each place that carries the plan's choices taken alone on, to a reviewer or the commit.
+#: Each place that carries the plan's choices taken alone on, to a reviewer or the commit; the
+#: review skill renders the hand-off packet by its template.
 CARRIERS = [
     (TASK_REVIEW, "## Hand-off packet"),
-    (SKILLS / "review" / "SKILL.md", "## 1. Render the hand-off packet — gather, don't recall"),
     (SKILLS / "complete" / "SKILL.md", "## 3. Commit"),
 ]
 
@@ -244,8 +244,9 @@ def test_the_hand_back_reads_the_choices_after_go():
     # A plan accepted before the lead existed falls back to today's reading.
     assert "in a plan with none, accepted before that lead, the `Taken:` lines" in handback
     # What the brief leaves out stays in the plan, whichever lead it carries.
-    assert "the others stay in the plan and go to the commit body" in handback
-    assert "stay in the plan's `Taken:` lines" not in handback
+    rules = flat(section(read(TASK_REVIEW), "## Brief rules"))
+    assert "A minor one stays in the plan, unmentioned in the brief" in rules
+    assert "stay in the plan's `Taken:` lines" not in handback + rules
 
 
 def test_a_step_with_no_file_has_its_marker_through_to_complete():
@@ -346,21 +347,18 @@ def test_the_plans_writer_asks_the_plan_questions_before_the_round():
     guide = read(TASK_REVIEW)
     plan_round = section(guide, "## The plan round")
     step = flat(plan_round)
-    asks = "Then the developer asks the plan the plan questions, *Scale* to *Reuse*"
-    assert f"{asks} (*Plan questions*)" in step
-    assert "the plan keeps no record of the asking" in step
+    first = step.split("2. **Hand off.**", 1)[0]
+    assert re.search(r"writes the issue's \*Plan\*.*asks it the plan questions \(\*Plan", first)
+    assert "no record of the asking" in first
     # A plan the skill picks up already written is asked too, before its round.
-    picked_up = "A plan the developer did not write, found `proposed` with no round's mark"
-    assert f"{picked_up}, is asked the same before its round" in step
+    assert re.search(r"found `proposed` with no round's mark,? is asked the same before", first)
     skill = read(SKILLS / "clarify" / "SKILL.md")
     before = flat(section(skill, "## 0. Before anything"))
     assert '"Plan questions"' in before
     write = flat(section(skill, "## 1. Write the plan into the issue — gather, don't recall"))
-    assert (
-        "`proposed`, unmarked: check it against the code and ask it the plan questions "
-        "(§ The plan round, step 1), then run its round"
-    ) in write
-    assert "Then ask the plan the plan questions (§ Plan questions), as § The plan round" in write
+    # Both ways into a plan, a cold one and a new one, send the writer to step 1's asking.
+    assert re.search(r"`proposed`, unmarked: [^;]*\(§ The plan round, step 1\)", write)
+    assert re.search(r"ask it the plan questions, as § The plan round, step 1", write)
     # One home: the questions are listed under § Plan questions alone.
     listed = section(guide, "## Plan questions")
     leads = re.findall(r"^\d\. \*\*(\w+)\*\*", listed, re.M)

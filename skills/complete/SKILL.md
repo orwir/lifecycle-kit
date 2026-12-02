@@ -17,7 +17,7 @@ This is the *Complete* phase of AGENTS.md § Task workflow. It runs only on the 
 
 ## 1. Before anything lands
 
-1. **The hand-back's answers,** by `task_review.md` § The work round, step 5: each answer to the hand-back's D-rows given with this go-ahead or before it; each D-row left unanswered, which takes its recommendation, written as taken at the go-ahead; each choice taken alone the maintainer vetoed; each written by `lifecycle plan <issue> add departure`. The gate runs again after them. A pick bigger than the size its option stated, or any veto, stops the batch: render the brief again by the handback skill and wait for a new go-ahead. A `Watch:` line the maintainer named is no veto: § 2 files it.
+1. **The hand-back's answers,** by `task_review.md` § The work round, step 5: each answer to the hand-back's D-rows, given with this go-ahead or before it, each D-row left unanswered as taken at its recommendation, and each veto of a choice taken alone, written by `lifecycle plan <issue> add departure` and made in the tree. The gate runs again after them. A pick bigger than the size its option stated, or any veto, stops the batch: render the brief again by the handback skill and wait for a new go-ahead. A `Watch:` line the maintainer named is no veto: § 2 files it.
 2. **The gate** — `gate.commands`, else AGENTS.md § Commands' lint and tests — passed in this session after the last edit; if not, run it now. A red gate stops the batch. A repository with no gate says so in the report.
 3. `git status --short` lists only this task's files. Anything else is someone's in-progress work: leave it out and name it in the report.
 
@@ -25,7 +25,7 @@ This is the *Complete* phase of AGENTS.md § Task workflow. It runs only on the 
 
 Each `Watch:` line the maintainer named in the hand-back is filed now, the way an issue past the bar is filed (`task_review.md` § Developer rules): a gap in a kit guide by `lifecycle gap`, any other as a capture labelled as AGENTS.md says, with `lifecycle board <new> Backlog` where the settings name a board; `lifecycle plan <issue> filed <reference> <words of the line>` puts it in the line's place.
 
-A gap this task found in a kit guide was filed by `lifecycle gap` when it was found (`task_review.md` § Developer rules), and the hand-back's *Taken alone* names it. Each gap not filed — a `Not filed:` entry in the plan, or in an untracked task's hand-back — is filed now, by `lifecycle gap --title <its title> --body-file <its body>`, the body in a file outside the tree (`task_review.md` § Developer rules), and `lifecycle plan <issue> filed <reference> <words of the entry>` puts it in the entry's place; one `lifecycle gap` still cannot file stays where it is, and the report gives its title and why. Nothing of the kit's lands from this repository.
+Each gap in a kit guide not filed when it was found — a `Not filed:` entry in the plan, or in an untracked task's hand-back — is filed now by `lifecycle gap --title <its title> --body-file <its body>`, the body in a file outside the tree, and `lifecycle plan <issue> filed <reference> <words of the entry>` puts it in the entry's place; one it still cannot file stays, and the report gives its title and why. Nothing of the kit's lands from this repository.
 
 ## 3. Commit
 
@@ -43,23 +43,25 @@ Where a hook runs the project's interpreter or tools from `PATH` (a `language: s
 - **On a `hotfix/<name>` branch:** `git push -u origin <branch>`, then the push's CI, below, on the branch, and nothing more: no PR and no merge. Write § 5's comment, naming the branch and the CI's last line, and skip the rest of §§ 5 to 7: the release reads that CI again and ships the branch, its merge into the integration branch closes the issue by its `Closes #<issue>`, and the release skill runs each step at *Complete* by § 5 step 3, moves the card and deletes the branch.
 - **On a feature branch:**
   1. `git push -u origin <branch>`.
-  2. `gh pr view <branch> --json number,state`: an `OPEN` PR is `<PR>`. With none, or only a closed or merged one from an earlier use of the branch name, `gh pr create --base <integration> --title "<subject>" --body-file <file>`, the body `.github/pull_request_template.md` filled for a reader who never saw the review rounds; `<PR>` is the number in the URL it prints.
-  3. `lifecycle ci --pr <PR>` waits on the PR's checks, with up to five reads a minute apart where a workflow runs on its pull requests but no check has appeared yet. Its last line says how it ended, and its exit code matches:
+  2. `gh pr view <branch> --json number,state`: an `OPEN` PR is `<PR>`. With no `OPEN` one, `gh pr create --base <integration> --title "<subject>" --body-file <file>`, the body `.github/pull_request_template.md` filled for a reader who never saw the review rounds; `<PR>` is the number in the URL it prints.
+  3. `lifecycle ci --pr <PR>` waits on the PR's checks, with up to five reads a minute apart where a workflow runs on its pull requests but no check has appeared yet. By its last line and exit code:
      - 0, `passed`, or `no PR CI` where no workflow runs on its pull requests: step 4;
      - 1 with `failed` (a check failed or was cancelled), or 3, `missing` (no check appeared): stop for the maintainer, the PR left open;
-     - 1 with a `lifecycle:` line (a read that failed: unread, not red), 4, `running`, or a last line of `ci: waiting on …` or none at all (the shell cut the wait off): the PR stays open; read its checks again by the same command, and merge nothing on a result nobody read.
-  4. `lifecycle merge <PR>` squash-merges it, reads how that ended from the PR's state, never from gh's exit code, then deletes its branch on GitHub and here wherever nothing on it is lost, a line per step: run it where a long command may run. Its exit code says how it ended:
+     - unread (*Unread is never red*, below): the PR stays open, and nothing merges on a result nobody read.
+  4. `lifecycle merge <PR>` squash-merges it, reads how that ended from the PR's state, never from gh's exit code, then deletes its branch on GitHub and here wherever nothing on it is lost, a line per step: run it where a long command may run. By its exit code:
      - 0, merged, whatever the cleanup did: its lines go in the report. Then *The primary checkout follows*, below;
      - 1 with a line saying the PR is not merged (a conflict, a required review, a closed PR): stop for the maintainer, the PR left as it is;
-     - 1 with a `lifecycle:` line, or no line at all (the shell cut it off): the PR's state is unread, never refused. Run it again, which reads the state first and merges only a PR still open. Still unread, the batch stops before § 5: the report gives the PR's link and that command, and once it reads, on the maintainer's go-ahead, this skill goes on from that reading.
+     - unread, never refused: run it again, which reads the state first and merges only a PR still open.
 
 **The primary checkout follows.** Once the work is on the integration branch (the direct push accepted, or the PR merged, which `lifecycle merge` fetched, since the merge happened on GitHub; where it printed that its fetch failed, `git fetch origin` first, and a failure of that goes in the report), `lifecycle tidy` fast-forwards the primary checkout's integration branch to origin's where git allows it, and lists the linked worktrees whose own work has landed and the landed branches no checkout holds. Its first line and its last go in the report; a refusal it prints (exit 1) is that line, and the batch goes on, the landing standing. It removes nothing: `lifecycle tidy --remove` runs only on the maintainer's word, since another session may still have a landed worktree open.
 
-**The push's CI:** `lifecycle ci <the pushed commit> --ref <branch>` waits on the CI that push started, for as long as it runs: run it where a long command may run, in the background where you can. Its last line says how it ended, and its exit code matches:
+**The push's CI:** `lifecycle ci <the pushed commit> --ref <branch>` waits on the CI that push started, for as long as it runs: run it where a long command may run, in the background where you can. By its last line and exit code:
 
 - 0, `passed`, or `no CI` where no workflow runs on a push to the branch; 3, `missing` (CI is expected, but no run appeared, a `paths` filter skipping it most often); 5, `superseded` (a later push to the branch cancelled its run, the line naming that push's run): § 5 follows, and the report carries the line;
 - 1 with `failed`: the task is held, by § 5's *A red push*;
-- 1 with a `lifecycle:` line (a read that failed), 4, `running`, or a last line of `ci: waiting on …` or none at all (the shell cut the wait off): CI is unread, never red. Read it again by the same command, and go on by its outcome as above. Still unread, the batch stops before § 5: the report gives each run's link and that command, and once it reads, on the maintainer's go-ahead, this skill goes on from that reading.
+- unread: as *Unread is never red* says.
+
+**Unread is never red.** A `lifecycle ci` or `lifecycle merge` that ends in 1 with a `lifecycle:` line (a read that failed), in 4, `running`, or on a last line of `ci: waiting on …` or no line at all (the shell cut it off) read nothing: run the same command again, and go on by its outcome. Still unread, the batch stops before § 5: the report gives each link and that command, and once it reads, on the maintainer's go-ahead, this skill goes on from that reading.
 
 ## 5. Close the issue
 
@@ -81,7 +83,7 @@ Where the settings name a board, `lifecycle board <issue> Done` puts the card in
 
 ## 7. Branches
 
-- A merged feature branch: `lifecycle merge` deleted it on GitHub while it was still at the PR's head, and here where its tip was that head and no linked worktree holds it, switching the primary checkout it ran in to the integration branch first, and pruned its remote-tracking ref. A branch it left, it named with why: one at another commit than the PR's head stays for the maintainer.
+- A merged feature branch: `lifecycle merge` deleted it where nothing on it is lost, and named each branch it left with why; one at another commit than the PR's head stays for the maintainer.
 - A linked worktree's own branch stays while its worktree exists, and goes with it, by `lifecycle tidy --remove` on the maintainer's word (§ 4); a branch no checkout holds, such as the one a worktree left when an archive detached it, goes by the same `--remove` once its own work has landed. A squash merge leaves the branch's commits off the integration branch, so tidy keeps that worktree, naming why, and `lifecycle merge` leaves its branch, saying so: both go by `git worktree remove <path>` and `git branch -D <branch>`, on the maintainer's word.
 
 ## 8. Report

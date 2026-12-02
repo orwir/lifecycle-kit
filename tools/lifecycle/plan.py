@@ -536,8 +536,10 @@ def lines(found: dict) -> list[str]:
         out.append(found["reviewed"])
     elif found["status"].startswith("proposed, plan round"):
         out.append(
-            "the round's mark could not be read: render *Reviewed* from it by task_review.md "
-            "§ The plan round, step 4"
+            "the round's mark could not be read: render *Reviewed* from it by hand. One from "
+            "before 0.14.0 carries a verdict and a count of findings: its required count is the "
+            "folded and the disputed together, and a split verdict names the issue split off. "
+            "One from 0.14.0 whose D… disputed names no kind is rendered as it stands."
         )
     out.append(f"boxes: {found['ticked_boxes']} ticked, {len(found['open_boxes'])} open")
     out += [f"  {box}" for box in found["open_boxes"]]

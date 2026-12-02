@@ -930,10 +930,12 @@ def test_complete_merges_by_the_prs_state_and_leaves_a_linked_worktrees_branch()
     assert "never from gh's exit code" in step
     assert "1 with a line saying the PR is not merged" in step
     assert "stop for the maintainer, the PR left as it is" in step
-    unread = re.search(r"^ +- 1 with a `lifecycle:` line.*$", step, re.M).group(0)
-    assert "or no line at all (the shell cut it off)" in unread
+    unread = re.search(r"^ +- unread, never refused.*$", step, re.M).group(0)
     assert "reads the state first and merges only a PR still open" in unread
-    assert "Still unread, the batch stops before § 5" in unread
+    # A merge read nothing, as a CI wait can: one rule holds both.
+    shared = re.search(r"^\*\*Unread is never red\.\*\*.*$", land, re.M).group(0)
+    assert "`lifecycle merge`" in shared and "no line at all (the shell cut it off)" in shared
+    assert "Still unread, the batch stops before § 5" in shared
     follows = re.search(r"^\*\*The primary checkout follows\.\*\*.*$", land, re.M).group(0)
     assert "where it printed that its fetch failed, `git fetch origin` first" in follows
     branches = _section(skill, 7)
