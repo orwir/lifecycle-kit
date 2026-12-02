@@ -64,12 +64,12 @@ def test_the_agents_template_gives_no_floor_number_and_no_mirror_as_every_reposi
     assert "### Mirror `tests/` on `src/`" not in read(KICKSTART)
 
 
-def test_the_complete_gate_names_the_commands_the_complete_skill_lands_with():
+def test_the_landing_gate_names_the_commands_the_complete_skill_lands_with():
     """A repository keys its guards on the gate's commands, so one the complete skill no
     longer runs, or a spelling of the kit's command left out, lets a landing through
     unasked."""
-    phase = next(line for line in read(AGENTS).splitlines() if line.startswith("3. **Complete"))
-    gate = phase.split("The same gate holds ", 1)[1].split(":", 1)[0]
+    phase = next(line for line in read(AGENTS).splitlines() if line.startswith("- Never commit"))
+    gate = phase.split("the commands a landing runs", 1)[1].split(", and catches", 1)[0]
     commands = re.findall(r"`([^`]+)`", gate)
     land = read(SKILLS / "complete" / "SKILL.md")
     assert commands and [command for command in commands if f"`{command}" not in land] == []
@@ -117,7 +117,6 @@ def hint(text):
 #: Each place that sends a choice taken alone after acceptance to the plan.
 AFTER_GO = [
     (METHOD / "task.md", "## Doors"),
-    (AGENTS, "## When in doubt"),
     (BUG, "### Decisions"),
     (TASK, "### Decisions"),
 ]

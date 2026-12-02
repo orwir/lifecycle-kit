@@ -1,15 +1,14 @@
-<!-- Installs to CONTRIBUTING.md at the repo root. Fill every {{token}}, delete
-     sections that don't apply. It holds what a person or an agent needs here that
-     the lifecycle kit does not hold: setting up, and this repository's release
-     specifics, which the kit's release skill reads.
+<!-- A new project copies this to CONTRIBUTING.md at its root. Fill every {{token}},
+     delete sections that don't apply. It holds what a person or an agent needs here
+     that the lifecycle kit does not hold: setting up, and this repository's release
+     specifics, which the kit's release skill reads from § Releasing.
      Everything an assistant applies on every change lives in AGENTS.md. -->
 
 # Contributing — {{PROJECT_NAME}}
 
-How to set this repository up, and what its releases need. Branching, commits, the
-quality gates, the task's review rounds and the board are this repository's
-operating contract, [AGENTS.md](AGENTS.md); why each rule exists is the lifecycle
-kit's
+How to set this repository up, and what its releases need. Branching, commits and the
+quality gates are this repository's operating contract, [AGENTS.md](AGENTS.md), and
+its tasks run by the lifecycle kit; why each rule exists is the kit's
 [project_kickstart.md](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md).
 
 ## Local setup
@@ -27,14 +26,10 @@ kit's
 
 ## Releasing
 
-Releases run by the lifecycle kit's release skill
-([skills/release/SKILL.md](https://github.com/orwir/lifecycle-kit/blob/main/skills/release/SKILL.md)),
-in three phases: prepare, a review stop, and ship only on the maintainer's explicit
-"proceed", which a prior "do the release" does not reach. The version is
-[SemVer](https://semver.org), picked by what landed since the last tag. A fix that
-cannot wait for what `{{INTEGRATION_BRANCH}}` holds ships from a `hotfix/<name>`
-branch cut from the last release's tag, by the same skill. This repository's
-specifics:
+The lifecycle kit's release skill
+([skills/release/SKILL.md](https://github.com/orwir/lifecycle-kit/blob/main/skills/release/SKILL.md))
+runs a release, its stops and a hotfix included, and reads this repository's
+specifics here:
 
 - **The version** lives in `{{VERSION_FILE}}`, its single source of truth.
 - **Before the bump:** {{WIDENED_CHECK}} ({{e.g., the secret scan, which

@@ -4,7 +4,9 @@ about: Defect or regression — behavior differs from what is documented or expe
 labels: ["type/bug"]
 ---
 
-<!-- Installs to .github/ISSUE_TEMPLATE/bug.md. Keep prose tight. Note for agents:
+<!-- The lifecycle kit reads this where a repository has none; a repository may
+     copy it to .github/ISSUE_TEMPLATE/bug.md. An issue takes the label AGENTS.md
+     names, which a copy puts in place of type/bug. Keep prose tight. Note for agents:
      non-interactive `gh issue create --body` bypasses this template — read this
      file and reproduce its structure.
      Written in two stages. At capture: what was observed, Goal through Related,
@@ -86,17 +88,20 @@ track progress).
 ### Decisions
 
 D-rows for the maintainer and `Taken:` lines for the choices made without them, as
-the lifecycle kit's [task.md § Doors](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md#doors) sets them.
+the lifecycle kit's [task.md § Doors](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md#doors) sets them;
+`Watch:` lines and a kit gap GitHub refused, as its
+[§ Acting on a return](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md#acting-on-a-return) does.
 
 - **D1.** (<part> | none) <question> (A) <option> · (B) <option> — recommended A | picked A: <why>
 - Taken: <what> — <why>
 - Taken after go: <what> — <why>
+- Watch: <the risk> — <its trigger>
+- Kit gap, not filed: <what the task met in one of the kit's guides, in the kit's words, naming nothing of this repository>
 
 ### Verification
 
 The test that reproduces the bug and fails before the fix, the neighbours' tests,
-and the observable behaviour that flips; a command only beyond the gate the
-repository's `AGENTS.md` holds.
+and the observable behaviour that flips; a command only beyond the gate.
 
 ### Departures
 

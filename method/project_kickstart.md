@@ -476,7 +476,7 @@ Documentation drift is the single most common way a well-organized project turns
 
 Write the mapping down where it's read on every change: `AGENTS.md`. The template (`agents_template.md`) ships the standard **change → required doc** table pre-filled — that copy is the operative one; extend it there, not here. The shape, compressed: new env var → `.env.example` + the user doc (the README, or the guide once split, with its twins); new component or changed data flow → `docs/architecture/architecture.md`; non-obvious decision → new ADR; any user-visible change → `CHANGELOG.md`; a process change → `AGENTS.md`, or `CONTRIBUTING.md` for setup and releasing, and a pattern reusable across projects is filed on the kit.
 
-What to verify before a task is called done is the AGENTS template's Definition of Done, item 5; a reusable *pattern* a task paid for is filed on the kit by `task.md` § Acting on a return, so future projects inherit it.
+What to verify before a task is called done is the AGENTS template's Definition of Done, its docs item; a reusable *pattern* a task paid for is filed on the kit by `task.md` § Acting on a return, so future projects inherit it.
 
 ### AI agent instructions
 

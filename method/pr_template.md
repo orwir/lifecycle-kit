@@ -1,4 +1,5 @@
-<!-- Installs to .github/pull_request_template.md. One paragraph per section,
+<!-- A repository may copy this to .github/pull_request_template.md, which the
+     lifecycle kit's complete skill writes a PR body from. One paragraph per section,
      not a wall of text. Replace each `<…>` with your own words, of `a | b` keep
      one, and leave out a line that does not apply. -->
 

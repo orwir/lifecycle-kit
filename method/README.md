@@ -25,8 +25,8 @@ return, and the kit's own task changes the guide.
 - **`project_kickstart.md`** — language-agnostic playbook for standing up and
   growing a project (branching, releases, CI, docs layers, tracking, the
   user-facing-surface foundation, what to grow / what to skip).
-- **`agents_template.md`** — copy-and-fill skeleton for a new repo's `AGENTS.md`
-  (the operating contract AI assistants read).
+- **`agents_template.md`** — copy-and-fill skeleton for a new repo's `AGENTS.md`:
+  the line naming the kit, what its skills read there, and the project's own rules.
 - **`contributing_template.md`** — copy-and-fill skeleton for a new repo's
   `CONTRIBUTING.md`: local setup and the repository's release specifics, which the
   kit's release skill reads.

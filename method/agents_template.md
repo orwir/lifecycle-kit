@@ -11,15 +11,14 @@ Companion to `project_kickstart.md`: the kickstart explains *why* each rule exis
 1. **Copy** the section under "Template" (everything inside the fenced block) into a new `AGENTS.md` at your repo root.
 2. **Fill placeholders.** Every named `{{TOKEN}}` has a row in the *Placeholder reference* below, with example values. A choice token, `{{a | b}}`, keeps one option; an example token, `{{e.g., …}}`, takes the repository's own value.
 3. **Prune by project type.** Some sections include alternative paragraphs marked `[web-service]`, `[desktop]`, `[mobile]`, `[cli]`, `[library]` — keep the one that matches and delete the others. Sections with no marker apply to all project types.
-4. **No vendor shims.** `AGENTS.md` is read natively by most tools (Claude Code from v2.1.277, Antigravity, Codex, Cursor, Windsurf, Gemini CLI, Copilot). Don't add a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`: any one of them makes Claude Code read `CLAUDE.md` only. Put Claude-only additions in `.claude/rules/`; a one-line `CLAUDE.md` containing `@AGENTS.md` is only for sessions that can't read `AGENTS.md` directly (an older Claude Code). Tool support shifts quarterly, so check the current docs of each assistant you adopt.
-5. **Keep it under ~200 lines.** Longer files get skimmed instead of read. Rationale lives in the kickstart and ADRs, setup and release steps in `CONTRIBUTING.md`; keep `AGENTS.md` as the compressed contract.
+4. **Keep it under ~200 lines.** Longer files get skimmed instead of read. Rationale lives in the kickstart and ADRs, setup and the release specifics in `CONTRIBUTING.md`; keep `AGENTS.md` as the compressed contract.
 
 ### What belongs in AGENTS.md (and what doesn't)
 
 | Belongs                                                         | Belongs elsewhere                              |
 | --------------------------------------------------------------- | ---------------------------------------------- |
 | Rules an assistant must apply on every change                   | Rationale → the kickstart; decisions → ADRs    |
-| The smallest viable list of "don'ts"                            | Setup and release steps → `CONTRIBUTING.md`    |
+| The smallest viable list of "don'ts"                            | Setup and release specifics → `CONTRIBUTING.md`|
 | The repository's labels, changelog cap and documentation map    | Tutorials and walkthroughs → `docs/guides/`    |
 | Pointers to the source-of-truth docs                            | Architecture deep-dives → `docs/architecture/` |
 | Loop-safe defaults (no `--no-verify`, no destructive shortcuts) |                                                |
@@ -37,11 +36,12 @@ Everything inside the fenced block below is the template body. Copy it as-is, th
 
 You are working in the `{{OWNER}}/{{REPO}}` repository: a {{LANGUAGE}} {{PROJECT_TYPE}} ({{ONE_LINE_DESCRIPTION}}). Follow every rule below on every code change. When a rule conflicts with a direct user instruction in the current session, ask the user to clarify before proceeding.
 
-These rules are the compressed operating contract. Why each exists is the lifecycle kit's [project_kickstart.md](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md); setting up and releasing is [CONTRIBUTING.md](CONTRIBUTING.md). Every link to the lifecycle kit, here or in any other file, opens its `main` on GitHub: read the file at the same path in the folder `lifecycle where` prints instead (`method/…`, `docs/guide.md`), the release this machine runs.
+This repository's tasks run by the lifecycle kit's `task.md`, in `method/` of the folder `lifecycle where` prints, with its clarify, review, complete and release skills; `.lifecycle.toml` holds this repository's settings for them.
+
+These rules are the compressed operating contract. Why each exists is the lifecycle kit's [project_kickstart.md](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md); setting up and the release specifics are [CONTRIBUTING.md](CONTRIBUTING.md). Every link to the lifecycle kit, here or in any other file, opens its `main` on GitHub: read the file at the same path in the folder `lifecycle where` prints instead (`method/…`, `docs/guide.md`), the release this machine runs.
 
 **Hard gates, before anything else** (everything below is detail around them):
-- Never ship a release without that release's own "proceed".
-- Never commit, push, merge or close work without explicit approval (*Task workflow*), except WIP commits on a feature branch.
+- Never commit, push, merge, release or close work without the maintainer's explicit go-ahead, except WIP commits on a feature branch, and never ship a release without that release's own "proceed". A guard keyed on a command's spelling, such as a permission rule or a hook, names the commands a landing runs, `git push`, `gh pr create` and `lifecycle merge`, and catches `lifecycle merge` by the command's name, `lifecycle` or `lifecycle.cmd` in any case, whatever path leads to it and with either slash: on PATH, or `bin/lifecycle merge` and `.\bin\lifecycle.cmd merge` in a checkout of the kit.
 - Never bypass a hook with `--no-verify`: fix what it caught, or, if the hook is wrong, say so and propose a fix.
 - Never commit or print secrets.
 
@@ -53,41 +53,31 @@ These rules are the compressed operating contract. Why each exists is the lifecy
 - Test: `{{TEST_CMD}}`
 - Lint + format: `{{LINT_CMD}}`
 - Run locally: `{{RUN_CMD}}`
-- Lifecycle: `lifecycle doctor --json` before a task; a failure of the command goes to the user. `.lifecycle.toml` holds this repository's settings for the kit's skills and command.
 
 These are the canonical invocations — the same ones the gate, the hooks and CI run. Don't improvise variants.
 
 ## Branching and commits
 
 - **Default flow:** {{commit directly to the integration branch | open a feature branch}}, {{since one maintainer's local gate runs what CI runs before each push | since contributors review by PR}}.
-- **A feature branch** (`feat/…`, `fix/…`, `chore/…`, `docs/…`, `refactor/…`, `perf/…`), whatever the default, for work that is multi-commit and should land atomically, risky or invasive (schema migrations, auth, payments, cross-cutting refactors), spans sessions, or wants a diff review before merging. When in doubt, branch. It lands by the lifecycle kit's `complete` skill: a PR from `.github/pull_request_template.md` for a reader who never saw the review rounds, merged once every check passed, the branch deleted on both ends. A branch listed by `git branch` is either active work or it shouldn't exist.
-- **A push ships nothing.** `{{INTEGRATION_BRANCH}}` is the one long-lived branch. A release {{deploys | publishes artifacts}} only as *Versioning and release* says: where `[release]` in `.lifecycle.toml` names a workflow, dispatched on the commit the release review read, which creates the `v*` tag (never one by hand); otherwise by the ship steps in CONTRIBUTING.md § Releasing. A production fix that cannot wait for what `{{INTEGRATION_BRANCH}}` holds goes on a `hotfix/…` branch cut from the last release's tag, released by the lifecycle kit's release skill.
+- **A feature branch** (`feat/…`, `fix/…`, `chore/…`, `docs/…`, `refactor/…`, `perf/…`), whatever the default, for work that is multi-commit and should land atomically, risky or invasive (schema migrations, auth, payments, cross-cutting refactors), spans sessions, or wants a diff review before merging. When in doubt, branch. A branch listed by `git branch` is either active work or it shouldn't exist.
+- **A push ships nothing.** `{{INTEGRATION_BRANCH}}` is the one long-lived branch, and only a release {{deploys | publishes artifacts}}, by the lifecycle kit's release skill and `CONTRIBUTING.md` § Releasing.
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): a prefix of `feat`, `fix`, `refactor`, `docs`, `test`, `chore` or `perf`, an optional scope (`fix(parser): …`, `chore(deps): …`), a subject in the imperative with no trailing period and under 72 characters, and a body, when used, that says **why**: the diff shows what.
 
-## Task workflow — three phases
+## Task workflow
 
-Every tracked task moves through three phases. **Do not collapse them**: each gate is the user's, not yours to assume. The issue carries the task between sessions: a session that picks it up cold continues from the issue body, its ticked boxes and the tree, so nothing a later session needs may live only in the conversation.
-
-The rounds, their packets and the briefs are the lifecycle kit's [task.md](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md); its `clarify` and `review` skills run them, its `complete` skill the close-out, and its `release` skill a release. Where `.lifecycle.toml` names a board, the card moves by `lifecycle board`: to `In Progress` at *Clarify*, to `Done` at *Complete*.
-
-1. **Clarify.** Read the ticket and the code it touches, ask for any missing detail, and surface scope or constraint conflicts *before* writing code. Write the issue's *Plan* and run the plan round. Implementation begins only once the maintainer's "go" accepts the plan. Accepting a plan opens implementation and nothing more.
-2. **Implement & stop.** Do the work in full to the *Definition of Done*, ticking each Technical-details box as its path or step lands and recording a departure under the plan's *Departures* when you make it. Run the local gate in this session, say what could not run, and run the work round. Then **stop and hand back** with the hand-back brief, the changes **uncommitted** outside a feature branch. Corrections, and answers to the brief given without the go-ahead, are worked here, then you stop again. A gap found in one of the kit's guides is filed on the kit (`gh issue create --repo orwir/lifecycle-kit`) only where the task paid for it (task.md § Acting on a return).
-3. **Complete — on explicit approval only.** An explicit go-ahead ("complete the task", "lgtm", or equivalent) is the *only* trigger to commit the task work, push, close the ticket and delete a merged feature branch. Answers to the brief given with it are made first, within the size the brief stated; a veto, or a bigger change, renders the brief again and waits for a new go-ahead. The same gate holds `git push`, `gh pr create` and `lifecycle merge`, the commands the close-out lands with: auto mode is permission to write code without re-asking, not permission to land it. A guard keyed on a command's spelling, such as a permission rule or a hook, names those commands, and catches `lifecycle merge` by the command's name, `lifecycle` or `lifecycle.cmd` in any case, whatever path leads to it and with either slash: on PATH, or `bin/lifecycle merge` and `.\bin\lifecycle.cmd merge` in a checkout of the kit.
-
-What the kit's skills read here:
+Tasks run by the lifecycle kit, as the line at the top says. What its skills read here:
 - **Parts a decision can touch:** {{PARTS}}.
-- **Evidence a root cause is confirmed from:** {{EVIDENCE_SOURCES}}.
-- **Drawn surfaces:** {{DRAWN}}; when a change to one is drawn and closed is [design_workflow.md](https://github.com/orwir/lifecycle-kit/blob/main/method/design_workflow.md)'s.
+- **Labels:** {{LABELS}}.
+- **The board,** where `.lifecycle.toml` names one: the skills move its cards with `lifecycle board`, and moving a card from Backlog to Ready, and the order within Ready, are the maintainer's triage call; on that call, `lifecycle board <N>... Ready [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it.
+- **Steps this repository adds to a task:** {{TASK_STEPS}}.
 
 ### Definition of Done
 
-A task is done when all five hold; a brief that cannot claim one says which, instead of calling the task done.
+Beyond `task.md` § The flow's green gate and review, a task is done when these three hold; a brief that cannot claim one says which, instead of calling the task done.
 
 1. **It serves the ticket's goal at real scale, not only its named mechanism.** If what the ticket names serves the goal badly with real data — the whole list, the longest locale, the smallest screen — raise it at *Clarify* or take it through the design loop ([design_workflow.md](https://github.com/orwir/lifecycle-kit/blob/main/method/design_workflow.md)); never ship it because it was named.
 2. **It was used the way its user uses it.** A UI change is looked at running, with real data: at the smallest and the largest supported width, in every shipped locale, by keyboard alone, and without scripts where the surface promises to work without them. A CLI, API or library change is called the way its caller calls it. Not having looked is a task not done, not a *Not run* line.
-3. **Every scenario in the plan, and every other new behaviour, has a test that fails without it** (*Tests and quality gates*).
-4. **The gate is green, and the work round ran**, or the brief says why it did not.
-5. **The docs are in sync** (*Keep documentation in sync with code*): every doc the change touches, a `CHANGELOG.md` entry for any user-visible change, new env vars, commands, config options, labels or workflows documented where an operator looks, an ADR for a non-obvious decision (a box in the plan) referenced where it surfaces, and a pattern reusable across projects filed on the kit.
+3. **The docs are in sync** (*Keep documentation in sync with code*): every doc the change touches, a `CHANGELOG.md` entry for any user-visible change, new env vars, commands, config options, labels or workflows documented where an operator looks, and an ADR for a non-obvious decision (a box in the plan) referenced where it surfaces.
 
 The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfinished work, and its fix is never declined on cost or on the demand not being there yet.
 
@@ -104,7 +94,6 @@ The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfini
 
 - The version string lives in exactly one place: `{{VERSION_FILE}}` ({{e.g., `packages/core/__init__.py` → `__version__`, `package.json` → `"version"`, `Cargo.toml` → `version`, `pubspec.yaml` → `version`}}). Every other consumer ({{e.g., deploy workflow, `/health` endpoint, About dialog, `--version` flag, image tags, installer name}}) reads from it. **Do not duplicate the version string anywhere else.**
 - Update `CHANGELOG.md` for any user-visible change: **one claim per entry, at most {{CHANGELOG_CAP}} characters before the `(#N)`**. The rest of the style is [project_kickstart.md § CHANGELOG style](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md).
-- **Releases run by the lifecycle kit's `release` skill: prepare, review, ship,** with this repository's specifics from [CONTRIBUTING.md § Releasing](CONTRIBUTING.md). The ship phase starts only on the maintainer's own "proceed" for that release; a prior "do the release" stops at the review.
 
 ## Tests and quality gates
 
@@ -114,19 +103,19 @@ The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfini
   * **Layout:** {{TEST_LAYOUT}}.
   * **Harness:** {{HARNESS_RULE}}.
 - **A floor the profile keeps** has its number in one place, where the gate reads it ({{e.g., `fail_under` in `pyproject.toml`}}), with the measured coverage and the date beside it, and moves only by the ADR's rule at a review of the suite, or by a new ADR. A change that falls below it adds tests, never lowers it.
-- **A test is written for what it catches.** It fails without the change it guards (*Definition of Done*), at the cheapest level that catches the bug, and once: a test repeated at each layer, each mocking the layer beside it, leaves the join between them untested. It asserts the contract, failing on the bug and surviving a rewording: a test over prose or output guards the absence of the wrong claim or checks the rendered result, and pins wording only where a tool or a reader keys on it, or where it holds two copies in step. A change removes the tests it makes obsolete in the same diff, and a test it deletes leaves its behaviour gone from the code or guarded by another test. Its short form, every new behaviour tested, is [task.md](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md) § Simplicity first.
+- **A test is written for what it catches.** It fails without the change it guards, at the cheapest level that catches the bug, and once: a test repeated at each layer, each mocking the layer beside it, leaves the join between them untested. It asserts the contract, failing on the bug and surviving a rewording: a test over prose or output guards the absence of the wrong claim or checks the rendered result, and pins wording only where a tool or a reader keys on it, or where it holds two copies in step. A change removes the tests it makes obsolete in the same diff, and a test it deletes leaves its behaviour gone from the code or guarded by another test. Its short form, every new behaviour tested, is [task.md](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md) § Simplicity first.
 - Lint + format: `{{LINT_TOOL}}` only ({{e.g., `ruff`, `eslint` + `prettier`, `gofmt` + `golangci-lint`, `rustfmt` + `clippy`, `swiftlint` + `swift-format`}}). One tool per role, never a competing one.
-- The gate, the hooks and CI run the same commands. The gate runs everything CI runs on the tree — lint, format, any type check, the full test suite and any coverage floor the profile keeps, CI's secret scan of commits staying CI's — and passes on the tree that lands: it runs before the work round, and again wherever an edit followed its last run, so a failure stops the task before its push, not in CI. The hooks run {{lint, format and the secret scan at commit, and lint and format on the whole tree at push, the suite staying out of the push hook, since the lifecycle kit's skills make every push to the integration branch and the gate has just read the tree | lint, format and the secret scan at commit, and lint and format on the whole tree, the suite and any floor at push, since people push to the integration branch by hand, outside the kit's skills}}. CI alone reads a clean checkout on a fresh resolve of the dependencies, so its run on each push is read before a task is done. **If this project lacks a local hook config covering lint, format and a secret scan, or a gate covering everything CI runs on the tree**, set them up before the first commit: [project_kickstart.md § Day-zero guardrails](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md).
+- The gate, the hooks and CI run the same commands. The gate (`[gate] commands` in `.lifecycle.toml`) runs everything CI runs on the tree: lint, format, any type check, the full test suite and any coverage floor the profile keeps, CI's secret scan of commits staying CI's. The hooks run {{lint, format and the secret scan at commit, and lint and format on the whole tree at push, the suite staying out of the push hook, since the lifecycle kit's skills make every push to the integration branch and the gate has just read the tree | lint, format and the secret scan at commit, and lint and format on the whole tree, the suite and any floor at push, since people push to the integration branch by hand, outside the kit's skills}}. **If this project lacks a local hook config covering lint, format and a secret scan, or a gate covering everything CI runs on the tree**, set them up before the first commit: [project_kickstart.md § Day-zero guardrails](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md).
 
 ## Documentation
 
 - Respect the documentation layers:
   * `README.md` — end-user front page (what, install); `docs/guide.md` — the user guide, once split off; translated twins (`*.<lang>.md`) beside each, changed in the same commit
-  * `CONTRIBUTING.md` — setting the repository up, releasing and hotfixing
+  * `CONTRIBUTING.md` — setting the repository up, and its release specifics, which the lifecycle kit's release skill reads; the skill holds the steps and the hotfix route
   * `CHANGELOG.md` — release history
   * `docs/product/` — vision incl. CUJs, the "what" and "why"; competitors and feasibility, the research behind them; `idea.md` is the frozen origins record — never edit it
   * `docs/architecture/` — the "how": components, data flow, config reference
-  * `docs/guides/` — the project's own task-oriented howtos (deploy / publish / package, extend). The lifecycle kit's guides (kickstart, task review, the comprehensive reviews) are not copied here
+  * `docs/guides/` — the project's own task-oriented howtos (deploy / publish / package, extend). The lifecycle kit's guides (kickstart, the task, the comprehensive reviews) are not copied here
   * `docs/adr/` — architecture decision records, one per significant choice
 - **A new documentation file is written only where the accepted plan has a box for it, or, outside a tracked task, where the user asks for it.** An ADR for a non-obvious decision is proposed as a box; a file a mapping row names that the project lacks is surfaced (*Change → required doc mapping*). A file a kit flow writes (a review's report) is that flow's.
 - **Do not recreate `roadmap.md`** or any equivalent tracking file. Tracked work lives on GitHub: the issues, and the project board where `.lifecycle.toml` names one.
@@ -162,17 +151,13 @@ The reader is looking for something, and every line before it is a line charged 
 | New/changed UI component or pattern (if the project has a surface) | the design-language reference (e.g. `docs/guides/design_language.md`)                                                                |
 | Visible change to what the front page's demo shows                 | the demo, captured again                                                                                                             |
 | New or removed user journey, or a major flow change                | `docs/product/vision.md` § CUJs                                                                                                      |
-| Process / workflow change                                          | this file, or `CONTRIBUTING.md` for setup and releasing; a pattern reusable across projects is filed on the kit                   |
+| Process / workflow change                                          | this file, or `CONTRIBUTING.md` for setup and the release specifics                                                                  |
 
 If a row points at a doc the project doesn't have yet (extension guide, design reference), surface the gap — creating the file is a maintainer decision, not an automatic step.
 
 ## Issues and pull requests
 
-- New issues use the templates in `.github/ISSUE_TEMPLATE/`: `bug.md` for defects and regressions, `task.md` for features, refactors, docs, infra.
-- An issue is captured with no plan; its *Plan* is written at *Clarify*, and changes after acceptance only as [task.md](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md) § The plan says. Tick a Technical-details box when its path or step lands; never edit prose to track progress.
-- **Labels:** {{LABELS}}.
-- **The board,** where `.lifecycle.toml` names one: every write is `lifecycle board`, and `lifecycle board <N> <column>` puts the card at the top of its column: **Backlog** when you file an issue; the other moves are *Task workflow*'s, and `Backlog → Ready` is the maintainer's triage. Ready's order is the plan: the top card is next. On the maintainer's explicit triage call, `lifecycle board <N>... Ready [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it. The columns, the workflows the board keeps on, two-stage issues and the label taxonomy: [project_kickstart.md § GitHub tracking setup](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md).
-- PRs use `.github/pull_request_template.md`: a Summary, a linked issue (`Closes #N`), and a concrete Verification section.
+- New issues take the shape of the issue templates, in `.github/ISSUE_TEMPLATE/` where this repository copied them, else the lifecycle kit's in `method/`: the bug template for defects and regressions, the task template for features, refactors, docs, infra.
 - Reference issues in commit bodies and PR descriptions, each confirmed with `gh issue view <N>` first; never invent a number.
 - **Dependabot PRs** are normal PRs: read the bump's changelog or release notes before merging. Patch and minor bumps may merge once CI is green; major bumps always get a manual review.
 
@@ -192,7 +177,7 @@ If a row points at a doc the project doesn't have yet (extension guide, design r
 ## Executing actions
 
 - Weigh the blast radius. Freely: edit files, run tests locally, create feature branches. Confirm first: `git reset --hard`, force-pushing, deleting a branch with unmerged work, dropping {{database/state-store}} tables, amending published commits, pushing to shared remotes, publishing to a registry, uploading a release artifact. Deleting a just-merged feature branch is routine close-out.
-- Approval in one scope does not extend to another (*Task workflow*, *Versioning and release*).
+- Approval in one scope does not extend to another (the hard gates at the top; the kit's `task.md` § The flow).
 - Investigate unfamiliar files, branches or config before deleting them: they may be the user's in-progress work.
 - Diagnose a failing check at its root cause; never bypass it with `--no-verify`, test-skip markers, lint-suppress comments or the like. Ask the user if you're stuck.
 
@@ -221,8 +206,7 @@ If a row points at a doc the project doesn't have yet (extension guide, design r
 ## When in doubt
 
 1. Check if an existing file already solves the problem. Reuse before creating.
-2. Mid-task fork: internal and easily reversible → decide, write it into the plan as a `Taken after go:` line, and as a departure where it changes the plan ([task.md](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md) § The plan), continue. User-visible, hard to undo, or scope-changing → stop and ask.
-3. Otherwise ask the user. A 30-second clarification beats a 30-minute undo.
+2. Otherwise, a choice inside a task goes by the kit's `task.md` § Doors, and anything else is asked of the user. A 30-second clarification beats a 30-minute undo.
 ````
 
 ---
@@ -250,8 +234,7 @@ Quick reference for each `{{token}}` used above.
 | `{{HARNESS_RULE}}` | "fakes only at external I/O (the payment API, the clock); the database and the filesystem are real in every test"; "the device camera is faked, the filesystem never" | What a test may fake, and what always runs real |
 | `{{CHANGELOG_CAP}}` | `120` | **Derive, don't copy** — `project_kickstart.md` § CHANGELOG style |
 | `{{PARTS}}` | "the runtime, a prompt, an eval"; "the API, the schema, the client" | The parts of the system a decision can touch, as the plan's D-rows name them. A repository with one part writes "the code" |
-| `{{EVIDENCE_SOURCES}}` | "the service logs, the database, a live probe"; "a failing test and the user's report" | What confirms a bug's root cause. A repository with no logs or data names what it does have |
-| `{{DRAWN}}` | "the web app's screens"; "the CLI's output"; "nothing: a headless service" | The surfaces a person sees; when to draw is `design_workflow.md`'s |
+| `{{TASK_STEPS}}` | "a change to the web app's screens is drawn first, by `design_workflow.md`; a bug's root cause is confirmed from the service logs or the database"; "none" | Each step the kit's skills add to a task here, and where. The surfaces drawn before a change and where a root cause's evidence sits are the usual ones |
 | `{{LABELS}}` | "one `type/…`, one `priority/…`, one `area/…` when one fits" | The repository's own set; the kickstart's taxonomy is the default |
 | `{{COMMENT_BLOCK_BUDGET}}` / `{{DOC_COMMENT_BUDGET}}` / `{{FILE_HEADER_BUDGET}}` | `8` / `20` / `25` | **Derive, don't copy** — `codebase_review.md` § Phase 2 has the procedure. The doc-comment number is the larger of the first two: a doc comment is also an API contract |
 | `{{LINT_TOOL}}` | `ruff`, `eslint` + `prettier`, `golangci-lint`, `clippy` + `rustfmt`, `swiftlint` | One per role |
@@ -294,9 +277,3 @@ Where the template's defaults assume a long-running service, here's how each pro
 ### Monorepo with multiple project types
 
 - Either split AGENTS.md per workspace (each workspace gets its own root) or write a single AGENTS.md with explicit per-workspace sections. Do not mix the rules into one undifferentiated list.
-
----
-
-## When to update the template itself
-
-If you've kickstarted two or more projects with this template and noticed the same paragraph getting hand-edited the same way each time, that paragraph is wrong and the template should be updated. File it on the kit from the task that found it; the kit's own task changes it, and every project made from the template after that starts from the new text — improvements compound across every future project. Conversely, if a section keeps getting deleted on copy, consider whether it belongs in `project_kickstart.md` instead, since the template should be terser than the playbook.
