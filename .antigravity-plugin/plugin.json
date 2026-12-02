@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "lifecycle",
   "displayName": "Lifecycle Kit",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "The lifecycle method's review rounds, close-out and release as skills, a read-only reviewer, and the checks every project on the kit shares.",
   "disabled": false,
   "author": {

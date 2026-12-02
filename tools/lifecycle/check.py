@@ -137,10 +137,12 @@ def _order(kind: str, blocks: list[list[str]]) -> list[str]:
         problems.append("no *For you* block")
     elif names[-1] != "For you":
         after = blocks[names.index("For you") + 2 :]
-        problems.append(
-            "*For you* is not the last block: "
-            + _quote(" ".join(" ".join(block) for block in after))
+        problem = "*For you* is not the last block: " + _quote(
+            " ".join(" ".join(block) for block in after)
         )
+        if len(after) == 1 and len(after[0]) == 1 and after[0][0].endswith("?"):
+            problem += ": put *For you*'s go-ahead as that question, and drop the line after it"
+        problems.append(problem)
     return problems
 
 

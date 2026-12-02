@@ -36,4 +36,4 @@ description: Bring a repository up to what the installed lifecycle kit asks of i
 - *Outside the tree*, a bullet per outside-tree step: what it changes, where, and how it is undone, or that it cannot be;
 - *In the tree*, one line of what the upgrade writes once the answers are in;
 - a D-row per outside-tree step, going ahead or declining, which stops the upgrade with nothing written; per kept guide, an older copy of the kit's, what only it holds filed with `lifecycle gap` or moved into a guide of the repository's own, or a guide of the repository's own, which stays; and per copied file holding an edit the kit never took, where the edit goes and whether the copy takes the kit's text back or is deleted. A kept guide's differences are each said in plain words in its D-row, or, too many for a brief, written to a file in a scratch folder outside the tree, which the D-row names;
-- *For you* last: answer the D-rows, then say "go"; nothing is written before.
+- *For you* last: answer the D-rows, then say "go"; nothing is written before. Where the message must end on a question, that question is *For you*'s go-ahead.

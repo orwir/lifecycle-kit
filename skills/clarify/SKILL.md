@@ -54,7 +54,7 @@ By § The plan round, step 4, each finding's evidence checked first and each fol
 
 ## 5. The Clarify brief
 
-Render it by § Clarify brief's template and § Brief rules, *Reviewed* as `lifecycle plan <N>` prints it from the round's mark.
+Render it by § Clarify brief's template and § Brief rules, *Reviewed* as `lifecycle plan <N>` prints it from the round's mark. Where the message must end on a question, that question is *For you*'s go-ahead.
 
 The issue's link is `gh issue view <N> --json url -q .url`, and each follow-up's title and link `gh issue view <M> --json title,url`, read with `gh issue view <M> --repo <the repository it landed in>` for a kit gap.
 

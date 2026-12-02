@@ -45,7 +45,7 @@ files = [
 ]
 descriptions = ["skills/*/SKILL.md", "agents/*.md"]
 # Raised only by the diff that grows the set past it, which the work round then asks about.
-budget = 92080
+budget = 92327
 
 [review]
 allow = [

@@ -22,6 +22,7 @@ TASK_REVIEW = ROOT / "method" / "task_review.md"
 MACHINERY = ROOT / "method" / "review_machinery.md"
 UPGRADE = ROOT / "skills" / "upgrade" / "SKILL.md"
 HANDBACK = ROOT / "skills" / "handback" / "SKILL.md"
+CLARIFY = ROOT / "skills" / "clarify" / "SKILL.md"
 GAUNTLET = ROOT / "method" / "idea_gauntlet.md"
 LEAD = "**Taken alone** (veto by naming one)"
 ROWS = ("- <what> — <why>.", "- Filed [", "- Not filed: <", "- Watch: <")
@@ -221,6 +222,15 @@ def test_no_word_count_caps_a_brief_and_two_questions_shape_it():
     assert "can the maintainer tell from the brief alone what the change is about" in rules
     assert "make an informed decision?" in rules
     assert "something that decision needs and the maintainer does not already know?" in rules
+
+
+def test_a_question_the_message_ends_on_is_for_yous_go_ahead_where_each_brief_is_written():
+    rules = section(TASK_REVIEW.read_text(encoding="utf-8"), "Brief rules")
+    (rule,) = [line for line in rules.splitlines() if line.startswith("- ***For you* is the last")]
+    assert all(part in rule for part in ("must end on a question", "last sentence", "go-ahead"))
+    for skill in (HANDBACK, CLARIFY, UPGRADE):
+        text = skill.read_text(encoding="utf-8").lower()
+        assert "must end on a question, that question is *for you*'s go-ahead" in text, skill
 
 
 REVIEW_STATUS = (

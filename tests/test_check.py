@@ -56,7 +56,6 @@ def test_a_message_with_no_brief_is_not_checked():
 @pytest.mark.parametrize(
     ("broken", "problem"),
     [
-        (CLARIFY + '\n\nStart implementing: "go"?', "*For you* is not the last block"),
         ("Here is the plan.\n\n" + CLARIFY, "text before the brief's first line"),
         (CLARIFY.replace("· 1 decision", "· a plan"), "the first line ends in no status"),
         (CLARIFY.replace("· 1 decision", "· ready"), "counts no decision(s), and the brief asks 1"),
@@ -82,6 +81,31 @@ def test_a_message_with_no_brief_is_not_checked():
 def test_each_break_of_a_briefs_shape_is_named(broken, problem):
     found = check.brief(broken)
     assert found and any(problem in line for line in found), found
+
+
+ASKED = {
+    "Clarify": CLARIFY.replace('answer D1, then say "go".', 'answer D1, then start with "go"?'),
+    "Hand-back": HANDBACK.replace(
+        'nothing to answer; say "lgtm" to land it.', 'nothing to answer. Land it with "lgtm"?'
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    ("text", "source"), zip(ASKED.values(), (CLARIFY, HANDBACK), strict=True), ids=list(ASKED)
+)
+def test_a_for_you_that_asks_its_go_ahead_as_the_question_passes(text, source):
+    assert text != source and text.endswith('"?')
+    assert check.brief(text) == []
+
+
+def test_a_lone_question_after_for_you_is_named_with_its_fix_and_other_text_without():
+    (asked,) = check.brief(CLARIFY + '\n\nStart implementing: "go"?')
+    assert asked.startswith("*For you* is not the last block")
+    assert asked.endswith("put *For you*'s go-ahead as that question, and drop the line after it")
+    for after in ("\n\nThanks.", "\n\nOne more thing.\n\nReady?", "\n\nReady?\nOr not?"):
+        (other,) = check.brief(CLARIFY + after)
+        assert other.startswith("*For you* is not the last block") and "go-ahead" not in other
 
 
 def test_a_lead_out_of_its_templates_order_is_named_once_and_for_you_apart():
