@@ -38,6 +38,7 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - The capture, release and upgrade skills (#106)
 - The Antigravity adapter: its plugin, its reviewer agent and its hooks (#106)
 - The settings `[review]`, `[gate] targeted`, `[suite]`, `[context]`, `[templates]`, `[guides]` and the lock (#106)
+- `lifecycle board setup`'s exception for `kit-gap` issues, which no repository files since 1.0
 - The reviewer guard's `[review] allow` checks and its PowerShell mode (#106)
 
 ## [0.20.1] — 2026-12-02

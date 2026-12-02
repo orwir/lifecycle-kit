@@ -37,13 +37,12 @@ def issue(number, repo="o/r"):
     return f"https://github.com/{repo}/issues/{number}"
 
 
-def open_issue(number, *labels, body=""):
-    """An open issue as `gh issue list --json id,url,number,labels,body` gives it."""
+def open_issue(number, body=""):
+    """An open issue as `gh issue list --json id,url,number,body` gives it."""
     return {
         "id": f"I{number}",
         "url": issue(number),
         "number": number,
-        "labels": [{"name": label} for label in labels],
         "body": body,
     }
 
@@ -429,16 +428,13 @@ def test_each_card_takes_the_column_its_issue_state_gives(monkeypatch):
         card("C", 6, kind="PullRequest"),
         card("D", 7, repo="o/other"),
         card("E", 3, "Ready"),
-        card("G", 5),  # open, labelled kit-gap, no Status
         card("K", 9, archived=True),  # closed, archived and still listed: left there
     ]
     issues = [
         open_issue(1),
         open_issue(3),
-        open_issue(4, "bug"),  # no card yet
-        open_issue(5, "kit-gap"),
+        open_issue(4),  # no card yet
         open_issue(8),  # reopened: its card was archived in Done
-        open_issue(10, "kit-gap"),  # gets no card
         open_issue(11),  # its card was archived by hand from Ready
     ]
     fake = FakeGh(FOUR, items=items, issues=issues, archived={8: "Done", 11: "Ready"})
@@ -455,7 +451,7 @@ def test_each_card_takes_the_column_its_issue_state_gives(monkeypatch):
         "#1: Backlog",
         "#2: Done",
     ]
-    assert (done.written, done.left) == (5, 3)
+    assert (done.written, done.left) == (5, 2)
 
 
 @pytest.mark.parametrize(
@@ -560,8 +556,7 @@ def test_each_workflow_is_turned_on_or_confirmed_with_its_value(monkeypatch):
     assert done.workflows == [
         'turn on "Item closed" with Status: Done',
         'turn on "Item added to project" with Status: Backlog',
-        'confirm "Auto-add to project" is set to repository o/r and filter '
-        "is:issue is:open -label:kit-gap",
+        'confirm "Auto-add to project" is set to repository o/r and filter is:issue is:open',
         'turn on "Auto-archive items" with is:closed updated:<@today-14d',
     ]
 

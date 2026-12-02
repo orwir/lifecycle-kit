@@ -40,9 +40,6 @@ import subprocess
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
-#: An issue filed in a repository for the kit's maintainer to lift onto the kit, by the
-#: route the kit had before 1.0; no board tracks one.
-LABEL = "kit-gap"
 _FENCE = re.compile(r"^(```|~~~)")
 _STATUS = re.compile(r"^\*\*Status:\*\*\s*(.*?)\s*$")
 
@@ -57,7 +54,7 @@ FRESH = "Todo"
 WORKFLOWS = (
     ("Item closed", "Status: Done"),
     ("Item added to project", "Status: Backlog"),
-    ("Auto-add to project", f"is:issue is:open -label:{LABEL}"),
+    ("Auto-add to project", "is:issue is:open"),
     ("Auto-archive items", "is:closed updated:<@today-14d"),
 )
 #: The board-layout view setup makes; a fresh board's table view, and the name it should take.
@@ -400,12 +397,11 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
     issues = json.loads(
         gh(
             "issue", "list", "--repo", repo["nameWithOwner"], "--state", "open",
-            "--limit", LIMIT, "--json", "id,url,number,labels,body",
+            "--limit", LIMIT, "--json", "id,url,number,body",
         )
     )  # fmt: skip
-    gapped = {i["url"] for i in issues if any(label["name"] == LABEL for label in i["labels"])}
-    open_urls = {i["url"] for i in issues if i["url"] not in gapped}
-    under_way = {i["url"] for i in issues if i["url"] in open_urls and planned(i.get("body"))}
+    open_urls = {i["url"] for i in issues}
+    under_way = {i["url"] for i in issues if planned(i.get("body"))}
     on_board = {item["url"] for item in items}
 
     def column(url: str) -> str:
@@ -419,7 +415,7 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
 
     # An open issue with no card listed is added: a card archived after its close comes
     # back in the column its plan gives, a card archived from another column where it was.
-    missing = [i for i in issues if i["url"] in open_urls and i["url"] not in on_board]
+    missing = [i for i in issues if i["url"] not in on_board]
     unset: list[tuple[str, str, int]] = []  # (column, card, issue) for a card with no Status
     for item in items:
         ours = item["type"] == "Issue" and item["repository"] == repo["nameWithOwner"]
@@ -427,7 +423,7 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
             if item["status"] == "Backlog" and item["url"] in under_way:
                 done.parked.append(item["number"])
             continue
-        if not ours or item["url"] in gapped:
+        if not ours:
             done.left += 1
         else:
             unset.append((column(item["url"]), item["id"], item["number"]))

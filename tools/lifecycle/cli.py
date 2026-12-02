@@ -72,7 +72,7 @@ def _board_setup(args: argparse.Namespace) -> int:
     if done.left:
         print(
             f"left with no Status: {done.left} card(s) the board tracks no column for "
-            f"(a pull request, a draft, a {board.LABEL} issue, another repository's)"
+            "(a pull request, a draft, another repository's)"
         )
     elsewhere = not named or bool(config and config.board_number != done.number)
     if elsewhere:
