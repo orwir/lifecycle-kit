@@ -4,7 +4,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
-## Unreleased
+## [1.0.0] — 2026-12-02
 
 - A task runs by one guide, `task.md`, and fresh clarify, review and complete skills; `task_review.md`, the handback skill and `lifecycle check` go (#105)
 - The kit keeps what its core calls: a repository goes on it with its settings and one line in `AGENTS.md`, and the subcommands, skills, settings, lock, `kit-gap` label and Antigravity adapter nothing calls go (#106)
