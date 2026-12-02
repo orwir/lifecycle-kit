@@ -21,4 +21,4 @@ Of the sections of the kit's `task_review.md` this brief reads, print those this
 
 ## Output
 
-The brief alone, by § Hand-back brief and § Brief rules.
+The brief alone, by § Hand-back brief and § Brief rules: where the message must end on a question, that question is *For you*'s go-ahead.

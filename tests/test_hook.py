@@ -246,6 +246,7 @@ BROKEN_BRIEF = (
 def test_a_turn_that_ends_on_a_broken_brief_is_sent_back_with_its_breaks():
     reason = hook.stop({"last_assistant_message": BROKEN_BRIEF})
     assert reason and "*For you* is not the last block" in reason
+    assert "put *For you*'s go-ahead as that question, and drop the line after it" in reason
     assert "Print the brief again, fixed" in reason
 
 

@@ -8,6 +8,11 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 
 ---
 
+## Unreleased
+
+### Fixed
+- A brief that must end on a question asks it as *For you*'s go-ahead, so it prints once (#103)
+
 ## [0.20.0] — 2026-12-02
 
 ### Added
