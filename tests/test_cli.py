@@ -22,52 +22,28 @@ def test_outside_the_kit_says_so(monkeypatch, capsys, tmp_path):
     assert code == 1 and "not on the kit" in err
 
 
-def test_doctor_prints_each_finding_and_its_details(monkeypatch, capsys, repo, tmp_path):
-    from lifecycle import doctor, guides
+def test_doctor_opens_with_the_release_then_each_finding_and_its_details(monkeypatch, capsys, repo):
+    from lifecycle import kit_version
 
-    guides.upgrade(repo, adopt=True)
-    (tmp_path / "CHANGELOG.md").write_text(
-        "## v1.3.0\n\n### Removed\n- `lifecycle gone`\n", encoding="utf-8"
+    (repo.root / ".lifecycle.toml").write_text(
+        '[branches]\nintegration = "main"\n\n[suite]\ntests = ["tests"]\n', encoding="utf-8"
     )
-    (tmp_path / "UPGRADING.md").write_text("## v1.3.0\n\n- add `x.json`\n", encoding="utf-8")
-    monkeypatch.setattr(doctor, "KIT_ROOT", tmp_path)
-    monkeypatch.setattr(doctor, "kit_version", lambda: "1.3.0")
+    (repo.root / ".lifecycle.lock").write_text("{}\n", encoding="utf-8")
     code, out, _ = run(monkeypatch, capsys, ["doctor"], cwd=repo.root)
-    assert code == 0 and out.startswith("block:") and "\n  - Removed: `lifecycle gone`" in out
+    lines = out.splitlines()
+    assert code == 0 and lines[0] == f"on kit {kit_version()}"
+    assert lines[1].startswith("note: ") and lines[2:] == ["  - [suite]", "  - .lifecycle.lock"]
     code, out, _ = run(monkeypatch, capsys, ["doctor", "--json"], cwd=repo.root)
-    assert code == 0 and "Removed: `lifecycle gone`" in json.loads(out)[0]["details"]
+    assert code == 0 and json.loads(out)[0]["details"] == ["[suite]", ".lifecycle.lock"]
 
 
-def test_doctor_says_nothing_of_a_release_that_asks_nothing(monkeypatch, capsys, repo, tmp_path):
-    from lifecycle import doctor, guides
-
-    guides.upgrade(repo, adopt=True)
-    (tmp_path / "CHANGELOG.md").write_text("## v1.3.0\n\n- a change\n", encoding="utf-8")
-    monkeypatch.setattr(doctor, "KIT_ROOT", tmp_path)
-    monkeypatch.setattr(doctor, "kit_version", lambda: "1.3.0")
-    code, out, _ = run(monkeypatch, capsys, ["doctor"], cwd=repo.root)
-    assert code == 0 and out.startswith("on kit ") and out.endswith(", nothing to do\n")
-
-
-def test_a_first_upgrade_names_each_template_to_port_and_where_to_read_it(
+def test_doctor_on_a_clean_repository_names_the_release_and_nothing_to_do(
     monkeypatch, capsys, repo
 ):
-    code, out, _ = run(monkeypatch, capsys, ["upgrade", "--adopt"], cwd=repo.root)
-    assert code == 0 and out.startswith("kit none -> 1.2.0\n")
-    assert "port agents_template.md -> AGENTS.md, read whole: " in out
+    from lifecycle import kit_version
 
-
-def test_a_first_move_names_what_it_keeps_to_compare(monkeypatch, capsys, repo):
-    (repo.guides_dir / "task_review.md").write_text("our own\n", encoding="utf-8")
-    code, out, _ = run(monkeypatch, capsys, ["upgrade", "--adopt", "--dry-run"], cwd=repo.root)
-    keeps = (
-        "named like the kit's but not its text, to compare with the kit's: "
-        "docs/guides/task_review.md"
-    )
-    assert code == 0 and f"would keep, {keeps}\n" in out and "delete" not in out
-    code, out, _ = run(monkeypatch, capsys, ["upgrade", "--adopt"], cwd=repo.root)
-    assert code == 0 and f"kept, {keeps}\n" in out
-    assert (repo.guides_dir / "task_review.md").is_file()
+    code, out, _ = run(monkeypatch, capsys, ["doctor"], cwd=repo.root)
+    assert code == 0 and out == f"on kit {kit_version()}, nothing to do\n"
 
 
 def test_the_pre_bash_hook_blocks_with_exit_2(monkeypatch, capsys, repo):
@@ -120,90 +96,40 @@ def test_an_unreadable_reviewer_event_still_blocks(monkeypatch, capsys):
     assert code == 2 and "guard failed" in err
 
 
-def test_agy_pre_command_cli_prints_json_and_fails_closed_with_exit_0(monkeypatch, capsys, repo):
-    cwd = str(repo.root)
-    allow_ev = json.dumps({"toolCall": {"args": {"CommandLine": "git diff"}}, "cwd": cwd})
-    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin=allow_ev)
-    assert code == 0 and json.loads(out) == {"decision": "allow"}
-
-    deny_ev = json.dumps({"toolCall": {"args": {"CommandLine": "git stash"}}, "cwd": cwd})
-    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin=deny_ev)
-    data = json.loads(out)
-    assert code == 0 and data["decision"] == "deny" and "BLOCKED for the reviewer" in data["reason"]
-
-    for malformed in ("", "{not json"):
-        code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin=malformed)
-        data = json.loads(out)
-        assert code == 0 and data["decision"] == "deny" and "guard failed" in data["reason"]
-
-    def broken(event):
-        raise RuntimeError("boom")
-
-    monkeypatch.setattr(hook, "agy_pre_command", broken)
-    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin=allow_ev)
-    data = json.loads(out)
-    assert code == 0 and data["decision"] == "deny" and "guard failed" in data["reason"]
-
-
-def test_agy_session_start_cli_prints_json_and_exits_0(monkeypatch, capsys, repo, tmp_path):
-    code, out, _ = run(
-        monkeypatch, capsys, ["hook", "agy-session-start"], stdin=json.dumps({"cwd": str(tmp_path)})
-    )
-    assert code == 0 and json.loads(out) == {}
-
-    event = json.dumps({"cwd": str(repo.root)})
-    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-session-start"], stdin=event)
-    msg = json.loads(out)["injectSteps"][0]["systemMessage"]["systemMessage"]
-    assert code == 0 and "lifecycle upgrade" in msg
-
-    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-session-start"], stdin="{not json")
-    msg = json.loads(out)["injectSteps"][0]["systemMessage"]["systemMessage"]
-    assert code == 0 and "lifecycle kit:" in msg
-
-
-def test_where_names_the_folder_holding_the_reviewer(monkeypatch, capsys):
-    code, out, _ = run(monkeypatch, capsys, ["where"])
+def test_where_names_the_folder_holding_the_reviewer(monkeypatch, capsys, tmp_path):
+    """The install check runs it before the repository has a .lifecycle.toml."""
+    code, out, _ = run(monkeypatch, capsys, ["where"], cwd=tmp_path)
     assert code == 0 and (Path(out.strip()) / "agents" / "reviewer.md").is_file()
 
 
-def test_doctor_json_names_the_fix_of_a_repo_not_on_the_kit(monkeypatch, capsys, repo):
-    code, out, _ = run(monkeypatch, capsys, ["doctor", "--json"], cwd=repo.root)
-    assert code == 0 and json.loads(out)[0]["fix"] == "adopt"
+REMOVED = (
+    ["upgraded"],
+    ["guides", "check"],
+    ["guides", "push", "-F", "x"],
+    ["check"],
+    ["version"],
+    ["method", "task.md"],
+    ["context"],
+    ["upgrade"],
+    ["unreleased", "HEAD"],
+    ["lenses"],
+    ["gap", "--title", "t", "--body-file", "b"],
+    ["plan", "1"],
+    ["tally", "--return", "base: Required: none"],
+    ["home", "--check"],
+    ["suite"],
+    ["hook", "agy-pre-command"],
+    ["hook", "agy-session-start"],
+)
 
 
-def test_upgrade_names_installed_templates_and_leaves_them_off_the_port_list(
-    monkeypatch, capsys, repo
-):
-    from lifecycle import guides
-
-    guides.upgrade(repo, adopt=True)
-    installed = repo.root / ".github" / "pull_request_template.md"
-    installed.parent.mkdir(parents=True)
-    installed.write_text("a\nb\nc\nd\n", encoding="utf-8")
-    (repo.root / "AGENTS.md").write_text("# AGENTS\nours\n", encoding="utf-8")
-    (guides.METHOD / "pr_template.md").write_text("a\nb\nc\nD\n", encoding="utf-8")
-    (guides.METHOD / "agents_template.md").write_text("# AGENTS, new\n", encoding="utf-8")
-    monkeypatch.setattr(guides, "kit_version", lambda: "1.3.0")
-    code, out, _ = run(monkeypatch, capsys, ["upgrade"], cwd=repo.root)
-    assert code == 0 and "replaced with the new template, unchanged since the old: .github/" in out
-    assert "port agents_template.md -> AGENTS.md, by what the template changed:" in out
-    assert "-# AGENTS\n+# AGENTS, new\n" in out and "port pr_template.md" not in out
-
-
-def test_the_move_from_copies_names_what_it_deletes(monkeypatch, capsys, repo):
-    from conftest import copy_era
-
-    copy_era(repo, kit="1.2.0")
-    code, out, _ = run(monkeypatch, capsys, ["upgrade"], cwd=repo.root)
-    assert code == 0 and "deleted the kit's copy in docs/guides: agents_template.md" in out
-
-
-def test_the_removed_subcommands_are_usage_errors(monkeypatch, capsys, repo):
+@pytest.mark.parametrize("argv", REMOVED, ids=[" ".join(argv[:2]) for argv in REMOVED])
+def test_the_removed_subcommands_are_usage_errors(monkeypatch, capsys, repo, argv):
+    """A gate, hook or doc still running one fails at once, naming it."""
     monkeypatch.chdir(repo.root)
-    for argv in (["upgraded"], ["guides", "check"], ["guides", "push", "-F", "x"], ["check"]):
-        with pytest.raises(SystemExit) as exited:
-            cli.main(argv)
-        assert exited.value.code == 2 and "invalid choice" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as exited:
+        cli.main(argv)
+    assert exited.value.code == 2 and "invalid choice" in capsys.readouterr().err
 
 
 def test_output_is_utf8_whatever_the_console_page(tmp_path):
@@ -224,26 +150,7 @@ def test_output_is_utf8_whatever_the_console_page(tmp_path):
     assert result.returncode == 0 and "проект" in result.stdout.decode("utf-8")
 
 
-def test_named_templates_replace_the_defaults_on_the_port_line(monkeypatch, capsys, repo):
-    from conftest import name_templates
-    from lifecycle import guides
-
-    name_templates(repo, '"idea_gauntlet.md" = "AGENTS.md"\n')
-    (guides.METHOD / "idea_gauntlet.md").write_text("# Gauntlet\n", encoding="utf-8")
-    code, out, _ = run(monkeypatch, capsys, ["upgrade", "--adopt"], cwd=repo.root)
-    assert code == 0 and "port idea_gauntlet.md -> AGENTS.md" in out
-    assert "agents_template.md" not in out
-
-
-def test_config_prints_the_templates(monkeypatch, capsys, repo):
-    code, out, _ = run(monkeypatch, capsys, ["config"], cwd=repo.root)
-    templates = json.loads(out)["templates"]
-    assert code == 0 and templates["pr_template.md"] == ".github/pull_request_template.md"
-
-
 def test_doctor_and_session_start_ask_no_remote(monkeypatch, capsys, repo):
-    from lifecycle import guides
-
     started = []
     real = subprocess.Popen
 
@@ -252,28 +159,10 @@ def test_doctor_and_session_start_ask_no_remote(monkeypatch, capsys, repo):
             started.append(args if isinstance(args, str) else " ".join(map(str, args)))
             super().__init__(args, *rest, **kwargs)
 
-    guides.upgrade(repo, adopt=True)
     monkeypatch.setattr(subprocess, "Popen", Recorded)
     assert run(monkeypatch, capsys, ["doctor"], cwd=repo.root)[0] == 0
     hook.session_start({"cwd": str(repo.root)})
     assert [command for command in started if "ls-remote" in command] == []
-
-
-def test_a_dry_run_says_what_it_would_do(monkeypatch, capsys, repo):
-    from conftest import copy_era
-
-    copy_era(repo, kit="1.2.0")
-    code, out, _ = run(monkeypatch, capsys, ["upgrade", "--dry-run"], cwd=repo.root)
-    assert code == 0 and "(dry run)" in out and "would delete the kit's copy" in out
-    assert (repo.guides_dir / "agents_template.md").is_file()
-
-
-def test_an_upgrade_with_nothing_to_change_says_so(monkeypatch, capsys, repo):
-    from lifecycle import guides
-
-    guides.upgrade(repo, adopt=True)
-    code, out, _ = run(monkeypatch, capsys, ["upgrade"], cwd=repo.root)
-    assert code == 0 and out.endswith("nothing to change beyond the lock\n")
 
 
 SETUP_REPO = {

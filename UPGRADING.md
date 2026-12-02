@@ -1,18 +1,17 @@
 # Upgrading
 
-What each kit release asks of every repository on the kit beyond its templates,
-newest first, one step per line, each naming the file it changes. `lifecycle doctor`
-prints the steps a repository owes, oldest release first, and the upgrade skill makes
-them. Every step, released or to come, leaves a repository's accepted ADRs, released
-CHANGELOG sections and frozen records as written whatever files it lists, by the upgrade
-skill's step 5, which names them: a step need not repeat it, and a step's own exception
-holds beside it. The release's `Repositories:` entries in [CHANGELOG.md](CHANGELOG.md)
+What each kit release asks of every repository on the kit, newest first, one step
+per line, each naming the file it changes. A repository's own task makes the steps it
+owes, oldest release first. Every step, released or to come, leaves a repository's
+accepted ADRs, released CHANGELOG sections and frozen records as written whatever files
+it lists: a step need not repeat it, and a step's own exception holds beside it. The release's `Repositories:` entries in [CHANGELOG.md](CHANGELOG.md)
 say in one claim each what its steps do. A task's steps wait under `## Unreleased`
 at the top until a release dates them.
 
 ## Unreleased
 
 - in `AGENTS.md`, `.github/ISSUE_TEMPLATE/*.md` and any tracked permission settings such as `.claude/settings.json`, each link to the kit's `task_review.md` points at `task.md`, its section by what the link is about (§ Terms becomes § Doors; § Developer rules becomes § The plan, or § Acting on a return for a gap or a follow-up; § Work questions becomes § Simplicity first; § Brief rules becomes § The brief; § Return packet becomes § Returns), each mention of the `handback` skill names the review skill, and a rule that lets `lifecycle check` run goes: `git grep -n "task_review\|handback\|lifecycle check"` lists them
+- in `.lifecycle.toml`, the tables and keys the kit no longer reads go (`[review]` with its lenses, `[gate] targeted`, `[suite]`, `[context]`, `[templates]`, `[guides]`, `[branches] protected`), and `lifecycle context` leaves `[gate] commands`; `.lifecycle.lock` is deleted; in `AGENTS.md`, `CONTRIBUTING.md`, the hooks, CI and tracked permission settings such as `.claude/settings.json`, each mention of `lifecycle version`, `method`, `context`, `upgrade`, `unreleased`, `lenses`, `gap`, `plan`, `tally`, `home` or `suite`, of the capture, release or upgrade skill, or of a `kit-gap` issue goes, or names what replaces it (`lifecycle doctor` for the release, `gh issue create --repo orwir/lifecycle-kit` for a gap, `CHANGELOG.md` read at the commit for `unreleased`); `AGENTS.md` keeps one line saying the repository's tasks run by the kit's `task.md` (`git grep -n -E "lifecycle(\.cmd)? (version|method|context|upgrade|unreleased|lenses|gap|plan|tally|home|suite)|(capture|release|upgrade) skill|\.lifecycle\.lock|kit-gap"` lists them).
 
 ## [0.20.0] — 2026-12-02
 

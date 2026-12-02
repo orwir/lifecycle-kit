@@ -18,7 +18,7 @@ A review of any kind starts by reading the open work of the latest review of eve
 
 ## When a review is due
 
-Each kind's guide names its triggers under *When to use*. They are checked, not remembered: at every release prep the project's release checklist goes through them, computing what can be computed — days and releases since the last review of each kind, growth since that review's baseline, bug issues by area since then — and names each trigger that fired. The test suite's are computed by `lifecycle suite` (`codebase_review.md` § When to use). A fired trigger is a proposal to the maintainer, never a review started on its own; when several fire, they run in the order above.
+Each kind's guide names its triggers under *When to use*. They are checked, not remembered: at every release prep the project's release checklist goes through them, computing what can be computed — days and releases since the last review of each kind, growth since that review's baseline, bug issues by area since then — and names each trigger that fired. The test suite's are counted from its lines (`codebase_review.md` § When to use). A fired trigger is a proposal to the maintainer, never a review started on its own; when several fire, they run in the order above.
 
 ## How a review runs
 
@@ -291,7 +291,7 @@ The maintainer picks; the reviewer implements. Every letter-shaped item has a re
 
 An exploitable security finding never enters the working document, an issue or a close-out comment. It goes through the project's private disclosure channel — the one its security policy names — and the document records it as `[REPORTED PRIVATELY]`, with no location or detail, until the fix ships. A review document in a public repository is a public record, and so is every issue it files.
 
-An exploitable finding in the kit itself — anything in the *Scope* of the kit's own policy, [SECURITY.md](../.github/SECURITY.md) — goes by that policy, whichever project's review or task meets it, never by `lifecycle gap`: a gap's issue is public, and the vulnerability is in every repository on the kit.
+An exploitable finding in the kit itself — anything in the *Scope* of the kit's own policy, [SECURITY.md](../.github/SECURITY.md) — goes by that policy, whichever project's review or task meets it, never as a gap's issue: a gap's issue is public, and the vulnerability is in every repository on the kit.
 
 ## Close-out
 
@@ -352,4 +352,4 @@ Before a phase or the review closes:
 
 ## Updating a guide
 
-Two reviews in a row needing the same hand-edit means the guide is wrong: file it with `lifecycle gap` from the review that found it. The rule holds for this file and for every kind's guide.
+Two reviews in a row needing the same hand-edit means the guide is wrong: file it on the kit from the review that found it. The rule holds for this file and for every kind's guide.

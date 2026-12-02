@@ -139,20 +139,14 @@ ideas/
 ├── AGENTS.md        where everything is, and how to capture, kill, graduate and check
 ├── archived.md      one line per killed idea -> its folder in archive/
 ├── graduated.md     one line per graduated idea -> its repo, status and next check
-├── .lifecycle.toml  the kit's settings: integration branch `main`,
-│                    and `ideas_home_template.md` as the template AGENTS.md follows
-├── .lifecycle.lock  the kit release the home last upgraded to, with its template's text
 ├── active/          every idea still in the gauntlet, parked ones included
 │   └── <idea>/
 └── archive/         killed ideas, moved here whole
     └── <YYYY-MM-DD>-<idea>/
 ```
 
-Where the home's agent has a plugin system, the home turns the kit's plugin on as a
-project does (the kit's `docs/guide.md`). Its `.lifecycle.toml` names its one template under
-`[templates]`, `"ideas_home_template.md" = "AGENTS.md"`, and none of a project's. The
-method itself, this guide included, is served from the installed kit, so an upgrade
-asks the home for nothing but a change to that template.
+The method itself, this guide included, is read from the installed kit, never copied
+into the home.
 
 - **Capture:** a new folder in `active/`, with `IDEA.md` from the template below.
 - **Park:** it stays in `active/`; its `IDEA.md` says until when.
@@ -169,14 +163,13 @@ asks the home for nothing but a change to that template.
 The root `AGENTS.md` carries these steps for any agent opened in an idea's folder. A new
 home starts from `ideas_home_template.md`, beside this guide in the kit, adjusted to taste.
 
-**Setting a home up** (agent instructions). The kit's capture skill finds a home, or sets
-one up, before it asks for an idea. Asked to run the gauntlet with no home in reach, find
-it the same way: `lifecycle home --check` names the home the folder is in, or `ideas` in
-the user folder, and the user's global agent instructions may name another. Where there
-is none, offer one where the user chooses, the check naming why a folder cannot be one:
-`lifecycle home <folder>` makes it, with the layout, settings and lock above, in one
-commit. It stays on the machine until `lifecycle home <folder> --github <name>` backs it
-up to a new private GitHub repository, on the user's go-ahead.
+**Setting a home up** (agent instructions). Asked to capture an idea or run the
+gauntlet with no home in reach, look for one: the git repository the folder is in, if
+its `AGENTS.md` is a home's; `ideas` in the user folder; or the one the user's global
+agent instructions name. Where there is none, offer one where the user chooses: a git
+repository with the layout above, its `AGENTS.md` from `ideas_home_template.md`, in one
+commit. It stays on the machine until the user says to back it up to a new private
+GitHub repository.
 
 ## Artifacts
 
@@ -443,8 +436,8 @@ never passed on fewer, or on my own play.
       (at the top of Ready where the project keeps a board); IN list -> first
       issues; the stack choice (the spike's, where there was one) and the
       decisions recorded here -> first ADRs.
-      [game] It has no game variant yet: take what fits, and file with
-      `lifecycle gap` what the project had to work out for itself (the
+      [game] It has no game variant yet: take what fits, and file on
+      the kit what the project had to work out for itself (the
       engine's setup, large assets, store builds).
 - [ ] [hw] A repo anyway (firmware, code, docs), plus docs/hardware/: BOM with
       sources and prices, wiring diagram or labeled photo, build log,
@@ -504,4 +497,4 @@ always a date, so every row still in play comes due.
 ## When to update this file
 
 Same rule as the rest of the set: if two ideas in a row needed the same hand-edit
-to the template, the template is wrong — file it with `lifecycle gap`.
+to the template, the template is wrong — file it on the kit.

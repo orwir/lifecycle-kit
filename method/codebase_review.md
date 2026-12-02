@@ -13,7 +13,7 @@ Run this template when accumulated drift is felt but hard to name — typically 
 
 **Minimum viable review.** When a full pass is too heavy right now, run Phase 0 → Phase 1 → Phase 3 → close-out and skip the rest deliberately: baseline, doc truth-up, the architecture/simplification audit, delta + ledger. That loop catches the highest-value drift; an abandoned full template catches nothing.
 
-**A test-suite review** is Phase 10 run alone: Phase 0, Phase 10 and the close-out, recorded as `docs/reviews/YYYY-MM-test-suite-review.md`, a short review of the code kind (`review_machinery.md` § Phase 0 reads). It is due when `lifecycle suite` prints a `due:` line naming a trigger at release prep: the tests grew well past their size at the last test-suite or code review, and faster than the source; with no review of the suite on record, they pass the top of 10.A's test:source band; a quarter has passed since the last one, or since the first commit where none is on record; or the whole suite ran over the budget the repository sets in `.lifecycle.toml`. The command holds the thresholds, which are starting points to re-derive as reviews record more.
+**A test-suite review** is Phase 10 run alone: Phase 0, Phase 10 and the close-out, recorded as `docs/reviews/YYYY-MM-test-suite-review.md`, a short review of the code kind (`review_machinery.md` § Phase 0 reads). It is due when a trigger fires at release prep: the test lines grew more than 25% since the last test-suite or code review, and faster than the source; with no review of the suite on record, they pass 1.5 times the source's, the top of 10.A's test:source band; 90 days have passed since the last one, or since the first commit where none is on record; or the whole suite ran over the time the repository's `AGENTS.md` sets for it. The thresholds are starting points to re-derive as reviews record more.
 
 ## Stance: Simplicity First
 
@@ -151,7 +151,7 @@ grep -rEn "os\.environ|getenv|os\.getenv" packages apps --include="*.py"
 - **Version string single-source.** Grep for the version string; it should appear in exactly one place. Every reader (deploy workflow, health endpoint, Docker tags) should read from there, not duplicate.
 - **CHANGELOG vs git tags.** Every released tag should have a CHANGELOG section; every CHANGELOG section above the unreleased line should have a tag.
 - **ADR status accuracy.** Each ADR's Status (Proposed / Accepted / Superseded / Deprecated) should match reality. A "Proposed" ADR for a decision shipped six months ago is drift.
-- **Link rot.** Resolve every cross-link in `docs/`. Broken anchors are silent failures. One dead link is not rot: in an ADR once accepted (Accepted, Superseded or Deprecated), a link into a file of the guides folder (`docs/guides/`) named like one in the kit's `method/`, in the folder `lifecycle where` prints, points at a copy of a kit guide an upgrade deleted, which the kit's upgrade skill leaves as written (its step 5). Every other dead link in an ADR is rot, one another upgrade step left included, unless the ADR is a frozen record (below).
+- **Link rot.** Resolve every cross-link in `docs/`. Broken anchors are silent failures. One dead link is not rot: in an ADR once accepted (Accepted, Superseded or Deprecated), a link into a file of the guides folder (`docs/guides/`) named like one in the kit's `method/`, in the folder `lifecycle where` prints, points at a copy of a kit guide an upgrade before the kit's 1.0 deleted, and stays as written. Every other dead link in an ADR is rot, unless the ADR is a frozen record (below).
 - **Module / class docstrings claiming "this calls X" or "used by Y."** Drift candidates — spot-check the high-traffic modules.
 - **Frozen records are exempt.** `docs/reviews/*`, `docs/product/idea.md` and any other record the repository's `AGENTS.md` calls frozen are point-in-time; don't flag them for drift against current code, a dead link included.
 
@@ -460,7 +460,7 @@ find tests -name "*.py" -printf "%s %p\n" | sort -rn | head -10
 pytest --durations=20
 ```
 
-On a repository on the kit, `lifecycle suite` prints the test and source lines and their ratio over the roots its `.lifecycle.toml` names, and their growth since the last review of the suite; `--time` adds the wall time of one whole run.
+`git ls-files <roots> | xargs wc -l` counts the test and source lines over their roots, for their ratio and their growth since the last review of the suite.
 
 Starting heuristics, not derived caps — calibrate per repo the way the comment budget is: test:source 0.8–1.5x for logic-heavy code; parametrize fan-out under ~20% of total count; no single test file over ~800 lines without a clear reason.
 

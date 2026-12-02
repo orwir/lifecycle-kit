@@ -9,14 +9,6 @@ for py in python3 python; do
 done
 echo "lifecycle: needs Python 3.11 or later on PATH" >&2
 # Without Python the reviewer's guard cannot run, so the reviewer's command is refused.
-if [ "$1 $2" = "hook agy-pre-command" ]; then
-  echo '{"decision": "deny", "reason": "BLOCKED for the reviewer: needs Python 3.11 or later on PATH"}'
-  exit 0
-fi
-if [ "$1 $2" = "hook agy-session-start" ]; then
-  echo '{}'
-  exit 0
-fi
 if [ "$1 $2" = "hook pre-bash" ] && grep -q '"agent_type" *: *"lifecycle:reviewer"'; then
   exit 2
 fi

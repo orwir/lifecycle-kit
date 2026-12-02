@@ -8,20 +8,15 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from urllib.parse import urlparse
 
 KIT_ROOT = Path(__file__).resolve().parents[2]
 METHOD = KIT_ROOT / "method"
-_MANIFESTS = (
-    Path(".claude-plugin") / "plugin.json",
-    Path(".antigravity-plugin") / "plugin.json",
-    Path("plugin.json"),
-)
+_MANIFEST = Path(".claude-plugin") / "plugin.json"
 
 
 def _manifest(root: Path) -> Path | None:
-    """First plugin manifest found under ``root``: Claude's, Antigravity's, or root."""
-    return next((root / rel for rel in _MANIFESTS if (root / rel).is_file()), None)
+    """The plugin manifest under ``root``, or None where it has none."""
+    return root / _MANIFEST if (root / _MANIFEST).is_file() else None
 
 
 def _read_manifest(root: Path) -> dict:
@@ -34,14 +29,6 @@ def _read_manifest(root: Path) -> dict:
 def kit_version() -> str:
     """The kit's release, read from the plugin manifest."""
     return _read_manifest(KIT_ROOT)["version"]
-
-
-def kit_repository() -> str:
-    """The kit's ``owner/name`` on GitHub, from the manifest's repository: the prefix a kit
-    issue reference takes outside the kit, where a bare ``#N`` is the repository's own."""
-    repo = _read_manifest(KIT_ROOT)["repository"]
-    url = repo["url"] if isinstance(repo, dict) else repo
-    return urlparse(url).path.strip("/").removesuffix(".git")
 
 
 def is_kit(root: Path) -> bool:

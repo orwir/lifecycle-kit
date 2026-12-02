@@ -3,7 +3,7 @@
 Every idea still being weighed lives here, run through the lifecycle kit's idea
 gauntlet, `idea_gauntlet.md` in the kit's `method/` (in the folder `lifecycle where`
 prints), and `graduated.md` follows every project that left. The kit's guides are not
-copied here: a gap found in one is filed with `lifecycle gap`.
+copied here: a gap found in one is filed on the kit.
 
 ## Layout
 
@@ -22,19 +22,12 @@ copied here: a gap found in one is filed with `lifecycle gap`.
   kept per repo, so here it's shared by every idea and stays behind at graduation.
 - Commit the ideas' files at the end of each working session, and push where the
   home has a remote, so every idea stays backed up. With none, the ideas live only on
-  this machine: `lifecycle home . --github <name>` backs the home up to a new private
-  GitHub repository, on the user's go-ahead. An upgrade's changes are not among the
-  ideas' files: they land by the upgrade's own hand-back and the user's go-ahead.
+  this machine: offer to back the home up to a new private GitHub repository
+  (`gh repo create <name> --private --source . --push`), on the user's go-ahead.
 
 ## Checks
 
-At the start of a session, run `lifecycle doctor --json` (the lifecycle kit's
-command: on the agent's PATH where the kit's plugin is on, otherwise `bin/lifecycle`
-in a checkout of the kit). A finding whose fix is `upgrade`: run the kit's upgrade
-skill first, as its own commit. A `block` whose fix is `adopt` or `update-kit`, or a
-failure of the command: tell the user what it printed.
-
-Then list the `graduated.md` rows whose next check has passed. For each, show the
+At the start of a session, list the `graduated.md` rows whose next check has passed. For each, show the
 bet from its project's `docs/product/vision.md` where that can be read, and its
 sessions: the days with commits in its repo since the last check and since
 graduation, for the user to correct. Then ask the user to call each one: continue,
@@ -43,8 +36,8 @@ says.
 
 ## Capture
 
-Run the kit's capture skill: it asks the user for Phase 0's answers one plain question
-at a time, writes only what they confirm, and takes these steps. Check `archived.md` first: if
+Ask the user for Phase 0's answers one plain question at a time, write only what
+they confirm, and take these steps. Check `archived.md` first: if
 this idea or a close variant was killed, show the line; re-opening needs new facts
 against the logged reason. Then check `active/`: a folder of the same name holds that
 idea, which the user continues or names the new one apart from, and its `IDEA.md` is

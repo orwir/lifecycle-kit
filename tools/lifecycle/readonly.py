@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import re
 import shlex
-from collections.abc import Sequence
 
 GIT_READ = {
     "blame", "cat-file", "describe", "diff", "for-each-ref", "grep", "log", "ls-files",
@@ -37,67 +36,40 @@ FIND_WRITES = {
     "-exec", "-execdir", "-ok", "-okdir", "-delete", "-fprint", "-fprint0", "-fprintf", "-fls",
 }  # fmt: skip
 _SAFE_TARGET = re.compile(r">?[ \t]*(/dev/null|&\d)(?=[\s|;&)]|$)")
-_SAFE_PWSH_TARGET = re.compile(r"[ \t]*(&\d)(?=[\s|;&)]|$)")
 _FD = re.compile(r"(^|\s)\d$")
 _SED_PRINT = re.compile(r"^(\d+|\$)(,(\d+|\$))?p$")
 _ASSIGNMENT = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=")
-_PWSH_UNICODE_QUOTES = "\u2018\u2019\u201a\u201b\u201c\u201d\u201e"
 
 SUBSTITUTION = (
     "the shell would rewrite this before it runs ($VAR, $(...), backticks, <(...), {a,b}): "
     "write the command out literally, with a literal $ or brace inside single quotes"
 )
-BACKSLASH = (
-    "no backslashes outside single quotes in PowerShell: use forward slashes in paths, "
-    "or put a literal backslash inside single quotes"
-)
-PARENTHESIS = (
-    "no unquoted parentheses in PowerShell: write the command out literally, "
-    "with a literal ( inside single quotes"
-)
-UNICODE_QUOTE = "no curly/typographic quotes in PowerShell: use straight ASCII ' or \" quotes"
-COMMENT = (
-    "no unquoted # or PowerShell block comments (<# ... #>): write the command without "
-    "comments, or put a literal # inside quotes"
-)
 HEREDOC = (
-    "no heredocs or PowerShell here-strings (@' / @\"): read a file with your file reader, "
+    "no heredocs: read a file with your file reader, "
     "or an older version with `git show <rev>:<path>`"
 )
 WRITE_REDIRECT = "no redirection into a file: the reviewer writes nothing"
 UNKNOWN = (
     "the reviewer runs only commands that read: git's read commands (including git grep), "
-    "gh issue/pr view, plain readers (cat, head, grep, ls, find without -exec) and the "
-    "repository's own checks in .lifecycle.toml [review] allow. Read files with your file "
-    "reader or read the same thing another way; a refusal is not a finding"
-)
-OPTION_AFTER_ALLOWED = (
-    "an option after a check .lifecycle.toml [review] allow lists: each entry runs as listed, "
-    "with paths after it, never with an added option"
+    "gh issue/pr view, and plain readers (cat, head, grep, ls, find without -exec). "
+    "Read files with your file reader or read the same thing another way; a refusal is "
+    "not a finding"
 )
 
 
-def _scan(command: str, *, pwsh: bool = False) -> tuple[list[str], str | None]:
+def _scan(command: str) -> tuple[list[str], str | None]:
     """Split on unquoted ``|``, ``&&``, ``||``, ``;``, ``&`` and newlines.
 
     Refuses substitutions and heredocs, and drops the redirections that write
     nothing (``2>/dev/null``, ``2>&1``); any other output redirection is refused.
-    In ``pwsh`` mode, also refuses typographic/curly quotes anywhere, backslashes
-    outside single quotes, unquoted ``(``, ``#`` (line or ``<# ... #>`` block
-    comments), ``@'``/``@"`` here-strings, and ``/dev/null`` redirects, and splits
-    on bare ``\\r`` as PowerShell does.
     """
-    if pwsh and any(ch in _PWSH_UNICODE_QUOTES for ch in command):
-        return [], UNICODE_QUOTE
-    separators = "|;&\n\r" if pwsh else "|;&\n"
+    separators = "|;&\n"
     segments, current, quote, i = [], "", None, 0
     while i < len(command):
         char = command[i]
         if quote == "'":
             quote = None if char == "'" else quote
         elif char == "\\":
-            if pwsh:
-                return [], BACKSLASH
             # A backslash-newline is a line continuation: the shell drops both characters.
             joined = next((e for e in ("\n", "\r\n") if command.startswith(e, i + 1)), None)
             current += "" if joined else command[i : i + 2]
@@ -111,17 +83,12 @@ def _scan(command: str, *, pwsh: bool = False) -> tuple[list[str], str | None]:
             quote = char
         elif char == "{":
             return [], SUBSTITUTION
-        elif pwsh and char == "(":
-            return [], PARENTHESIS
-        elif command.startswith("<<", i) or (pwsh and command.startswith(("@'", '@"'), i)):
+        elif command.startswith("<<", i):
             return [], HEREDOC
-        elif pwsh and char == "#":
-            return [], COMMENT
         elif command.startswith(("<(", ">("), i):
             return [], SUBSTITUTION
         elif char == ">" or command.startswith("&>", i):
-            pattern = _SAFE_PWSH_TARGET if pwsh else _SAFE_TARGET
-            safe = pattern.match(command, i + (2 if char == "&" else 1))
+            safe = _SAFE_TARGET.match(command, i + (2 if char == "&" else 1))
             if not safe:
                 return [], WRITE_REDIRECT
             current = _FD.sub(r"\1", current)
@@ -187,10 +154,7 @@ def _gh(args: list[str]) -> bool:
 
 def _reader(name: str, args: list[str]) -> bool:
     if name == "lifecycle":
-        if args[:1] == ["suite"]:
-            # --time, in any spelling argparse takes, runs the test suite, which writes.
-            return all(arg == "--json" for arg in args[1:])
-        return args[:1] in (["config"], ["doctor"], ["method"], ["version"], ["where"])
+        return args[:1] in (["config"], ["doctor"], ["where"])
     if name == "find":
         return not FIND_WRITES.intersection(args)
     if name == "sed":
@@ -209,29 +173,6 @@ def _reader(name: str, args: list[str]) -> bool:
     return name in READERS
 
 
-def _allowed_extra(segment: str, allow: Sequence[str]) -> bool | str:
-    """True for an allow entry word for word, then positional arguments only; the reason
-    when only an option after an entry stands in the way, since an option (``--fix``,
-    ``--output-file``) can make a read-only check write. Entry and command are compared
-    as the words the shell will pass, unquoted and unescaped."""
-    try:
-        words = shlex.split(segment, posix=True)
-    except ValueError:
-        return False
-    refused = False
-    for entry in allow:
-        try:
-            listed = shlex.split(entry, posix=True)
-        except ValueError:
-            continue
-        if not listed or words[: len(listed)] != listed:
-            continue
-        if not any(word.startswith("-") for word in words[len(listed) :]):
-            return True
-        refused = True
-    return OPTION_AFTER_ALLOWED if refused else False
-
-
 def _command_name(word: str) -> str:
     """Lowercase command basename with Windows executable/wrapper suffixes stripped."""
     name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
@@ -241,15 +182,12 @@ def _command_name(word: str) -> str:
     return name
 
 
-def check(command: str, allow: Sequence[str] = (), *, pwsh: bool = False) -> str | None:
+def check(command: str) -> str | None:
     """None when every part of ``command`` only reads; otherwise why it is refused."""
-    segments, reason = _scan(command, pwsh=pwsh)
+    segments, reason = _scan(command)
     if reason:
         return reason
     for segment in segments:
-        allowed = _allowed_extra(segment, allow)
-        if allowed is True:
-            continue
         try:
             words, reason = _words(segment)
         except ValueError:
@@ -267,5 +205,5 @@ def check(command: str, allow: Sequence[str] = (), *, pwsh: bool = False) -> str
             else _reader(name, words[1:])
         )
         if not ok:
-            return allowed or UNKNOWN
+            return UNKNOWN
     return None

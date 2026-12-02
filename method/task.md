@@ -124,7 +124,7 @@ The severities: **Real bug** (the plan or the diff ships a defect) and **Drift**
 - A finding that holds is fixed, at Clarify by folding it into the plan.
 - A dispute, a `Decision pending` and a question the developer cannot settle go by their door: a two-way one is taken and written as a `Taken:` line, `Taken after go:` in the work round, naming the reviewer's option where the pick differs; a one-way one is a D-row.
 - A plan or a diff that does two things that should land apart is a split, which moves the ticket's scope: a D-row, the part split off filed as its own issue where the maintainer picks it.
-- A follow-up is filed as an issue only where a task paid for it: a failure, a rework, or a wrong step followed as written, with its coordinates. A gap in one of the kit's guides passes the same bar and is filed by `lifecycle gap`, for the kit's maintainer. Anything unseen is a `Watch: <the risk> — <its trigger>` line under the plan's *Decisions* and in the commit body, which the comprehensive reviews read.
+- A follow-up is filed as an issue only where a task paid for it: a failure, a rework, or a wrong step followed as written, with its coordinates. A gap in one of the kit's guides passes the same bar, and the kit's maintainer files it on the kit: `gh issue create --repo orwir/lifecycle-kit`. Anything unseen is a `Watch: <the risk> — <its trigger>` line under the plan's *Decisions* and in the commit body, which the comprehensive reviews read.
 - An exploitable finding is fixed in the task or goes by `review_machinery.md` § The private route, and no public record — issue, plan, commit, PR, changelog — carries its location or detail until its fix ships.
 
 ## The brief

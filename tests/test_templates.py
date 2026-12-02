@@ -84,7 +84,7 @@ def test_the_complete_gate_names_the_commands_the_complete_skill_lands_with():
 
 
 # The issue templates: a slot per fact, and a rule kept once, in task.md, for the templates
-# to point at instead of a copy that costs every repository an upgrade to change.
+# to point at instead of a copy each repository would have to keep in step.
 
 
 def read(path):
@@ -101,10 +101,6 @@ def body(path):
     return re.sub(r"<!--.*?-->", "", read(path).split("\n---\n", 1)[1], flags=re.S)
 
 
-def comment(path):
-    return flat(re.search(r"<!--(.*?)-->", read(path), re.S).group(1))
-
-
 def section(text, heading):
     """The text under ``heading`` (`## Context`), to the next heading of its level or above."""
     level = len(heading) - len(heading.lstrip("#"))
@@ -116,60 +112,6 @@ def section(text, heading):
 def hint(text):
     """A plan section's guidance: its text before the first slot line."""
     return text.split("\n- ", 1)[0].strip()
-
-
-def test_a_bug_capture_opens_context_with_its_impact():
-    context = section(body(BUG), "## Context").strip()
-    impact = "**Impact:** <who is affected>, <how often>; <blocks | hinders | annoys>"
-    assert context.splitlines()[0] == impact
-    assert "who or what is affected" not in context
-
-
-def test_a_bug_capture_has_related_before_root_cause():
-    heads = re.findall(r"^## (.+)$", body(BUG), re.M)
-    assert heads == [
-        "Goal",
-        "Context",
-        "Reproduction",
-        "Expected vs actual",
-        "Related",
-        "Root cause",
-        "Plan",
-    ]
-    for path in TEMPLATES:
-        assert section(body(path), "## Related").strip().endswith("| none")
-
-
-def test_only_root_cause_may_be_left_out_of_a_capture():
-    for path in TEMPLATES:
-        assert "delete optional" not in read(path)
-        assert "filled or reading `none`" in comment(path)
-    assert "Root cause, the one section a capture may leave out" in comment(BUG)
-
-
-def test_root_cause_opens_with_its_status_and_the_body_keeps_one_status_line():
-    cause = section(body(BUG), "## Root cause").strip().splitlines()[0]
-    assert cause == (
-        "**Hypothesis:** <the evidence that would confirm it> | "
-        "**Confirmed YYYY-MM-DD:** <the evidence, as coordinates>"
-    )
-    assert body(BUG).count("**Status:**") == 1
-
-
-def test_a_reporter_is_told_how_to_fill_a_slot_and_what_waits_for_clarify():
-    for path in TEMPLATES:
-        assert "Replace each `<…>` with your own words, and of `a | b` keep one" in comment(path)
-        plan = section(read(path), "## Plan")
-        assert plan.strip().startswith("<!-- Written at Clarify")
-    cause = section(read(BUG), "## Root cause")
-    assert cause.strip().startswith("<!-- Left out at capture unless already known")
-
-
-def test_a_departure_opens_with_what_it_amends():
-    for path in TEMPLATES:
-        assert "- <the section or box it amends>: <what changed> — <why>" in section(
-            body(path), "### Departures"
-        )
 
 
 #: Each place that sends a choice taken alone after acceptance to the plan.
@@ -185,32 +127,17 @@ AFTER_GO = [
     ("path", "heading"), AFTER_GO, ids=[f"{p.parent.name}/{p.name}{h}" for p, h in AFTER_GO]
 )
 def test_a_choice_after_go_has_its_own_lead_at_every_site(path, heading):
-    """A site names the lead, or `lifecycle plan`'s kind that writes it (tests/test_plan.py)."""
     text = section(read(path), heading)
-    assert "Taken after go:" in text or "add taken-after-go" in text
+    assert "Taken after go:" in text
 
 
-def test_a_step_with_no_file_has_its_marker_through_to_complete():
-    for path in TEMPLATES:
-        details = section(body(path), "### Technical details")
-        assert "`[STEP]` for a step with no file" in flat(details)
-        assert "- [ ] `[STEP]`" in details
-
-
-def test_a_d_row_names_its_part_in_its_slot():
-    for path in TEMPLATES:
-        assert "- **D1.** (<part> | none) <question>" in section(body(path), "### Decisions")
-    assert re.search(r"^- \*\*Parts a decision can touch:\*\* \S", read(ROOT / "AGENTS.md"), re.M)
-
-
-def test_no_template_sentence_reads_as_plan_content():
+def test_a_plan_opens_with_the_status_board_setup_reads():
     for path in TEMPLATES:
         assert "Added at Clarify" not in read(path)
         assert section(body(path), "## Plan").strip().startswith("**Status:**")
         verification = flat(section(body(path), "### Verification"))
         assert "command to run" not in verification
         assert "commands to run" not in verification
-        assert "a command only beyond the gate the repository's `AGENTS.md` holds" in verification
 
 
 def test_both_templates_share_their_plan_hints_and_point_at_the_rule():
@@ -225,36 +152,22 @@ def test_both_templates_share_their_plan_hints_and_point_at_the_rule():
     assert "hard to undo" not in decisions
 
 
+def test_no_template_brings_back_a_wording_a_past_task_removed():
+    """The bug template's old impact slot and optional sections (9e368b1), and a PR
+    Verification of checkboxes every PR ticks, which carry no proof."""
+    assert "who or what is affected" not in section(body(BUG), "## Context")
+    for path in TEMPLATES:
+        assert "delete optional" not in read(path)
+    pr = re.sub(r"<!--.*?-->", "", read(METHOD / "pr_template.md"), flags=re.S)
+    assert not re.search(r"^\s*- \[[ xX]\]", section(pr, "## Verification"), re.M)
+    assert "checklist" not in flat(section(read(KICKSTART), "### PR template"))
+
+
 def test_a_section_ends_at_the_next_heading_of_its_level_or_above():
     text = "\n## A\n\nfirst\n\n### B\n\nsecond\n\n## C\n\nthird\n"
     assert section(text, "## A") == "\nfirst\n\n### B\n\nsecond\n\n"
     assert section(text, "### B") == "\nsecond\n\n"
     assert section(text, "## C") == "\nthird\n"
-
-
-# The PR template: its Verification asks for the proof a line each, since a checkbox every
-# PR ticks carries none.
-
-PR = METHOD / "pr_template.md"
-
-
-def test_the_pr_template_asks_for_the_proof_and_ticks_no_box():
-    verification = section(re.sub(r"<!--.*?-->", "", read(PR), flags=re.S), "## Verification")
-    assert not re.search(r"^\s*- \[[ xX]\]", verification, re.M)
-    assert re.findall(r"^- ([A-Z][a-z ]+):", verification, re.M) == ["Gate", "Live", "Not run"]
-    gate = "<the tests that fail without the change | no test fails without it: why>"
-    assert gate in verification
-
-
-def test_the_pr_template_says_to_leave_out_a_line_that_does_not_apply():
-    assert "Replace each `<…>` with your own words" in comment(PR)
-    assert "leave out a line that does not apply" in comment(PR)
-
-
-def test_the_kickstart_names_the_pr_verification_by_its_proof():
-    described = flat(section(read(METHOD / "project_kickstart.md"), "### PR template"))
-    assert "checklist" not in described
-    assert "Verification (what ran, what was checked by hand, what was not run)" in described
 
 
 # What CI runs, one pattern per command, whatever pins ruff: the gate runs each too (#45).
@@ -274,8 +187,6 @@ def test_the_kits_gate_runs_what_ci_runs_and_its_push_hook_runs_no_suite():
     for check in CI_CHECKS:
         assert re.search(check, ci), check
         assert [command for command in gate if re.search(check, command)], check
-    # Release prep times the suite as the gate runs it.
-    assert settings["suite"]["command"] in gate
     hook = read(ROOT / ".githooks" / "pre-push").splitlines()
     assert [line for line in hook if "pytest" in line and not line.startswith("#")] == []
 
@@ -302,15 +213,3 @@ def test_no_kit_text_has_the_push_hook_own_the_suite_or_set_the_gate():
         if claim in flat(read(path)).lower()
     ]
     assert found == []
-
-
-def test_the_release_skill_runs_the_gate_on_each_commit_before_its_push():
-    """The release commit, a commit on top and a hotfix's merge went out read by the hook."""
-    skill = read(SKILLS / "release" / "SKILL.md")
-    lines = skill.splitlines()
-    prepare = next(line for line in lines if "**The checklist's prepare steps:**" in line)
-    moved = next(line for line in lines if line.startswith("- *The branch moved*"))
-    hotfix = skill.split("3. **A hotfix branch lands.**", 1)[1].split("4. **", 1)[0]
-    for site in (prepare, moved, hotfix):
-        lowered = flat(site).lower()
-        assert "the gate" in lowered and lowered.index("the gate") < lowered.index("push")

@@ -1,6 +1,6 @@
 <!-- Installs to CONTRIBUTING.md at the repo root. Fill every {{token}}, delete
      sections that don't apply. It holds the steps run as written, by a person or
-     by the lifecycle kit's release skill: setting up, releasing, hotfixing.
+     by an agent: setting up, releasing, hotfixing.
      Everything an assistant applies on every change lives in AGENTS.md. -->
 
 # Contributing — {{PROJECT_NAME}}
@@ -46,8 +46,8 @@ no shortcuts:
    --tags origin` first: the workflow makes the tags on GitHub) to that commit
    (`https://github.com/<owner>/<repo>/compare/v<last>...<sha>`), with the
    readings of every check that runs only before a release, and of
-   `lifecycle unreleased <sha>`, which names each `CHANGELOG.md` entry the
-   commit still holds under an unreleased heading. A correction lands on
+   `CHANGELOG.md` at that commit, which must hold no entry under an
+   unreleased heading. A correction lands on
    `{{INTEGRATION_BRANCH}}`, and the review reads the new head. An entry the
    release commit left unreleased, or a correction or a task landed after it,
    moves into the release's section by one more commit, which deletes a line

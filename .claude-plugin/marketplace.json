@@ -6,7 +6,7 @@
     {
       "name": "lifecycle",
       "source": "./",
-      "description": "Plan and work review rounds, hand-back, close-out and release skills over the lifecycle kit's method and tools."
+      "description": "The clarify, review and complete skills and a read-only reviewer over the lifecycle kit's method and tools."
     }
   ]
 }

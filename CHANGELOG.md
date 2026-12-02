@@ -22,6 +22,11 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - A work reviewer runs at the reviewer definition's level, `xhigh`, as the plan reviewer does (#105)
 - The issue templates' plans open with a Simplicity section of four answers, which takes in `Removes:` (#105)
 - Repositories: links to `task_review.md`, the handback skill and `lifecycle check` rules are repointed or dropped (#105)
+- Plain `lifecycle doctor` opens with the installed release, in place of `lifecycle version` (#106)
+- A gap in a kit guide is filed on the kit with `gh issue create`, in place of `lifecycle gap` (#106)
+- A settings key the kit dropped, or a `.lifecycle.lock`, is read past and named by `lifecycle doctor` (#106)
+- A repository goes on the kit with its settings and one line in `AGENTS.md`, porting no template (#106)
+- Repositories: the dropped settings, the lock and each mention of a removed command or skill go (#106)
 
 ### Removed
 - `task_review.md`, merged into `task.md` (#105)
@@ -29,6 +34,11 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - `lifecycle check` and the Stop hook that held each brief to its template (#105)
 - The work round's run of new tests on a worktree of the base: `[gate] targeted` is read no more (#105)
 - The work reviewer's second pass on a `Real bug`: the gate and its test prove the fix (#105)
+- `lifecycle method`, `context`, `upgrade`, `unreleased`, `lenses`, `gap`, `plan`, `tally`, `home`, `suite`, `version` (#106)
+- The capture, release and upgrade skills (#106)
+- The Antigravity adapter: its plugin, its reviewer agent and its hooks (#106)
+- The settings `[review]`, `[gate] targeted`, `[suite]`, `[context]`, `[templates]`, `[guides]` and the lock (#106)
+- The reviewer guard's `[review] allow` checks and its PowerShell mode (#106)
 
 ## [0.20.1] — 2026-12-02
 

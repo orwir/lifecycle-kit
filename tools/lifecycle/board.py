@@ -35,12 +35,16 @@ setup names renaming "View 1" to Table for the web UI.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
-from . import plan
-from .gap import LABEL
+#: An issue filed in a repository for the kit's maintainer to lift onto the kit, by the
+#: route the kit had before 1.0; no board tracks one.
+LABEL = "kit-gap"
+_FENCE = re.compile(r"^(```|~~~)")
+_STATUS = re.compile(r"^\*\*Status:\*\*\s*(.*?)\s*$")
 
 FIELD = "Status"
 STATUSES = ("Backlog", "Ready", "In Progress", "Done")
@@ -210,8 +214,24 @@ def move(
 
 def planned(body: str | None) -> bool:
     """Whether an issue's ``body`` holds a plan with a status: the issue is past Clarify. A
-    capture made from a template, which carries the heading and its slot, is no plan."""
-    return plan.planned(body)
+    capture made from a template, which carries the heading and its slot, is no plan. The
+    plan is the last ``## Plan`` outside a fenced block, up to the next ``## `` heading."""
+    lines = (body or "").replace("\r\n", "\n").split("\n")
+    fenced, inside = [], False
+    for line in lines:
+        fence = bool(_FENCE.match(line))
+        fenced.append(fence or inside)
+        inside ^= fence
+    starts = [i for i, line in enumerate(lines) if line.rstrip() == "## Plan" and not fenced[i]]
+    if not starts:
+        return False
+    section = []
+    for i in range(starts[-1] + 1, len(lines)):
+        if lines[i].startswith("## ") and not fenced[i]:
+            break
+        section.append(lines[i])
+    status = next((found.group(1) for found in map(_STATUS.match, section) if found), "")
+    return "|" not in status and re.match(r"(?:proposed|accepted)\b", status) is not None
 
 
 def _sent(choice: dict, name: str | None = None) -> dict:

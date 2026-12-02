@@ -26,7 +26,7 @@ jobs:
       - run: python -m pytest tests -q -p no:cacheprovider -n auto
       # A script committed without its executable bit fails here, not silently in a hook.
       - if: runner.os != 'Windows'
-        run: ./bin/lifecycle version && test -x .githooks/pre-push
+        run: ./bin/lifecycle where && test -x .githooks/pre-push
 
   lint:
     runs-on: ubuntu-latest

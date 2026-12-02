@@ -1,6 +1,5 @@
 # The kit's own settings: its tasks run the rounds every repository on the kit runs,
-# reading the installed kit's method/. This checkout's method/ is the canonical one,
-# so it has no lock and never upgrades.
+# reading the installed kit's method/. This checkout's method/ is the canonical one.
 
 [branches]
 # Tasks land on next; a release fast-forwards main, which the marketplace serves (AGENTS.md).
@@ -19,48 +18,4 @@ commands = [
   "ruff format --check tools tests",
   "python -m pytest tests -q -p no:cacheprovider -n auto",
   "claude plugin validate . --strict",
-]
-# {root} is a worktree of the base, {tests} the new tests as pytest node ids under it.
-targeted = "python -m pytest -q -p no:cacheprovider --rootdir {root} {tests}"
-
-[suite]
-# Tool lines, as the test-suite reviews measure the suite against them. No budget yet:
-# the next test-suite or code review sets it from its own `lifecycle suite --time` runs.
-tests = ["tests"]
-source = ["tools"]
-command = "python -m pytest tests -q -p no:cacheprovider -n auto"
-
-[context]
-# What an agent carries on every kit task: the kit's contract, the guide the task skills
-# and the reviewer read, the reviewer, the three task skills, and every skill's and agent's
-# front matter. tests/test_context.py runs `lifecycle context` on it, in the gate and CI.
-files = [
-  "AGENTS.md",
-  "method/task.md",
-  "agents/reviewer.md",
-  "skills/clarify/SKILL.md",
-  "skills/review/SKILL.md",
-  "skills/complete/SKILL.md",
-]
-descriptions = ["skills/*/SKILL.md", "agents/*.md"]
-# Raised only by the diff that grows the set past it: the gate fails over it.
-budget = 36449
-
-[review]
-allow = [
-  "ruff check tools tests",
-  "ruff format --check tools tests",
-  "claude plugin validate . --strict",
-]
-
-[review.lenses.person-facing]
-paths = ["README.md", "docs/"]
-read = ["method/project_kickstart.md, principle 3 and its README.md row — documentation is layered by audience; the README is a front page: what, install, where to find more"]
-
-[review.lenses.model-facing]
-paths = ["skills/", "agents/", "antigravity/agents/", "docs/guide.md", "method/", "UPGRADING.md", "CHANGELOG.md"]
-read = [
-  "AGENTS.md § Releases — an UPGRADING.md step is one line, worded so a repository's agent can make it, and names the file it changes",
-  "AGENTS.md § Rules — skills keep to the portable Agent Skills subset; mechanics live in the tools, words in the skills",
-  "method/task.md — a rule a skill restates keeps its one home in the guide",
 ]

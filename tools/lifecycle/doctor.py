@@ -1,10 +1,9 @@
 """What a repository needs before its next task, cheap enough for every session start.
 
-The method is served live from the installed kit, so a release that changes only guide
-wording, a skill or the tools asks nothing of a repository. One that changes a template it
-follows, or carries an ``UPGRADING.md`` step after its release, owes an upgrade, which the
-next task runs alone before its round. Each finding names its fix. Every check is
-offline: nothing here asks the kit's remote.
+The method is served live from the installed kit, so a release reaches every repository at
+once and asks nothing of one unless it breaks what the repository holds, which its
+``UPGRADING.md`` step says. Each finding names its fix. Every check is offline: nothing
+here asks the kit's remote.
 """
 
 from __future__ import annotations
@@ -14,41 +13,28 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import KIT_ROOT, is_kit, kit_repository, kit_version
-from . import changelog as _changelog
+from . import is_kit, kit_version
 from . import release as _release
 from . import tidy as _tidy
 from .config import Config
-from .guides import followed, owed_templates, read_lock
 
-BLOCK = "block"
 NOTE = "note"
-UPGRADE = "upgrade"
-ADOPT = "adopt"
 UPDATE_KIT = "update-kit"
 REBASE = "rebase"
 TIDY = "tidy"
-CHANGES_SHOWN = 8
-UPGRADE_SKILL = "the upgrade skill (Claude: `/lifecycle:upgrade`, Antigravity: `/upgrade`)"
-IN_THE_TREE = "a task whose edits are in the tree lands before the upgrade"
 UPDATE_COMMAND = (
-    "Claude: `claude plugin marketplace update lifecycle-kit` and "
-    "`claude plugin update lifecycle@lifecycle-kit`, then `/reload-plugins` in a running session; "
-    "Antigravity: `agy plugin install https://github.com/orwir/lifecycle-kit`, or "
-    "`git -C ~/.gemini/config/plugins/lifecycle pull --ff-only` for a cloned install"
+    "`claude plugin marketplace update lifecycle-kit` and "
+    "`claude plugin update lifecycle@lifecycle-kit`, then `/reload-plugins` in a running session"
 )
-#: The changelog's marker for a change every repository makes; its steps are UPGRADING.md's.
-REPOSITORIES = "Repositories: "
-UPGRADE_STEP = "Upgrade"
+#: What a repository's upgrade wrote before 1.0, which nothing reads now.
+LOCK = ".lifecycle.lock"
 
 
 @dataclass(frozen=True)
 class Finding:
     level: str
     message: str
-    #: The remedy: UPGRADE, ADOPT, UPDATE_KIT, REBASE or TIDY, or None when nothing needs doing.
-    #: Whether it stops a round is ``level``'s to say, never the fix's; the review skill
-    #: lets an UPGRADE wait while a task's edits are in the tree.
+    #: The remedy: UPDATE_KIT, REBASE or TIDY, or None when it is the repository's to make.
     fix: str | None = None
     details: tuple[str, ...] = field(default_factory=tuple)
 
@@ -61,54 +47,21 @@ class Finding:
         }
 
 
-def _entries(name: str, after: str, upto: str) -> list[tuple[str, list[_changelog.Entry]]]:
-    """A kit file's releases after ``after`` up to ``upto``, newest first, each entry's
-    ``#N`` naming the kit's issue: these lines are read in other repositories."""
-    repo = kit_repository()
+def _leftovers(config: Config) -> list[Finding]:
+    """The settings keys and the lock 1.0 dropped, which the config reads past: a repository
+    not yet moved onto 1.0 still runs, and is told what to delete."""
+    held = [*config.dropped, *([LOCK] if (config.root / LOCK).is_file() else [])]
+    if not held:
+        return []
     return [
-        (version, [entry._replace(text=_changelog.qualify(entry.text, repo)) for entry in entries])
-        for version, entries in _changelog.sections(KIT_ROOT / name, after, upto)
+        Finding(
+            NOTE,
+            "this repository holds what the kit no longer reads: its own task deletes them, "
+            "by the step in the kit's UPGRADING.md (in the folder `lifecycle where` prints)",
+            None,
+            tuple(held),
+        )
     ]
-
-
-def changes_since(pinned: str, installed: str) -> list[str]:
-    """The kit CHANGELOG's entries for the releases after ``pinned`` up to ``installed``,
-    each opened by its group (``Removed: …``), so none reads as the opposite of its claim.
-
-    A ``Repositories:`` entry is left out: its steps, from ``steps_since``, stand in for it.
-    """
-    return [
-        f"{entry.group}: {entry.text}" if entry.group else entry.text
-        for _, entries in _entries("CHANGELOG.md", pinned, installed)
-        for entry in entries
-        if not entry.text.startswith(REPOSITORIES)
-    ]
-
-
-def steps_since(pinned: str, installed: str) -> list[str]:
-    """``UPGRADING.md``'s steps for the releases after ``pinned`` up to ``installed``: what
-    each asks of every repository beyond its templates, oldest release first,
-    the order they are made in. Each opens ``Upgrade <release>:``, since a step can speak
-    of its release and a first move runs several releases' steps together."""
-    return [
-        f"{UPGRADE_STEP} {version}: {step.text}"
-        for version, steps in reversed(_entries("UPGRADING.md", pinned, installed))
-        for step in steps
-    ]
-
-
-def _required(installed: str) -> tuple[str, ...]:
-    """Every step up to ``installed``: what a first move onto the kit owes, which the
-    upgrade skill reads before the upgrade, since some change the settings it reads."""
-    return tuple(steps_since("0.0.0", installed))
-
-
-def _shown(changes: list[str], required: list[str]) -> tuple[str, ...]:
-    """The lines a session sees: every step, then the changes up to the cap."""
-    room = max(CHANGES_SHOWN - len(required), 0)
-    rest = len(changes) - room
-    more = [f"… and {rest} more in CHANGELOG.md (`lifecycle where`)"] if rest > 0 else []
-    return (*required, *changes[:room], *more)
 
 
 #: The branch the marketplace serves: the kit's default branch, which only a release moves.
@@ -116,8 +69,8 @@ SERVED = "origin/HEAD"
 
 
 def _kit(config: Config, installed: str) -> list[Finding]:
-    """The kit's own repository is the method's home, so it needs no lock. Its rounds
-    run on the installed plugin, though, and its tasks on the integration branch."""
+    """The kit's own repository is the method's home. Its rounds run on the installed
+    plugin, though, and its tasks on the integration branch."""
     return [*_served(config, installed), *_behind(config)]
 
 
@@ -210,51 +163,8 @@ def _same(one: Path, other: Path) -> bool:
 
 def check(config: Config, installed: str | None = None) -> list[Finding]:
     installed = installed or kit_version()
-    found = _kit(config, installed) if is_kit(config.root) else _repository(config, installed)
+    found = [*_leftovers(config), *(_kit(config, installed) if is_kit(config.root) else [])]
     return [*found, *_primary(config, found)]
-
-
-def _repository(config: Config, installed: str) -> list[Finding]:
-    """A repository on the kit: what its lock owes the installed release."""
-    lock = read_lock(config.root)
-    if lock is None:
-        return [
-            Finding(
-                BLOCK,
-                f"not on the kit yet: before the next task, {UPGRADE_SKILL} moves it on. It "
-                "compares each guide "
-                "named like one of the kit's with the kit's, then runs `lifecycle upgrade --adopt`",
-                ADOPT,
-                _required(installed),
-            )
-        ]
-    if _release(lock.kit) > _release(installed):
-        return [
-            Finding(
-                BLOCK,
-                f"this repository is on kit {lock.kit} but the installed kit is {installed}: "
-                f"update the kit before the next task ({UPDATE_COMMAND})",
-                UPDATE_KIT,
-            )
-        ]
-    behind = _release(lock.kit) < _release(installed)
-    steps = steps_since(lock.kit, installed) if behind else []
-    targets = followed(config)
-    templates = [f"template {name} -> {targets[name]}" for name in owed_templates(config, lock)]
-    if not (lock.guides or steps or templates):
-        return []
-    changes = changes_since(lock.kit, installed) if behind else []
-    if lock.guides:
-        message = (
-            f"this repository still holds a copy of the method in {config.guides}: the next "
-            f"task runs {UPGRADE_SKILL} alone first, which deletes the copy; {IN_THE_TREE}"
-        )
-    else:
-        message = (
-            f"kit {installed} asks this repository, on {lock.kit}, for an upgrade: the next "
-            f"task runs {UPGRADE_SKILL} alone first; {IN_THE_TREE}"
-        )
-    return [Finding(BLOCK, message, UPGRADE, _shown(changes, [*steps, *templates]))]
 
 
 def _git(config: Config, *args: str) -> str | None:

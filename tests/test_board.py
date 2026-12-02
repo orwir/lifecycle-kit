@@ -59,6 +59,8 @@ def plan(status):
 PLANNED = plan("accepted 2026-11-24")
 # A capture made from a template in the web UI: the plan's heading, intro and slot.
 CAPTURED = plan("proposed | accepted YYYY-MM-DD")
+# A plan quoted in a fenced block is no plan.
+FENCED = "## Context\n\n```\n## Plan\n\n**Status:** accepted 2026-01-01\n```\n"
 
 
 def view(number, name, layout="BOARD_LAYOUT", columns=("Status",)):
@@ -465,6 +467,8 @@ def test_each_card_takes_the_column_its_issue_state_gives(monkeypatch):
         plan("accepted 2026-11-24 (plan round skipped: no shape; nothing to answer)"),
         PLANNED.replace("\n", "\r\n"),
         PLANNED.replace("\n", "\r\r\n"),
+        FENCED + "\n" + PLANNED,
+        "## Plan\n\nAdded at Clarify.\n\n" + PLANNED,
     ],
 )
 def test_a_plan_with_a_status_is_read_whatever_follows_it_and_whatever_the_line_ends(body):
@@ -482,6 +486,7 @@ def test_a_plan_with_a_status_is_read_whatever_follows_it_and_whatever_the_line_
         "## Context\n\n**Status:** accepted 2026-11-24\n\n## Plan\n\nAdded at Clarify.\n",
         "## Plan\n\nAdded at Clarify.\n\n## Notes\n\n**Status:** accepted 2026-11-24\n",
         "## Plan when picked up\n\n**Status:** accepted 2026-11-24\n",
+        FENCED,
     ],
 )
 def test_no_plan_a_template_s_slot_or_a_status_outside_the_plan_is_no_plan(body):

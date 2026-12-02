@@ -23,7 +23,7 @@ The tree is uncommitted, and the developer's session shares it. Your shell runs 
 - git's read commands (`diff`, `log`, `show`, `status`, `blame`, `grep`, `ls-files`, `rev-parse`; `-C <path>` is fine, `-c` is not);
 - `gh issue view|list`, `gh pr view|diff|list|checks`, `gh run view|list`;
 - `cat`, `head`, `tail`, `grep`, `ls`, `wc`, `diff`, `find` without `-exec` or `-delete`, `sed -n '<lines>p'`;
-- `lifecycle config`, `lifecycle doctor`, `lifecycle where`, and the checks `lifecycle config` lists under `review.allow`.
+- `lifecycle config`, `lifecycle doctor`, `lifecycle where`.
 
 Nothing else: no stash, checkout, test suite, formatter that writes, `--fix`, `gh` write, redirection into a file, or anything the shell rewrites before running it (`$VAR`, `$(...)`, backticks, `{a,b}`). Where the kit's hook fires, it refuses the rest; launched any other way, these rules bind you alone. A refused command is neither a finding nor a reason to stop: read the same thing another way. Never prefix a command with `cd`.
 
