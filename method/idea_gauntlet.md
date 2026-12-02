@@ -134,40 +134,17 @@ project that graduated from it; the host and the name are yours to pick. Each id
 is versioned from its first line, and backed up from the moment you say yes to a copy
 online; its folder never has to carry the final project name.
 
-```
-ideas/
-├── AGENTS.md        where everything is, and how to capture, kill, graduate and check
-├── archived.md      one line per killed idea -> its folder in archive/
-├── graduated.md     one line per graduated idea -> its repo, status and next check
-├── active/          every idea still in the gauntlet, parked ones included
-│   └── <idea>/
-└── archive/         killed ideas, moved here whole
-    └── <YYYY-MM-DD>-<idea>/
-```
-
-The method itself, this guide included, is read from the installed kit, never copied
-into the home.
-
-- **Capture:** a new folder in `active/`, with `IDEA.md` from the template below.
-- **Park:** it stays in `active/`; its `IDEA.md` says until when.
-- **Kill:** the folder moves to `archive/`, prefixed with the date, and gets a line
-  in `archived.md`.
-- **Graduate:** the folder moves out into its own repo under the project's real
-  name (`git subtree split` brings its history along), and gets a line in
-  `graduated.md` with its first check, four weeks out.
-- **Check:** when a graduated project's next check comes due, count its sessions,
-  read them against the bet in its `docs/product/vision.md`, and call it:
-  continue, re-scope, park, done or dead. Its `graduated.md` row records the call
-  (see *The logs*).
-
-The root `AGENTS.md` carries these steps for any agent opened in an idea's folder. A new
-home starts from `ideas_home_template.md`, beside this guide in the kit, adjusted to taste.
+Its root `AGENTS.md`, from `ideas_home_template.md` beside this guide in the kit, adjusted
+to taste, holds the home's layout and how to capture, kill, graduate, check and re-open,
+for any agent opened in it: an idea lives in `active/` until it is killed into
+`archive/` or graduates into its own repo, with a line in `archived.md` or
+`graduated.md`.
 
 **Setting a home up** (agent instructions). Asked to capture an idea or run the
 gauntlet with no home in reach, look for one: the git repository the folder is in, if
 its `AGENTS.md` is a home's; `ideas` in the user folder; or the one the user's global
 agent instructions name. Where there is none, offer one where the user chooses: a git
-repository with the layout above, its `AGENTS.md` from `ideas_home_template.md`, in one
+repository with the template's layout, its `AGENTS.md` from `ideas_home_template.md`, in one
 commit. It stays on the machine until the user says to back it up to a new private
 GitHub repository.
 
@@ -429,19 +406,21 @@ never passed on fewer, or on my own play.
       smaller or elsewhere". The store's lead times (its review, a coming-soon
       period, festival dates) are dates the world sets.
 - [ ] Move this folder out of the ideas home into the project's own repo, under
-      its real name, and put that repo on the kit; add its line
-      to graduated.md, with a next check four weeks out.
-- [ ] [sw] Run the kit's project_kickstart.md (an agent can drive it), seeded
-      from the artifacts: done statement -> v0.1's scope, its issues first
-      (at the top of Ready where the project keeps a board); IN list -> first
-      issues; the stack choice (the spike's, where there was one) and the
-      decisions recorded here -> first ADRs.
-      [game] It has no game variant yet: take what fits, and file on
-      the kit what the project had to work out for itself (the
-      engine's setup, large assets, store builds).
+      its real name; add its line to graduated.md, with a next check four
+      weeks out.
+- [ ] [sw] Run the kit's project_kickstart.md (an agent can drive it); its day
+      zero puts the repo on the kit. Seed it from the artifacts: done
+      statement -> v0.1's scope, its issues first (at the top of Ready where
+      the project keeps a board); IN list -> first issues; the stack choice
+      (the spike's, where there was one) and the decisions recorded here ->
+      first ADRs.
+      [game] It has no game variant yet: take what fits; a gap the project's
+      tasks meet (the engine's setup, large assets, store builds) goes to the
+      kit by task.md § Acting on a return.
 - [ ] [hw] A repo anyway (firmware, code, docs), plus docs/hardware/: BOM with
       sources and prices, wiring diagram or labeled photo, build log,
-      calibration notes.
+      calibration notes. Where no kickstart ran, put the repo on the kit by
+      the kit's docs/guide.md, Put a repository on the kit.
 - [ ] Set Status: GRADUATED with the repo link, then move this file to
       docs/product/idea.md. Frozen from here — the origins artifact, never
       edited again.
@@ -493,8 +472,3 @@ only upkeep left. Its check asks whether it is still in use and whether the
 upkeep stayed within the bet's cost ceiling: it stays done, re-opens as a new bet
 (re-scope, back to `active`), or is dead once nobody uses it. A next check is
 always a date, so every row still in play comes due.
-
-## When to update this file
-
-Same rule as the rest of the set: if two ideas in a row needed the same hand-edit
-to the template, the template is wrong — file it on the kit.

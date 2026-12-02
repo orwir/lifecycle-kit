@@ -58,8 +58,9 @@ archived.md)`, add the line to `archived.md` in the user's words, commit.
    `git push <new repo> graduate-<idea>:main` and `git branch -D graduate-<idea>`.
 2. Here: `git rm -r active/<idea>`, add a line to `graduated.md` with a next check
    four weeks out, commit.
-3. In the new repo: put it on the kit (the kit's `docs/guide.md`, *Put a repository
-   on the kit*) and run the kickstart (gauntlet Phase 4). Last, set `IDEA.md`'s
+3. In the new repo: the rest of gauntlet Phase 4, which puts it on the kit (the kit's
+   `docs/guide.md`, *Put a repository on the kit*), a software repo by the kickstart's
+   day zero. Last, set `IDEA.md`'s
    `Status: GRADUATED` with the repo link and move it to `docs/product/idea.md`,
    frozen from there.
 

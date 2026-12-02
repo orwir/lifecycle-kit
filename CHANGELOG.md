@@ -31,9 +31,13 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - The AGENTS and CONTRIBUTING templates hold a project's own rules and nothing the kit's task or skills already say (#111)
 - The issue templates' Decisions give a `Watch:` line and a kit gap GitHub refused a slot each (#111)
 - The base work reviewer names each code question it asks by its lead in *Verified clean* (#113)
+- The kickstart's day zero writes `AGENTS.md` and puts the repository on the kit, so graduation runs it first (#112)
+- A design round runs inside the task: drawn and approved at Clarify, closed before the work round (#112)
+- A departure from an approved drawing that the build step allows goes on, and is judged at the hand-back (#112)
 
 ### Fixed
 - A kit gap filed from another repository takes no label or card on that repository's board (#110)
+- The complete skill's report names each check a hook said did not run at the commit or the push (#112)
 
 ### Removed
 - `task_review.md`, merged into `task.md` (#105)
@@ -50,6 +54,7 @@ Style: one claim per entry, at most 120 characters before the `(#N)`, what a rep
 - The base work reviewer's One position question, which caught nothing in past reviews or work rounds (#113)
 - The comprehensive reviews' conventions checklists, which restated their sections (#113)
 - The test-suite review's time trigger, which read a time no repository sets since `[suite]` went (#113)
+- The idea gauntlet's own rule for filing a gap in a template, for `task.md`'s (#112)
 
 ## [0.20.1] — 2026-12-02
 

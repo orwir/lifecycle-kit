@@ -9,7 +9,9 @@ Sits downstream of `project_kickstart.md` § *User-facing surface foundation*, w
 the foundation before screen 2 and hands the detail here. Surface-agnostic: applies to any
 surface a human drives — web, desktop GUI, TUI, and even a plain CLI (which has a design
 language too: verb/flag naming, output modes, color-and-symbol scheme, error + exit-code
-shape). Skip only a truly headless service.
+shape). Skip only a truly headless service. A repository names its drawn surfaces among the
+steps its `AGENTS.md` § Task workflow adds to a task, and a change to one runs § *Round* inside
+that task.
 
 ## Principle: the language is built and evolved, not just audited
 
@@ -62,11 +64,32 @@ screen's design file, draws on it, and publishes it for the maintainer to review
 codebase, the tokens and the tracker in reach, so nothing is copied between tools and no
 message is shaped for a reader on the other side. Use it for every change to what a screen
 shows — a new screen, a restructure, a line of copy — because a look agreed in words can still
-look wrong on the screen: the drawing is part of the change's plan and is approved with it. The
+look wrong on the screen: the drawing is approved before anything is built. The
 canvas is rich for web and desktop, thinner for TUI/CLI. A project that came through the
 gauntlet starts with its IA in `docs/product/vision.md`, and sometimes a low-fidelity picture in
 `design/`: its first rounds draw from the IA and bring those files to full fidelity instead of
-drawing beside them. The loop:
+drawing beside them.
+
+**In a task** (`task.md`), the round runs in the task's own steps:
+
+- Prepare, Draw and Review are *Clarify*. The plan links the design file and states in words
+  the page the round draws on, the region it redraws and each open decision, as a D-row, since
+  the plan reviewer cannot open the canvas. Step 3's summary and the case for the design are
+  the Clarify brief: its *You see* links the drawing, and its D-rows are the open decisions.
+  The maintainer's "go" accepts the drawing and the plan together. A correction before "go" is a
+  redraw and the brief rendered again, not a new round.
+- Build is *Implement*, and each entry of its ledger is a departure in the plan, written when
+  it happens. One step 4 allows — a shipped primitive in place of the drawing's near-duplicate,
+  an embellishment dropped that fights the product, or what the platform forces: a control's
+  real metrics, chrome the OS won't allow, copy too long for its space in the real font — is
+  settled by the approved drawing, a strong draft (step 4), so the work goes on and the maintainer judges it at the hand-back beside the
+  closed drawing; one that changes scope or behaviour stops for the maintainer first.
+- Close runs before the work round, so its re-stamp is in the diff the reviewers read and in
+  what the gate checks; the hand-back's *You see* links the closed design file.
+- A change to what a drawn screen shows, a line of copy included, has a plan: its look is a
+  decision, never one obvious change with nothing to decide.
+
+The loop:
 
 1. **Prepare.** Settle what the drawing must respect before anything is drawn: the *fixed*
    functional constraints (fidelity guarantees, platform conventions, the accessibility floor,
@@ -80,15 +103,15 @@ drawing beside them. The loop:
    locale, both themes — plus the foundations behind it (a states/components gallery), from the
    shipped tokens rather than adjectives. What the round adds waits on a page of its own until
    the close, and a note says only what the drawing can't (both below); the case for the design
-   goes in the conversation. Competing variants sit side by side, or behind a toggle set apart
-   from the state parameters (below), until the maintainer picks: a variant among the states
+   goes to the maintainer with the review (step 3), not onto the canvas. Competing variants sit
+   side by side, or behind a toggle set apart from the state parameters (below), until the
+   maintainer picks: a variant among the states
    passes for one. A prototype simulates only what is judged by feel — a timer, a sync, a
    drag — and reaches every other state through a toggle that draws it: a prototype that
    re-implements the app's logic has to be ported again at every close.
-3. **Review.** End the round with a short summary in the conversation: what changed on the
+3. **Review.** End the round with a short summary for the maintainer: what changed on the
    canvas, and each open decision as a question with a recommended answer. The maintainer
-   judges by eye on the canvas, corrects, and approves the drawing with the plan it belongs
-   to, in one approval; nothing is built before it.
+   judges by eye on the canvas, corrects, and approves the drawing; nothing is built before it.
    A picked variant collapses into the screen's one file, and the variants that lost go. Where
    the pick settled a genuine fork — two defensible layouts for one region, two interaction
    models for one action — the file's notes keep one line on the option not taken: what it
@@ -101,7 +124,7 @@ drawing beside them. The loop:
    and let the platform overrule the drawing where it must — a control's real metrics, chrome
    the OS won't allow, copy too long for its space in the real font. The canvas proposes; the
    language disposes. Keep a **ledger** of every place the build departs from the design, and
-   why: the hand-back names each one, and the close is drawn from it.
+   why: the maintainer reads each one beside the closed drawing, and the close is drawn from it.
 5. **Codify.** Fold the surviving deltas (a new token, a new pattern) back into
    `design_language.md` so the next screen inherits them — never let a screen carry private
    styling the reference doesn't know about. That codification is what keeps moment 2 from
@@ -109,7 +132,7 @@ drawing beside them. The loop:
    shipped screen naming the design file that draws it and the source files that decide what
    it draws. Two checks over that table are worth a test: every shipped screen has a row, so
    a screen cannot ship undrawn, and no two rows claim the same screen.
-6. **Close.** Before the hand-back, bring the design file to the code the change will ship:
+6. **Close.** Before the change is judged, bring the design file to the code the change will ship:
    redraw each delta from the ledger, collapse each decided fork to its line in the notes,
    move what the round added to its surface's page, fold in or delete every other file the
    round made (a spec for work still open stays until it ships), cut the notes back to what a
@@ -136,12 +159,13 @@ code, so nothing on the codebase side sees that. Three rules keep the window hon
   ahead: it vouches only for the screen's own file, and the round's additions wait on their page
   until its close.
 
-**Close before the hand-back, and let the gate hold it.** The maintainer approved the drawing
-with the plan, and at the hand-back judges the code and the closed design file together, so the
+**Close before the change is judged, and let the gate hold it.** The maintainer approved the
+drawing before the build, and judges the code and the closed design file together, so the
 file is drawn from the code the change will ship, with the ledger only a guide to it. A
 correction to what the screen shows re-opens the close before the change lands, whether or not
-it moves the code the pairing hashes: copy kept in a catalog moves no stamp. A check on every
-push and change request names each pairing whose code that change moved since its stamp. The
+it moves the code the pairing hashes: copy kept in a catalog moves no stamp. A check the
+repository puts in its gate (`[gate] commands`) and its CI names each pairing whose code the
+change moved since its stamp. The
 same close re-stamps a screen whose code moved without changing what it shows — nothing to
 redraw — so no stale pairing waits for a release.
 
@@ -210,8 +234,8 @@ that have fallen behind the code, and the reading is free and repeatable. Stamp 
 its own design file closes, never in bulk, and only if its sources haven't moved since the
 close was drawn: a bulk stamp marks screens nobody closed as current. A design file that draws
 several screens closes for all of them at once. Without a stamp, drift is discovered by audit —
-which is to say, long after the cheapest moment to fix it. Gate each change on the pairings
-it moved, and the whole table at the release. The change that moved a screen closes it, which
+which is to say, long after the cheapest moment to fix it. The gate checks the pairings each
+change moved, and the release the whole table. The change that moved a screen closes it, which
 is a bare re-stamp when the look did not change, so the gate spends a redraw only where the
 design moved, and a pairing someone else left stale blocks a change only through code the
 two share.
@@ -282,17 +306,3 @@ the periodic evolution.
 reference — that's a direct conformance fix (or a `ux_review` Phase 4 finding), not a rebuild of
 the language. A pass reviews a reasonably stable target; don't run one in the middle of an active
 redesign of the same surface.
-
-## The doc map
-
-| Doc                          | Answers                                                         | Cadence                               |
-| ---------------------------- | -------------------------------------------------------------- | ------------------------------------- |
-| `design_workflow.md` (this)  | *When and how* does design happen?                             | Read at founding; re-read at each trigger |
-| `design_language.md`         | *What* is the resolved system — tokens, components, patterns?  | Living; updated on every round and pass   |
-| `design_review.md`           | The runnable *pass* that establishes/evolves the language      | Run on a trigger                      |
-| `ux_review.md`               | Do the *journeys* work — friction, bloat, usability?           | Per minor release / quarterly         |
-| `ia_review.md`               | Is the *information* in the right place, for whose decision?   | Before a redesign or opening to strangers |
-
-`design_language.md` is **this project's own** artifact (its real tokens); the other four are
-reusable templates. Keep the same shape for a TUI or a desktop app — the tokens differ, the
-lifecycle doesn't.

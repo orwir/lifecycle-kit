@@ -48,6 +48,7 @@ project/
 ├── .pre-commit-config.yaml     # or equivalent (husky, lefthook, …)
 ├── Dockerfile
 ├── docker-compose.yml
+├── AGENTS.md                   # the rules every assistant reads (*AI agent instructions*)
 ├── README.md                   # front page — what, install, links on
 ├── CHANGELOG.md                # release history
 ├── CONTRIBUTING.md             # setting up, releasing, hotfixing
@@ -154,14 +155,14 @@ For non-service projects, the equivalent is a `--version` flag (CLI), an About d
 
 One long-lived branch, `main`, and two events kept apart: a task **lands** on `main`, and nothing deploys; a **release** is a version-bump commit on `main`, reviewed, then shipped by the release workflow, which creates the tag `v<version>`. Short-lived branches come off `main` and go back into it.
 
-- **`main`** — the default branch on GitHub, where every task lands, and the record of every release: its tags are what shipped, and after `git fetch --tags` (the release workflow makes the tags on GitHub), `git log $(git describe --tags --abbrev=0)..main` is what has not. **The same lint + test gate as CI runs locally before any push lands** — the gate the task workflow runs, or the pre-push hook where people push to the integration branch by hand — so it is safe to commit directly here; CI re-runs on every push to `main` and on PRs as a backstop.
+- **`main`** — the default branch on GitHub, where every task lands, and the record of every release: its tags are what shipped, and after `git fetch --tags` (the release workflow makes the tags on GitHub), `git log $(git describe --tags --abbrev=0)..main` is what has not. It is safe to commit directly here because the gate runs what CI runs before any push lands (*Day-zero guardrails*), and CI re-runs on every push to `main` and on PRs as a backstop.
 - **feature branches** — optional, branched from `main`, named by the AGENTS template's prefixes. Used only when the change warrants them (see below).
 - **hotfix branches** — `hotfix/<name>`, cut from the last release's tag when a production fix cannot wait for what `main` holds (*Release process*).
 - **Commit messages** — [Conventional Commits](https://www.conventionalcommits.org/), whose conventions the AGENTS template states: squash-merge titles inherit their quality from them.
 
 ### Pick the flow that matches the situation
 
-Your default flow depends on team size and the nature of the work. For a **solo developer (especially one working through AI assistants)**, most work should land on `main` directly — the PR ceremony is pure overhead when there's nobody else to review and the same gate as CI already runs locally before each push: lint, the tests and any coverage floor. For a **team or open-source project**, feature branches become the default because the PR *is* the review surface.
+Your default flow depends on team size and the nature of the work. For a **solo developer (especially one working through AI assistants)**, most work should land on `main` directly — the PR ceremony is pure overhead when there's nobody else to review and the gate already runs what CI runs before each push. For a **team or open-source project**, feature branches become the default because the PR *is* the review surface.
 
 Either way, feature branches remain the right call for specific kinds of work, and automating them brings the cost down to near zero.
 
@@ -176,7 +177,7 @@ git pull
 git push
 ```
 
-The gate runs the identical lint, format-check, and test commands (with any coverage floor the testing profile keeps) that CI runs, on the tree before it is pushed: the kit's skills run it before the work round, before they land, and again on a tree rebased when a push is refused. So every push the skills make has already cleared the CI gate locally, and the pre-push hook keeps the fast checks rather than running the suite a second time on the tree the gate just read; where people push to the integration branch by hand, the hook runs the suite too. CI itself re-runs on the push, and the kit's complete skill waits on that run and holds the task when it fails: CI alone reads a clean checkout on a fresh resolve, which catches the dependency breaks every local run passes. A push ships nothing: a release goes out only through the release workflow, dispatched on a reviewed commit (*Release process*). Broken commits on `main` are a fix-forward or `git revert` problem, not a crisis — nothing is deployed.
+Every push the kit's skills make has cleared the gate on its tree first, and the hooks keep the fast checks (*Pre-commit: local == CI*). CI re-runs on the push, and the kit's complete skill waits on that run and holds the task when it fails: CI alone reads a clean checkout on a fresh resolve, which catches the dependency breaks every local run passes. A push ships nothing: a release goes out only through the release workflow, dispatched on a reviewed commit (*Release process*). Broken commits on `main` are a fix-forward or `git revert` problem, not a crisis — nothing is deployed.
 
 The gate is the mechanical check; the read is the review rounds of `task.md` (beside this playbook in the kit), by reviewers with no author context: the plan before any code, and the work before the maintainer reads it.
 
@@ -190,7 +191,7 @@ Use a branch when the change is:
 - Something you want to **review as a diff** before merging
 - Something that benefits from a **PR description as a mini-changelog**
 
-When those apply, automate the flow end to end: AI assistants can drive it whole, in about thirty seconds per feature. The kit's complete skill runs it: the PR, the merge once every check passed, and the merged branch deleted on both ends, since a branch listed by `git branch` is either active work or it shouldn't exist.
+When those apply, automate the flow end to end: AI assistants can drive it whole, in about thirty seconds per feature. The kit's complete skill runs it: the PR, the merge once every check passed, and the merged branch deleted wherever nothing on it is lost, since a branch listed by `git branch` is either active work or it shouldn't exist.
 
 ### Team / open-source flow
 
@@ -210,11 +211,9 @@ Until then, a release as an event of its own costs one dispatch and buys a batch
 
 ## Release process
 
-Codify release as steps anyone on the team could execute, not "the maintainer knows how". The lifecycle kit's release skill holds the steps, and `CONTRIBUTING.md` § Releasing what is this repository's own: the version's home, the checks before the bump, the release workflow and the verification.
+Codify release as steps anyone on the team could execute, not "the maintainer knows how". The lifecycle kit's release skill holds the steps, the hotfix variant included, and `CONTRIBUTING.md` § Releasing what is this repository's own: the version's home, the checks before the bump, the release workflow and the verification.
 
-Use [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`, picked by what landed since the last tag.
-
-The steps, the hotfix variant included, are the kit's release skill; the CONTRIBUTING template's § Releasing is what a repository fills in for its own build and deploy. Why it runs that way:
+Use [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`, picked by what landed since the last tag. Why the release runs as it does:
 
 - **Plan by Ready's order, ship what has landed.** On a board, triage moves an issue from `Backlog` to `Ready`, in order, and the top card is next; without one, the open issues are the plan (*Project board*). A release ships whatever has landed since the last one, with no list of its own to keep. Where a release's scope is fixed outside the project, a milestone holds it (*GitHub tracking setup*, *Milestones*).
 - **The release is a reviewed commit.** The version bump and the dated CHANGELOG land on `main` like any other commit, and the review reads the compare link from the last tag to that commit. A correction lands on `main`, and the review reads the new head, its CHANGELOG entries moved into the release's section by one more commit, so none ships still saying it waits.
@@ -397,22 +396,9 @@ Applies to any surface a human drives — web, desktop GUI, terminal UI — and 
 
 **Set the foundation before you build screen 2.** Conventions cascade; screens don't. Deciding the tokens and the canonical patterns up front costs an afternoon and propagates for free; retrofitting consistency across a dozen screens later costs a dozen times more.
 
-In order:
+The design language has a lifecycle, not just a document, and `design_workflow.md` (beside this playbook in the kit) holds it: its § *Found* sets the framework, the tokens, a one-page `docs/guides/design_language.md` and the `AGENTS.md` rule that every UI edit conforms to it; its § *Round* draws every change to what a screen shows on a canvas, approved before the code, and pairs each screen with its one design file.
 
-1. **Pick the framework + a component/widget vocabulary** so you inherit accessible, themeable primitives instead of hand-rolling them (record the choice in an ADR). Web → a CSS/component library; desktop → a widget toolkit (Qt, Tauri, …); TUI → Textual / Bubble Tea / ratatui; CLI → an arg parser + an output/formatting helper.
-2. **Set the tokens once, centrally**, so a change cascades. What "tokens" are depends on the surface:
-   - *Web / desktop / TUI:* two font families at most (one UI, one mono for ids/numerics), semantic color tokens only (no raw hex), light + dark from day one, one spacing rhythm — in a theme/config file.
-   - *Plain CLI:* consistent verb/flag naming, a small fixed set of output modes (human · `--json` · `--quiet`), one color-and-symbol scheme, a uniform error + exit-code convention.
-3. **Don't build a design system.** At a handful of screens and one maintainer, a token package / Storybook / style crate costs more than it returns. Treat your stylesheet (or output helpers) as the de-facto system and write a one-page **design-language reference**: the component/output inventory, how each kind of data is rendered (ids, timestamps, money, counts), and the one canonical pattern per job (destructive confirm, empty state, pagination/scrolling, status indicator). Revisit only when the screen count doubles or a second surface appears.
-4. **Enforce it in the agent contract, not just the doc.** Add a rule to `AGENTS.md` that *any* UI edit conforms to the reference — reuse what ships, don't introduce a parallel variant. A doc is advisory to a model; a first-read MUST-rule holds the line. The only hard guarantee is a lint, usually over-engineering at this size.
-5. **Design every change to what a screen shows on a canvas** the assistant draws in the same session as the code (any canvas it can draw on and publish from; richest for web and desktop, thinner for TUI/CLI). The maintainer approves the drawing before code, and the build treats it as a strong draft, not a spec (reconcile invented data/backend assumptions, reuse your shipped primitives over its near-duplicates, drop embellishments).
-   - A line of copy is drawn too: a look agreed in words can still look wrong, so the drawing is approved with the change's plan. A change that leaves the look alone goes straight to the code.
-   - Where the canvas keeps a file per screen, **pair them in one table** — a row per shipped screen naming its design file and the sources that decide what it draws — and hold it with a test: every screen has a row, and no two rows claim the same screen. It costs a line at screen 2, and it is what stops a change to one screen becoming a second design file for it (`design_workflow.md` § *Round*).
-   - **Arrange the canvas by surface from the first round** — a page per screen with its states grouped by the region they change, one for the foundations, one for the round that's open — and keep its notes to what a reader would otherwise get wrong. History stays in the canvas's versions and the tracker, so the layout never grows a row per round (`design_workflow.md` § *Round*).
-
-The design language has a lifecycle, not just a document. Keep `design_workflow.md` (the *how* — found the foundation before screen 2, codify every design round back into it, evolve it on a trigger) alongside `docs/guides/design_language.md` (the *what* — the resolved tokens, components, and patterns). The same shape applies to a Textual/ratatui TUI or a Qt/Tauri desktop app.
-
-Once shipped, the surface gets audited periodically against this foundation by three complementary passes: `ia_review.md` settles the structure (which screens and messages exist, what each shows, where each fact lives), `ux_review.md` walks the journeys for friction and bloat, and `design_review.md` — the runnable pass `design_workflow.md` triggers — establishes or evolves the visual system itself when the surface has outgrown the foundation set here.
+Once shipped, the surface is audited by three passes: `ia_review.md` settles the structure (which screens and messages exist, what each shows, where each fact lives), `ux_review.md` walks the journeys for friction and bloat, and `design_review.md`, on a trigger `design_workflow.md` names, evolves the visual system itself.
 
 ---
 
@@ -474,9 +460,7 @@ When users read more than one language, translate the user-facing layers, the fr
 
 Documentation drift is the single most common way a well-organized project turns into an unreadable one. The cure is a rule, not discipline: **every code change that makes an existing doc wrong updates that doc in the same commit.** Deferred doc updates rot; a doc that lies is worse than a doc that's missing.
 
-Write the mapping down where it's read on every change: `AGENTS.md`. The template (`agents_template.md`) ships the standard **change → required doc** table pre-filled — that copy is the operative one; extend it there, not here. The shape, compressed: new env var → `.env.example` + the user doc (the README, or the guide once split, with its twins); new component or changed data flow → `docs/architecture/architecture.md`; non-obvious decision → new ADR; any user-visible change → `CHANGELOG.md`; a process change → `AGENTS.md`, or `CONTRIBUTING.md` for setup and releasing, and a pattern reusable across projects is filed on the kit.
-
-What to verify before a task is called done is the AGENTS template's Definition of Done, its docs item; a reusable *pattern* a task paid for is filed on the kit by `task.md` § Acting on a return, so future projects inherit it.
+Write the mapping down where it's read on every change: `AGENTS.md`. The template (`agents_template.md`) ships the standard **change → required doc** table pre-filled, and its Definition of Done's docs item says what to verify before a task is called done — that copy is the operative one; extend it there, not here. A gap a task paid for in this playbook or the templates is filed on the kit by `task.md` § Acting on a return, so future projects inherit the fix.
 
 ### AI agent instructions
 
@@ -489,26 +473,9 @@ If you use AI assistants to write code (Claude Code, Antigravity, Codex, Cursor,
 
 **Pattern:** put the canonical rules in `AGENTS.md` at the repo root, and nothing beside it. Claude Code reads `AGENTS.md` only while no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` sits in the working directory or above it — any one of them switches it to `CLAUDE.md` only — so don't add one. Claude-only additions go in `.claude/rules/`, which loads alongside `AGENTS.md`. Antigravity reads `AGENTS.md` and `GEMINI.md` cumulatively, so keep canonical rules in `AGENTS.md` alone rather than duplicating them into `GEMINI.md`. A session that can't read `AGENTS.md` directly (an older Claude Code, or its built-in AGENTS.md plugin turned off) needs a one-line `CLAUDE.md` containing `@AGENTS.md`. Tool support shifts quarterly — when adopting a new assistant, check its current docs for which file it reads.
 
-**What belongs in the rules file** (keep it under ~200 lines — longer files get ignored by humans and models alike):
+**Starting point:** `agents_template.md` (beside this playbook in the kit) is a copy-and-fill skeleton with the cross-project essence of the rules pre-filled, and it says what belongs in the file, what goes elsewhere, and how long the file stays. Drop it in as your new repo's `AGENTS.md`, replace the `{{placeholders}}`, and prune the project-type-specific lines. The rules file is an operating contract; the rationale lives in this playbook and the ADRs.
 
-- Branching model and commit conventions
-- Code layout rule (transport vs logic split; what can import what)
-- Testing expectation (the testing profile's ADR: coverage, layout, harness; what a test is written for)
-- Versioning rule (where the version string lives; don't duplicate)
-- Documentation sync rule (change → required doc mapping; the Definition of Done)
-- Security rules (secrets, non-root containers, least-privilege workflows)
-- A "What NOT to do" section for the most common violations
-- Pointers to `CONTRIBUTING.md` and this playbook for detail
-
-**What to leave out:** long prose, justifications, history. The rules file is an operating contract; the rationale lives in this playbook and the ADRs.
-
-**Starting point:** `agents_template.md` (beside this playbook in the kit) is a copy-and-fill skeleton with the cross-project essence of these rules pre-filled. Drop it in as your new repo's `AGENTS.md`, replace the `{{placeholders}}`, prune the project-type-specific lines, and you have a working operating contract in ten minutes.
-
-**The lifecycle kit carries the mechanics.** The method these guides describe ships with its machinery as the lifecycle kit (`orwir/lifecycle-kit`): the guides are served from the installed kit, never copied; the `lifecycle` command moves board cards into a column in the order given, at its top or after a card already there, waits on CI, merges a pull request, ships a reviewed commit through the release workflow and watches the run, and says what a repository needs before its next task; the kit's clarify, review and complete skills run a task for any agent that loads Agent Skills. A new project turns it on at day zero:
-
-- `.lifecycle.toml` at the root names its integration branch, its board where it keeps one, the gate's commands (everything CI runs on the tree: lint, format, any type check, the suite and any coverage floor, never the hooks' subset), and its release workflow — the structured values the skills read. Everything else they need stays in `AGENTS.md`.
-- One line in `AGENTS.md` says the repository's tasks run by the kit's `task.md`; the templates beside this playbook are copied by hand where the repository wants them.
-- The agent's adapter: for Claude Code, the kit's marketplace and plugin turned on in the committed `.claude/settings.json`; for any other agent, a clone of the kit on PATH, by the kit's `docs/guide.md` (*Put a repository on the kit*).
+**The lifecycle kit carries the mechanics.** The method these guides describe ships with its machinery as the lifecycle kit (`orwir/lifecycle-kit`): the guides are served from the installed kit, never copied, and its skills and `lifecycle` command run each task. A new project goes on the kit at day zero, once its CI and gate exist (*Day-zero checklist*), by the kit's `docs/guide.md` § Put a repository on the kit: the agent's adapter, the settings in `.lifecycle.toml`, and one line in `AGENTS.md`.
 
 ---
 
@@ -540,7 +507,7 @@ A board earns its cost where the open issues outnumber what the maintainer holds
 
 Use GitHub Projects v2 with a Status field, standardized at four columns: `Backlog → Ready → In Progress → Done`. Backlog = captured, not triaged; Ready = triaged and ordered, the top card next, so its order is the plan; In Progress = actively worked; Done = closed, landed or not planned. Review state lives on the PR itself, not the board — a separate `In Review` column just goes stale. No custom fields by default: a field nobody sets is noise on every card.
 
-`lifecycle board setup` makes a board in one pass, or fixes one in place: it writes the four Status options, keeping each existing option's id, links the repository and adds its open issues, and makes a view named Board whose columns are the four where no board-layout view takes its columns from Status, since a new board holds only a table view, "View 1". It then names each built-in workflow to turn on or to confirm in the web UI, since no API creates or turns on a workflow, or reads its value, and the renaming of "View 1" to Table, since no API renames a view. An open issue goes in Backlog, or in In Progress once its plan has a status (*Issue templates*), since the status is written after the card moves there: a board set up mid-task shows the work under way. A card that already holds a Status keeps it, save one archived in Done whose issue is open again, which takes that issue's column; one left in Backlog under a plan with a status is listed with the move to make, the maintainer's call. Keep these on:
+`lifecycle board setup` makes a board in one pass, or fixes one in place, its columns, its Board view and its open issues included, and names each built-in workflow to turn on in the web UI, since no API turns one on. Keep these on:
 
 - **Item closed → Done**, so an issue closed outside a task (as not planned, by a hotfix's `Closes #N`) leaves Backlog too.
 - **Item added to project → Backlog**, and **Auto-add to project** with `is:issue is:open`, so no card sits in "No Status", which hides it from board views. Auto-add is not retroactive: setup adds the open issues once.
@@ -548,20 +515,17 @@ Use GitHub Projects v2 with a Status field, standardized at four columns: `Backl
 
 Status options replaced without their ids, in the UI or through the API, clear every card's Status and empty each workflow that set one; setup never does that. A public repository's board goes public once it has been triaged.
 
-If you're working with an AI coding assistant, give it explicit ownership of the transitions it's well-positioned to make: **Backlog** when it creates an issue on your behalf, **In Progress** as the first step when it picks one up (before any code reading or planning), **Done**, at the top, as part of the same close-out batch that closes the issue. Moving `Backlog → Ready`, and the order within Ready, stay the maintainer's triage call; on that explicit call the assistant makes the moves with `lifecycle board <N>... Ready`, which places the cards in the order given at the top of Ready, or right after a card already there with `--after <M>`, and never card after card at the top, which reverses the order. Codify this in your `AGENTS.md` so the rule survives across sessions. The board lies if the assistant writes code while the issue still says Backlog.
+The kit's skills make the moves an assistant is placed to make: **Backlog** when it files an issue, **In Progress** when it picks one up, before any code, and **Done**, at the top, when it closes one. Moving `Backlog → Ready`, and the order within Ready, stay the maintainer's triage call, which `AGENTS.md` § Task workflow states with the command that keeps the order. The board lies if the assistant writes code while the issue still says Backlog.
 
 ### Issue templates
 
-Two markdown templates in `.github/ISSUE_TEMPLATE/`:
-
-- **`bug.md`** — at capture: Goal, Context opening with the bug's impact, Reproduction, Expected vs actual, Related, and Root cause once known. At *Clarify*: the root cause confirmed or kept a hypothesis, and the Plan.
-- **`task.md`** — at capture: Goal, Context, Related. At *Clarify*: the Plan — Status, Behaviour (scenarios, what changes or goes, the seams), Technical details (a checkbox per file path or step, its marker carrying the change type and the checkbox the progress), Decisions, Verification, Departures.
+Two markdown templates, a bug and a task: the kit's `issue_template_bug.md` and `issue_template_task.md`, which it reads where a repository has none, and which a repository copies by hand to `.github/ISSUE_TEMPLATE/` as `bug.md` and `task.md` where it wants them on GitHub's new-issue page. Each holds its own sections.
 
 An issue is captured without a plan: one written at capture is stale by the time the work starts, and was written without the code in front of it. The plan is written when the issue is picked up and stays in the issue, so the task survives the end of any one session, and the work round reads the tree against what the maintainer accepted.
 
-Markdown templates (rather than YAML issue forms) preserve the freeform prose + file-path markers that make issues actually readable. Forms over-constrain technical details. Canonical copies ship with this doc set (`issue_template_bug.md`, `issue_template_task.md`) — install those rather than retyping the section lists.
+Markdown templates (rather than YAML issue forms) preserve the freeform prose + file-path markers that make issues actually readable. Forms over-constrain technical details.
 
-Add `config.yml` next to them so the two templates are the only entry path:
+Where the templates are copied, add `config.yml` next to them so the two templates are the only entry path:
 
 ```
 blank_issues_enabled: false
@@ -569,7 +533,7 @@ blank_issues_enabled: false
 
 ### PR template
 
-`.github/pull_request_template.md` with sections: Summary, Related issue, Changes, Verification (what ran, what was checked by hand, what was not run), Notes for reviewer. One-paragraph template, not a wall of text. Canonical copy: `pr_template.md` in this doc set.
+`.github/pull_request_template.md`, copied from the kit's `pr_template.md`, which holds its sections: it asks for the proof a change works rather than boxes to tick.
 
 ### Day-zero bootstrap commands
 
@@ -675,6 +639,7 @@ mkdir -p .github/{workflows,ISSUE_TEMPLATE} src tests docs/{product,architecture
 
 # 3. Source-of-truth files
 touch README.md CHANGELOG.md CONTRIBUTING.md LICENSE .env.example .gitignore
+touch AGENTS.md   # from the kit's agents_template.md (*AI agent instructions*)
 touch Dockerfile docker-compose.yml .pre-commit-config.yaml
 touch .github/SECURITY.md .github/pull_request_template.md .github/dependabot.yml
 touch .github/ISSUE_TEMPLATE/{bug.md,task.md,config.yml}
@@ -690,10 +655,15 @@ git commit -m "chore: initial scaffold"
 # 5. Create the remote and push main, which becomes the default branch
 gh repo create <owner>/<repo> --private --source=. --push --description "..."
 
-# 6. Labels (see commands above)
-# 7. Project board, where it earns its cost: lifecycle board setup (see commands above)
+# 6. Put the repository on the kit, now that its hooks, gate and CI exist: the kit's
+#    docs/guide.md § Put a repository on the kit, from its step 2 (the plugin turned on,
+#    .lifecycle.toml, the line in AGENTS.md); `lifecycle` answers from here on.
+#    Commit what it hands back on your go-ahead; step 8's [board] lines get their own
 
-# 8. Keep main from force pushes and deletion where the plan allows branch protection
+# 7. Labels (see commands above)
+# 8. Project board, where it earns its cost: lifecycle board setup (see commands above)
+
+# 9. Keep main from force pushes and deletion where the plan allows branch protection
 #    (a public repo, or a paid plan). A private repo on the free plan gets HTTP 403 and
 #    needs nothing in its place for shipping: no push ships, only the release workflow.
 # JSON body — nested fields don't work with -F
@@ -708,15 +678,11 @@ gh api -X PUT repos/<owner>/<repo>/branches/main/protection --input - <<'JSON'
 }
 JSON
 
-# 9. Design foundation — before screen 2, for any human-driven surface (see the kit's design_workflow.md)
-#   pick the component vocabulary (record in an ADR) · set tokens once, centrally (fonts, semantic
-#   colors, spacing, radius, elevation, motion) · write docs/guides/design_language.md · add the
-#   "every UI edit conforms to the reference" rule to AGENTS.md · pair each screen with its
-#   design file in one table, held by a test · arrange the canvas by surface, with a page for
-#   the open round
+# 10. Design foundation — before screen 2, for any human-driven surface: the kit's
+#     design_workflow.md § Found
 ```
 
-After this checklist you have a repo that is wired end-to-end: CI runs on PRs and on `main`, a release ships only through its workflow, docs have a home, issues have templates, contributions have a process, secrets are scanned, and the design foundation is set before the second screen.
+After this checklist you have a repo that is wired end-to-end: CI runs on PRs and on `main`, a release ships only through its workflow, docs have a home, issues have templates, contributions have a process, secrets are scanned, its tasks run on the kit, and the design foundation is set before the second screen.
 
 ---
 
@@ -753,4 +719,4 @@ Things that look like best practice but are overkill for small/solo projects. If
 
 ## Keep a living reference
 
-A playbook stays honest only while it points at something running. Keep at least one deployed project that implements this playbook end-to-end, and when kickstarting a new repo, crib from it directly: `AGENTS.md` for the branching and commit rules, `CONTRIBUTING.md` for the release text, `.github/workflows/` for CI and deploy, `.pre-commit-config.yaml` for the local hooks, `.lifecycle.toml`'s `[gate]` for the gate, the issue and PR templates, and `docs/` for the layering. When a newer project improves on the reference, it becomes the new reference — and the improvement gets folded back into this playbook so every future project inherits it.
+A playbook stays honest only while it points at something running. Keep at least one deployed project that implements this playbook end-to-end, and when kickstarting a new repo, crib from it directly: `AGENTS.md` for the branching and commit rules, `CONTRIBUTING.md` for the release text, `.github/workflows/` for CI and deploy, `.pre-commit-config.yaml` for the local hooks, `.lifecycle.toml`'s `[gate]` for the gate, the issue and PR templates, and `docs/` for the layering. When a newer project improves on the reference, it becomes the new reference — and an improvement a task paid for is filed on the kit (`task.md` § Acting on a return), so every future project inherits it.
