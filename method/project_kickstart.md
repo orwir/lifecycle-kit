@@ -87,10 +87,12 @@ How a repository's tests are shaped is its own decision, recorded in an ADR befo
   A single fixed floor set well under measured coverage forces no test on any change. Of three repositories measured, one held a 93% floor at 97.66% coverage and another an 80% floor on a module about 20 points above it, and neither floor ever bound; the third held 97% with no floor at all. A repository that kept a fixed floor before its profile records it as one: its number set by hand and moved only by a new ADR. Phase 10 sets it beside measured coverage and names it where it forces no test.
 
   The ADR holds the shape, the rule that sets a floor's number and where the gate reads it, never the number: that lives once, where the gate reads it, with the measured coverage and the date beside it, and moves only by the rule, or by a new ADR. A change that falls below a floor adds tests, never lowers it.
-- **Layout.** By role: journeys through real wiring with fakes only at external I/O, invariant checks, and focused unit tests for pure logic and storage. Or a mirror of the source tree, one test file per source file, which finds a file's tests in one jump but grows suites per file rather than per behaviour. In one repository a mirror's suites each mocked the layers beside them, so nothing tested the joins between them, and two of an independent audit's defects sat at such joins.
-- **Harness.** What a test may fake and what always runs real: the database, the filesystem, an external API, the clock. On a desktop or CLI app, *Tests never touch the user's data* is part of it.
+- **Layout.** Journeys first, the default: a behaviour that crosses layers is tested by a journey through the real wiring, each shown to bite as `task.md` § Simplicity first says, and focused tests stay for what a journey reaches badly: pure logic and state machines, invariant checks, storage on the real database, boundary rules, and security checks such as authorization, IDOR and CSRF. The other shape, a mirror of the source tree, one test file per source file, finds a file's tests in one jump but grows suites per file rather than per behaviour.
 
-No shape is the default yet: the evidence so far favours no floor, with coverage reported for information only.
+  In one repository a mirror's suites each mocked the layers beside them, so nothing tested the joins between them, and two of an independent audit's defects sat at such joins. Each of its first journeys then failed on a defect planted at a join, yet none caught an export sent to a channel instead of privately, which only a focused test guarded: journeys first, not journeys only.
+- **Harness.** What a test may fake and what always runs real. The default fakes only external I/O, such as a third-party API, the network and the clock, and runs the database and the filesystem real, so a journey crosses every join the product does. On a desktop or CLI app, *Tests never touch the user's data* is part of it.
+
+Coverage has no default shape yet: the evidence so far favours no floor, with coverage reported for information only.
 
 ### Tests never touch the user's data
 

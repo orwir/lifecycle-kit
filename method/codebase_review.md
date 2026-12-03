@@ -492,7 +492,7 @@ The highest line-count payoff of the phase. Each is a separate probe.
 grep -rEn "MagicMock\(" tests/ --include="*.py" | cut -d: -f1 | sort | uniq -c | sort -rn | head -10
 ```
 
-Candidates to replace with typed builders or `SimpleNamespace`.
+A fixture that fakes an internal layer is a candidate for the real wiring the testing profile's harness runs; a typed builder or `SimpleNamespace` stands in only for the objects of external I/O.
 
 - **Trivial-assertion tests.** Tests that round-trip a getter, peek at private attributes (`obj._registry`), or assert framework validation. They lock implementation, not behavior.
 - **Excessive parametrize fan-out.** A single test with 50 cases on trivial variations. Healthy fan-outs sit under ~20 cases.
@@ -521,7 +521,7 @@ grep -rEn "pytest\.mark\.(skip|xfail|skipif)" tests/ --include="*.py"
 
 #### 10.E Mirror discipline
 
-Where the testing profile's layout is a mirror of the source tree; a layout by role skips this check:
+Where the testing profile's layout is a mirror of the source tree; any other layout skips this check:
 
 ```
 # Sketch — adapt for the actual layout
@@ -544,9 +544,17 @@ Coverage says a line ran, not what a test would catch. For each test file, or th
 
 Each verdict, keep, convert or delete, carries that evidence.
 
-#### 10.G Mutation probe on tests that read prose
+#### 10.G Planted-defect probe
 
-Tests that read guides, prompts, templates or messages rather than run code are probed on a scratch worktree (`git worktree add --detach`), one one-line edit at a time, those tests run after each:
+A test is judged by a defect planted where it guards, one one-line edit at a time, the tests run after each. A task plants in its own tree, where its uncommitted work is, and undoes each plant by hand, never by `git checkout` of a file its diff edits, reading `git diff` after the last plant for one left in, since the gate catches only a plant a test fails on. A review of a committed tree plants on a scratch worktree (`git worktree add --detach`). The defect is one a bug would make, a wrong value or a dropped step, and a test fails on its assertion: a defect that only raises or breaks an import shows the line ran, nothing more. One defect covers one behaviour and all its tests.
+
+On code:
+
+- **a test a cut would remove:** with it removed, a defect planted at its behaviour must fail a journey or a test that stays, or the planted defect is no ground for the cut;
+- **a journey:** a defect planted at a join it crosses must fail it;
+- **a defect nothing fails at** marks a behaviour no test guards, or code no page, reply or later read observes, which earns a reader or goes.
+
+On tests that read guides, prompts, templates or messages rather than run code:
 
 - **a meaningful edit** to a rule a test is meant to guard: it should fail;
 - **a rewording that keeps the meaning:** it should pass;
@@ -556,7 +564,7 @@ A test that fails on both edits pins wording; a rule whose deletion fails nothin
 
 #### Phase 10 working habits
 
-- Don't blanket-prune. Each test removal needs a one-line justification: what another test already covers, or which behaviour left the code.
+- Don't blanket-prune. Each test removal names its ground, one of those `task.md` § Simplicity first lists, never a claim alone; for a test another guards, 10.G's planted defect and the test that failed on it.
 - Trim *layered redundancy* before *trivial assertions* — the line-count payoff is bigger.
 - Coverage drops on prune are expected; coverage drops on *new code* are the real signal. Track separately in the Phase 12.2 delta table.
 - A passing suite with high coverage doesn't disprove bloat; that's exactly when bloat is hardest to spot.

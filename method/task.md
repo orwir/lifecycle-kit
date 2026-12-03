@@ -15,7 +15,7 @@ Before anything new, the plan answers four things:
 
 A plan that adds without these answers is not ready. The plan reviewer checks them with its own search, and a missing or wrong answer is a required finding; the work reviewer asks what in the diff could go.
 
-Every new behaviour has a test that fails without it, which its author makes sure of; a test guards behaviour someone relies on or a failure that happened. A test that pins wording, or repeats another, goes.
+Every new behaviour has a test that fails without it, which its author makes sure of; a test guards behaviour someone relies on or a failure that happened. A journey through the real wiring, over behaviour already in the code, is shown to fail on a defect planted at a join it crosses. A test that pins wording nothing keys on goes, and so does one that repeats another, shown by a defect planted at its behaviour failing a test that stays; any other goes only with its behaviour gone from the code, or relied on by no one, naming what ended that. A defect is planted by `codebase_review.md` 10.G's probe.
 
 ## Doors
 
@@ -87,7 +87,7 @@ Read first: <the docs the diff is held to; for a lens, its `read` entries> | non
 Summary: <what and why; what was removed, or why nothing could go>
 Boxes: <a line per box: landed | at Complete | dropped: <why>; a line per path added beyond the plan; each departure>
 Taken alone: <the plan's Taken: and Taken after go: lines, each spend> | none
-Verification: <the gate's result>; not run: <what and why> | nothing
+Verification: <the gate's result>[; planted: <each defect, and the test it failed>]; not run: <what and why> | nothing
 ```
 
 Each reviewer reads the whole diff and every new file. The base reviewer verifies each claim of the packet against the tree, a lens reviewer those its questions rest on, and the base reviewer asks, in order:
@@ -95,7 +95,7 @@ Each reviewer reads the whole diff and every new file. The base reviewer verifie
 1. **Scope** — does the diff do what the accepted plan says, and only that? What did the plan not carry? A drive-by change is a finding even when correct.
 2. **Simplicity** — what could go? Does a restructure delete concepts or only move them? Is a special case bolted onto a flow whose shape should change?
 3. **Invariants** — is each rule the diff adds enforced by a test or a check, and does it hold at every sibling entry point?
-4. **Tests** — does each scenario, its failure paths included, have a test that can fail, asserting the contract rather than its wording? Which tests does the change make obsolete, and are they gone?
+4. **Tests** — does each scenario, its failure paths included, have a test that can fail, at the cheapest level that catches the bug, a join tested across it rather than mocked on each side, asserting the contract rather than its wording? Which tests does the change make obsolete, and are they gone? Is each deleted test's behaviour gone from the code, relied on by no one, or guarded by a test that stays, as a planted defect showed?
 5. **Truth** — is every sentence the diff adds, or leaves beside what it changes, true of the code: docs, help, messages, comments? Does anything outside the diff still name what it removed or renamed?
 
 Then it asks `codebase_review.md` § At task time.
