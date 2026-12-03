@@ -29,11 +29,7 @@ def pre_bash(event: dict) -> str | None:
 
 
 def _format_findings(findings: list[doctor.Finding]) -> str:
-    lines = []
-    for finding in findings:
-        lines.append(f"- {finding.message}")
-        lines.extend(f"  - {detail}" for detail in finding.details)
-    return "lifecycle kit:\n" + "\n".join(lines)
+    return "lifecycle kit:\n" + "\n".join(f"- {finding.message}" for finding in findings)
 
 
 def session_start(event: dict) -> str:

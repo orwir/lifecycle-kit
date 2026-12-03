@@ -22,19 +22,18 @@ def test_outside_the_kit_says_so(monkeypatch, capsys, tmp_path):
     assert code == 1 and "not on the kit" in err
 
 
-def test_doctor_opens_with_the_release_then_each_finding_and_its_details(monkeypatch, capsys, repo):
-    from lifecycle import kit_version
+def test_doctor_opens_with_the_release_then_each_finding(monkeypatch, capsys, repo):
+    from lifecycle import doctor, kit_version
 
-    (repo.root / ".lifecycle.toml").write_text(
-        '[branches]\nintegration = "main"\n\n[suite]\ntests = ["tests"]\n', encoding="utf-8"
-    )
-    (repo.root / ".lifecycle.lock").write_text("{}\n", encoding="utf-8")
+    found = [
+        doctor.Finding(doctor.NOTE, "one", doctor.TIDY),
+        doctor.Finding(doctor.NOTE, "two", doctor.REBASE),
+    ]
+    monkeypatch.setattr(doctor, "check", lambda config: found)
     code, out, _ = run(monkeypatch, capsys, ["doctor"], cwd=repo.root)
-    lines = out.splitlines()
-    assert code == 0 and lines[0] == f"on kit {kit_version()}"
-    assert lines[1].startswith("note: ") and lines[2:] == ["  - [suite]", "  - .lifecycle.lock"]
+    assert code == 0 and out.splitlines() == [f"on kit {kit_version()}", "note: one", "note: two"]
     code, out, _ = run(monkeypatch, capsys, ["doctor", "--json"], cwd=repo.root)
-    assert code == 0 and json.loads(out)[0]["details"] == ["[suite]", ".lifecycle.lock"]
+    assert code == 0 and json.loads(out)[0] == {"level": "note", "message": "one", "fix": "tidy"}
 
 
 def test_doctor_on_a_clean_repository_names_the_release_and_nothing_to_do(

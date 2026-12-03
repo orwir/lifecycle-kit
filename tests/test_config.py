@@ -5,7 +5,7 @@ from lifecycle.config import ConfigError, Lens, load, parse
 def test_defaults_when_the_file_is_empty(tmp_path):
     (tmp_path / ".lifecycle.toml").write_text("", encoding="utf-8")
     config = load(tmp_path)
-    assert config.integration == "main" and config.dropped == ()
+    assert config.integration == "main"
     assert config.board_owner is None and config.gate == () and config.release_workflow is None
 
 
@@ -31,31 +31,6 @@ def test_a_typo_fails_loudly(tmp_path):
         parse({"branches": {"protcted": "main"}}, tmp_path)
 
 
-def test_a_key_the_kit_dropped_is_read_past_and_listed(tmp_path):
-    """A repository not yet moved onto 1.0 still runs, and doctor names what to delete."""
-    (tmp_path / ".lifecycle.toml").write_text(
-        '[branches]\nintegration = "main"\nprotected = "master"\n\n'
-        '[gate]\ncommands = ["pytest"]\ntargeted = "pytest {tests}"\n\n'
-        '[suite]\ntests = ["tests"]\n\n[context]\nfiles = ["AGENTS.md"]\n\n'
-        '[review]\nallow = ["ruff check"]\n\n[review.lenses.person-facing]\npaths = ["web/"]\n\n'
-        '[templates]\n"ideas_home_template.md" = "AGENTS.md"\n\n[guides]\npath = "docs/guides"\n',
-        encoding="utf-8",
-    )
-    config = load(tmp_path)
-    assert config.gate == ("pytest",)
-    assert config.dropped == (
-        "[context]",
-        "[guides]",
-        "[suite]",
-        "[templates]",
-        "[branches] protected",
-        "[gate] targeted",
-        "[review] allow",
-    )
-    assert config.lenses == {"person-facing": Lens(paths=("web/",))}
-    assert set(config.as_dict()) == {"root", "branches", "board", "gate", "release", "review"}
-
-
 def test_lens_tables_are_read_with_their_paths_and_reads(tmp_path):
     config = parse(
         {
@@ -72,7 +47,6 @@ def test_lens_tables_are_read_with_their_paths_and_reads(tmp_path):
         "person-facing": Lens(paths=("web/", "i18n/"), read=("design.md",)),
         "model-facing": Lens(paths=("prompts/",)),
     }
-    assert config.dropped == ()
     assert config.as_dict()["review"]["lenses"]["model-facing"] == {
         "paths": ["prompts/"],
         "read": [],
@@ -101,11 +75,6 @@ def test_lens_tables_are_read_with_their_paths_and_reads(tmp_path):
 def test_a_lens_table_the_method_does_not_know_fails_loudly(tmp_path, lenses, match):
     with pytest.raises(ConfigError, match=match):
         parse({"review": {"lenses": lenses}}, tmp_path)
-
-
-def test_a_key_no_release_had_fails_beside_a_dropped_one(tmp_path):
-    with pytest.raises(ConfigError, match="'lenses'"):
-        parse({"suite": {"tests": ["t"]}, "lenses": {}}, tmp_path)
 
 
 def test_a_board_needs_owner_and_number(tmp_path):

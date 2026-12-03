@@ -38,7 +38,7 @@ Agent instructions. Commit nothing: the maintainer reads the diff and gives the 
 
 ## Staying current
 
-`lifecycle doctor` runs at every session start through the plugin, and at the clarify skill's first step. A release reaches every repository at once: the Claude plugin by the marketplace's `autoUpdate` that step 3 turns on, and a clone by the pull step 2 writes into the maintainer's global agent instructions, run before a task. Nothing checks the kit's remote for you, so an unpulled clone stays on its release. A release that breaks what a repository holds, such as a settings key, a command or a path its files name, or fixes a recipe it copied from `project_kickstart.md`, carries a step in the kit's `UPGRADING.md`, which the repository's own task makes, and is major: a patch or a minor release asks nothing. A settings key the kit no longer reads is read past, and `doctor` names it with that step until it goes.
+`lifecycle doctor` runs at every session start through the plugin, and at the clarify skill's first step. A release reaches every repository at once: the Claude plugin by the marketplace's `autoUpdate` that step 3 turns on, and a clone by the pull step 2 writes into the maintainer's global agent instructions, run before a task. Nothing checks the kit's remote for you, so an unpulled clone stays on its release. A release that breaks what a repository holds, such as a settings key, a command or a path its files name, or fixes a recipe it copied from `project_kickstart.md`, carries a step in the kit's `UPGRADING.md`, which the repository's own task makes, and is major: a patch or a minor release asks nothing.
 
 Where a clone has linked worktrees, a task that lands from one moves the integration branch on `origin` past the primary checkout's: a session opened there would read an older `AGENTS.md`, and a worktree whose hooks point there would run older hooks. The complete skill fast-forwards it after each landing, and `doctor` notes one left behind by any other push, which the clarify skill then fast-forwards.
 
@@ -83,7 +83,7 @@ read = ["docs/prompts.md — the prompt documentation"]
 
 A work round's reviewers are the base reviewer, on every diff, and each lens whose `paths` the diff from the base touches, as `lifecycle lenses` names them: `person-facing` asks the UX, IA and design reviews' task-time questions, `model-facing` the LLM review's, each against its `read` entries. With no lens table, the base reviewer reads alone.
 
-Any other key is an error, so a typo fails loudly, save those an older kit read: `[review] allow`, `[gate] targeted`, `[suite]`, `[context]`, `[templates]`, `[guides]` and `[branches] protected`. The kit reads past them, and past a `.lifecycle.lock` beside the file, and `lifecycle doctor` names each until the repository deletes it, by the kit's `UPGRADING.md`.
+Any other key is an error, so a typo fails loudly.
 
 ## How the kit is built
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import subprocess
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from . import is_kit, kit_version
@@ -26,42 +26,17 @@ UPDATE_COMMAND = (
     "`claude plugin marketplace update lifecycle-kit` and "
     "`claude plugin update lifecycle@lifecycle-kit`, then `/reload-plugins` in a running session"
 )
-#: What a repository's upgrade wrote before 1.0, which nothing reads now.
-LOCK = ".lifecycle.lock"
 
 
 @dataclass(frozen=True)
 class Finding:
     level: str
     message: str
-    #: The remedy: UPDATE_KIT, REBASE or TIDY, or None when it is the repository's to make.
-    fix: str | None = None
-    details: tuple[str, ...] = field(default_factory=tuple)
+    #: The remedy: UPDATE_KIT, REBASE or TIDY.
+    fix: str
 
     def as_dict(self) -> dict:
-        return {
-            "level": self.level,
-            "message": self.message,
-            "fix": self.fix,
-            "details": list(self.details),
-        }
-
-
-def _leftovers(config: Config) -> list[Finding]:
-    """The settings keys and the lock 1.0 dropped, which the config reads past: a repository
-    not yet moved onto 1.0 still runs, and is told what to delete."""
-    held = [*config.dropped, *([LOCK] if (config.root / LOCK).is_file() else [])]
-    if not held:
-        return []
-    return [
-        Finding(
-            NOTE,
-            "this repository holds what the kit no longer reads: its own task deletes them, "
-            "by the step in the kit's UPGRADING.md (in the folder `lifecycle where` prints)",
-            None,
-            tuple(held),
-        )
-    ]
+        return {"level": self.level, "message": self.message, "fix": self.fix}
 
 
 #: The branch the marketplace serves: the kit's default branch, which only a release moves.
@@ -163,7 +138,7 @@ def _same(one: Path, other: Path) -> bool:
 
 def check(config: Config, installed: str | None = None) -> list[Finding]:
     installed = installed or kit_version()
-    found = [*_leftovers(config), *(_kit(config, installed) if is_kit(config.root) else [])]
+    found = _kit(config, installed) if is_kit(config.root) else []
     return [*found, *_primary(config, found)]
 
 

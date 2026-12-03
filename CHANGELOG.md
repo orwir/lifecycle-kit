@@ -4,6 +4,10 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
+## Unreleased
+
+- The settings keys and the `.lifecycle.lock` that 1.0 dropped are no longer read past: a tree still holding such a key gets the unknown-key error at session start and from every `lifecycle` command that reads the settings, as a typo does, and `lifecycle doctor` no longer lists them, its `--json` findings losing their `details` (#108)
+
 ## [1.1.0] — 2026-12-03
 
 - A study, work whose result is an answer, a measurement or a trial, runs on the review machinery as a kind with no guide: one parent issue, its claims checked (a web source by a route that can read it), a frozen `-study.md` document with its scripts and output beside it, and a re-measure as a line on its parent (#117)

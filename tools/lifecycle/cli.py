@@ -40,8 +40,6 @@ def _doctor(args: argparse.Namespace) -> int:
     print(f"on kit {kit_version()}" + ("" if findings else ", nothing to do"))
     for finding in findings:
         print(f"{finding.level}: {finding.message}")
-        for detail in finding.details:
-            print(f"  - {detail}")
     return 0
 
 

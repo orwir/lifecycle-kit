@@ -1,4 +1,4 @@
-from lifecycle import hook
+from lifecycle import doctor, hook
 
 
 def bash(command, **event):
@@ -39,11 +39,23 @@ def test_session_start_is_quiet_when_current(repo):
     assert hook.session_start({"cwd": str(repo.root)}) == ""
 
 
-def test_session_start_names_what_the_kit_no_longer_reads(repo):
-    (repo.root / ".lifecycle.lock").write_text("{}\n", encoding="utf-8")
-    lead, finding, detail = hook.session_start({"cwd": str(repo.root)}).splitlines()
-    assert lead == "lifecycle kit:" and finding.startswith("- this repository holds what")
-    assert detail == "  - .lifecycle.lock"
+def test_session_start_names_a_key_the_kit_no_longer_reads_as_unknown(repo):
+    """A tree from before its repository's 1.0 migration is told so before any task."""
+    (repo.root / ".lifecycle.toml").write_text(
+        '[branches]\nintegration = "main"\n\n[suite]\ntests = ["tests"]\n', encoding="utf-8"
+    )
+    assert hook.session_start({"cwd": str(repo.root)}) == (
+        "lifecycle kit: .lifecycle.toml: unknown key 'suite' in the top level"
+    )
+
+
+def test_session_start_lists_each_finding(monkeypatch, repo):
+    found = [
+        doctor.Finding(doctor.NOTE, "one", doctor.TIDY),
+        doctor.Finding(doctor.NOTE, "two", doctor.REBASE),
+    ]
+    monkeypatch.setattr(doctor, "check", lambda config: found)
+    assert hook.session_start({"cwd": str(repo.root)}) == "lifecycle kit:\n- one\n- two"
 
 
 def test_session_start_is_quiet_in_the_kits_own_repository(kit_checkout):

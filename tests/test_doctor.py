@@ -10,26 +10,6 @@ def test_a_clean_repository_says_nothing(repo):
     assert doctor.check(repo, installed="9.9.9") == []
 
 
-def test_what_the_kit_no_longer_reads_is_named_with_its_step(repo):
-    """A repository not yet moved onto 1.0 still runs, and is told what to delete."""
-    (repo.root / ".lifecycle.toml").write_text(
-        '[branches]\nintegration = "main"\n\n[context]\nfiles = ["AGENTS.md"]\n\n'
-        '[gate]\ncommands = ["lifecycle context"]\ntargeted = "pytest {tests}"\n',
-        encoding="utf-8",
-    )
-    (repo.root / ".lifecycle.lock").write_text("{}\n", encoding="utf-8")
-    (finding,) = doctor.check(load(repo.root), installed="9.9.9")
-    assert (finding.level, finding.fix) == (doctor.NOTE, None)
-    assert finding.details == ("[context]", "[gate] targeted", ".lifecycle.lock")
-    assert "UPGRADING.md" in finding.message
-
-
-def test_a_lock_alone_is_named(repo):
-    (repo.root / ".lifecycle.lock").write_text("{}\n", encoding="utf-8")
-    (finding,) = doctor.check(repo, installed="9.9.9")
-    assert finding.details == (".lifecycle.lock",)
-
-
 def test_the_kits_own_repository_notes_nothing_when_current(kit_checkout):
     assert doctor.check(kit_checkout, installed="9.9.9") == []
 
