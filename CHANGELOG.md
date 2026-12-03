@@ -4,7 +4,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
-## Unreleased
+## [1.1.0] — 2026-12-03
 
 - A study, work whose result is an answer, a measurement or a trial, runs on the review machinery as a kind with no guide: one parent issue, its claims checked (a web source by a route that can read it), a frozen `-study.md` document with its scripts and output beside it, and a re-measure as a line on its parent (#117)
 - The idea gauntlet keeps what real ideas used: its hardware lines go and its game lines keep kotland's, a new ideas home turns the kit on in its first commit, and the home's layout names a place for research that belongs to no single idea (#115)
