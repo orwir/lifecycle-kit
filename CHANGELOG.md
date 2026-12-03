@@ -4,6 +4,10 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
+## Unreleased
+
+- The idea gauntlet keeps what real ideas used: its hardware lines go and its game lines keep kotland's, a new ideas home turns the kit on in its first commit, and the home's layout names a place for research that belongs to no single idea (#115)
+
 ## [1.0.0] — 2026-12-02
 
 - A task runs by one guide, `task.md`, and fresh clarify, review and complete skills; `task_review.md`, the handback skill and `lifecycle check` go (#105)

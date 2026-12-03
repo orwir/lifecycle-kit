@@ -11,6 +11,8 @@ return.
 - `active/<idea>/`: every idea still in the gauntlet, parked ones included.
   `IDEA.md` is its state; its evidence sits beside it.
 - `archive/<YYYY-MM-DD>-<idea>/`: killed ideas, moved here whole.
+- `docs/research/<topic>/`: research that belongs to no single idea, each claim with
+  its source and date.
 - `archived.md`: one line per killed idea. `graduated.md`: one per graduated idea,
   with its status and next check.
 
@@ -58,11 +60,9 @@ archived.md)`, add the line to `archived.md` in the user's words, commit.
    `git push <new repo> graduate-<idea>:main` and `git branch -D graduate-<idea>`.
 2. Here: `git rm -r active/<idea>`, add a line to `graduated.md` with a next check
    four weeks out, commit.
-3. In the new repo: the rest of gauntlet Phase 4, which puts it on the kit (the kit's
-   `docs/guide.md`, *Put a repository on the kit*), a software repo by the kickstart's
-   day zero. Last, set `IDEA.md`'s
-   `Status: GRADUATED` with the repo link and move it to `docs/product/idea.md`,
-   frozen from there.
+3. In the new repo: the rest of gauntlet Phase 4, which puts it on the kit. Last, set
+   `IDEA.md`'s `Status: GRADUATED` with the repo link and move it to
+   `docs/product/idea.md`, frozen from there.
 
 ## Re-open
 

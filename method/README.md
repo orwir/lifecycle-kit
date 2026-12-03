@@ -13,8 +13,8 @@ return, and the kit's own task changes the guide.
 - **`idea_gauntlet.md`** — pre-project stage-gate: an evening on whether the idea is
   worth its cost (its journeys, the best existing option tried by hand), an evening
   shaping it (the IA, a picture only where needed), then one decision — make, park,
-  or kill. Covers software, hardware, and mixed builds, and games built from any
-  of them. Every idea lives in a private ideas home repo: one folder each, with
+  or kill. Written for software, with readings for games; a hardware idea adapts
+  it. Every idea lives in a private ideas home repo: one folder each, with
   `IDEA.md` and its evidence (`docs/product/`, `design/`). A graduated idea moves
   out into its own repo with its kill criteria, `IDEA.md` freezes into
   `docs/product/idea.md`, and the home checks the project on a schedule; a killed
