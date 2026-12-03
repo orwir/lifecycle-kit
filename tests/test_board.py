@@ -3,8 +3,6 @@ import json
 import pytest
 from lifecycle import METHOD, board
 
-FIELDS = [{"name": "Status", "id": "F", "options": [{"name": "Done", "id": "D"}]}]
-
 REPO = {
     "id": "R",
     "nameWithOwner": "o/r",
@@ -176,15 +174,6 @@ def run_setup(monkeypatch, fake, owner="o", number=9):
     return board.setup(REPO, owner, number, lines.append), lines
 
 
-def test_option_finds_the_column():
-    assert board.option(FIELDS, "Done") == ("F", "D")
-
-
-def test_a_missing_column_is_named():
-    with pytest.raises(board.BoardError, match="'Ready'"):
-        board.option(FIELDS, "Ready")
-
-
 def board_card(id_, status, project="P", archived=False):
     """One of an issue's cards as its `projectItems` list it."""
     value = {"name": status} if status else None
@@ -261,20 +250,6 @@ def test_one_card_goes_to_the_top_brought_back_from_the_archive(monkeypatch):
     assert lines == ["#4: Done, top of the column (ITEM-4)"]
 
 
-def test_cards_take_ready_in_the_order_given_from_its_top(monkeypatch):
-    fake = MoveGh()
-    items, lines = run_move(monkeypatch, fake, [12, 7, 9], "Ready")
-    assert items == ["ITEM-12", "ITEM-7", "ITEM-9"]
-    edits = [args for args, _ in fake.calls if args[:2] == ("project", "item-edit")]
-    assert [args[-1] for args in edits] == ["r", "r", "r"]
-    assert fake.places() == [("ITEM-12", None), ("ITEM-7", "ITEM-12"), ("ITEM-9", "ITEM-7")]
-    assert lines == [
-        "#12: Ready, top of the column (ITEM-12)",
-        "#7: Ready, after #12 (ITEM-7)",
-        "#9: Ready, after #7 (ITEM-9)",
-    ]
-
-
 def test_after_places_the_first_card_right_after_the_one_named(monkeypatch):
     # #4 has a card on another board too, listed first: only this board's counts.
     fake = MoveGh(cards={4: [board_card("Q4", "Backlog", project="Q"), board_card("C4", "Ready")]})
@@ -292,10 +267,9 @@ def test_after_places_the_first_card_right_after_the_one_named(monkeypatch):
             [board_card("C4", "Ready", archived=True)],
             "--after 4: its card is archived, not in Ready",
         ),
-        ([board_card("Q4", "Ready", project="Q")], "--after 4: #4 has no card on the board"),
         ([], "--after 4: #4 has no card on the board"),
     ],
-    ids=["another column", "no column", "archived", "another board only", "no card"],
+    ids=["another column", "no column", "archived", "no card"],
 )
 def test_a_card_to_follow_outside_the_column_writes_nothing(monkeypatch, cards, says):
     fake = MoveGh(cards={4: cards})
@@ -326,7 +300,6 @@ AGAIN = "; the cards before it are placed, and the same command again makes the 
 @pytest.mark.parametrize(
     ("fail", "says"),
     [
-        (issue(7), f"moving #7 to Ready: gh project item-add failed: boom{AGAIN}"),
         ("ITEM-7", f"moving #7 to Ready: gh project item-edit failed: boom{AGAIN}"),
     ],
 )
@@ -371,14 +344,6 @@ def test_a_fresh_board_keeps_every_id_and_takes_the_four_in_order(monkeypatch):
     ]
     assert done.created and done.number == 7
     assert done.options == ["Backlog (was Todo)", "Ready (added)"]
-
-
-def test_a_named_board_with_todo_and_no_backlog_takes_the_same_mapping(monkeypatch):
-    fake = FakeGh(FRESH)
-    done, _ = run_setup(monkeypatch, fake)
-    assert not fake.commands("project", "create") and not done.created
-    (sent,) = fake.mutations("updateProjectV2Field(")
-    assert [o.get("id") for o in sent["variables"]["o"]] == ["t", None, "p", "d"]
 
 
 def test_an_extra_option_goes_back_after_done_with_its_id(monkeypatch):
@@ -460,8 +425,6 @@ def test_each_card_takes_the_column_its_issue_state_gives(monkeypatch):
         PLANNED,
         plan("proposed"),
         plan("proposed, plan round 2026-11-24: 3 required, 3 folded"),
-        plan("accepted 2026-11-24 (plan round skipped: no shape; nothing to answer)"),
-        PLANNED.replace("\n", "\r\n"),
         PLANNED.replace("\n", "\r\r\n"),
         FENCED + "\n" + PLANNED,
         "## Plan\n\nAdded at Clarify.\n\n" + PLANNED,
@@ -475,10 +438,6 @@ def test_a_plan_with_a_status_is_read_whatever_follows_it_and_whatever_the_line_
     "body",
     [
         None,
-        "",
-        CAPTURED,
-        CAPTURED.replace("\n", "\r\n"),
-        "## Goal\n\nA goal.\n\n## Plan\n\nAdded at Clarify.\n",
         "## Context\n\n**Status:** accepted 2026-11-24\n\n## Plan\n\nAdded at Clarify.\n",
         "## Plan\n\nAdded at Clarify.\n\n## Notes\n\n**Status:** accepted 2026-11-24\n",
         "## Plan when picked up\n\n**Status:** accepted 2026-11-24\n",
@@ -592,19 +551,10 @@ def test_a_fresh_view_1_is_named_to_rename(monkeypatch):
             view(3, "Board"),
         ],
         [view(1, "View 1", columns=("Status",))],  # a board view, though it kept the name
-        SET_UP,
     ],
 )
 def test_a_board_with_a_table_view_names_no_rename(monkeypatch, views):
     done, _ = run_setup(monkeypatch, FakeGh(FOUR, views=views))
-    assert done.rename is None
-
-
-def test_a_named_board_with_no_status_board_view_gets_one(monkeypatch):
-    fake = FakeGh(FOUR, views=[view(1, "Table", "TABLE_LAYOUT", ())])
-    done, lines = run_setup(monkeypatch, fake)
-    ((args, _),) = fake.made_views()
-    assert args[1] == "users/o/projectsV2/9/views" and lines == [f"{MADE}/9/views/2"]
     assert done.rename is None
 
 

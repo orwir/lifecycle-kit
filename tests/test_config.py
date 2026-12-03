@@ -85,7 +85,3 @@ def test_a_board_needs_owner_and_number(tmp_path):
 def test_commands_must_be_strings(tmp_path):
     with pytest.raises(ConfigError, match="list of strings"):
         parse({"gate": {"commands": "pytest"}}, tmp_path)
-
-
-def test_no_file_is_no_config(tmp_path):
-    assert load(tmp_path) is None

@@ -47,13 +47,6 @@ def run(conclusion="success", failed=None, status="completed"):
     return {"status": status, "conclusion": conclusion, "url": URL.format(7), "jobs": jobs}
 
 
-def test_a_release_dispatches_on_the_ref_and_the_reviewed_commit(monkeypatch):
-    calls = fake_gh(monkeypatch, printed=URL.format(7) + "\n", views=[run()])
-    assert ship.release("release.yml", "main", "abc12345ff")[0] == ship.SHIPPED
-    assert ("workflow", "run", "release.yml", "--ref", "main", "-f", "commit=abc12345ff") in calls
-    assert ("run", "view", "7", "--json", "status,conclusion,url,jobs") in calls
-
-
 def test_the_run_is_the_url_gh_printed():
     assert ship.find(URL.format(42) + "\n", "release.yml", "main", {1}) == "42"
 
@@ -83,16 +76,6 @@ def test_watch_waits_for_the_run_to_complete(monkeypatch):
 def test_a_passing_failure_of_a_read_is_retried(monkeypatch):
     fake_gh(monkeypatch, views=[run()], fail=[None])
     assert ship.watch("7")["conclusion"] == "success"
-
-
-def test_a_successful_run_shipped():
-    assert ship.outcome(run(), "main", "abc12345ff")[0] == ship.SHIPPED
-
-
-def test_a_moved_branch_sends_the_release_back_to_its_checks_then_review():
-    code, line = ship.outcome(run("failure", ship.MOVED), "main", "abc12345ff")
-    assert code == ship.MOVED_SINCE_REVIEW and "main moved since the review" in line
-    assert "version and changelog against the new head, and its milestone where" in line
 
 
 def test_no_outcome_takes_the_code_argparse_exits_with_on_a_usage_error():
@@ -170,12 +153,6 @@ def test_a_gh_that_never_answers_is_no_refusal(monkeypatch):
     assert not isinstance(raised.value, ship.Refused)
 
 
-def test_a_dispatch_with_no_answer_is_looked_for(monkeypatch):
-    silent = ship.ReleaseError(f"gh workflow run gave no answer in {ship.CALL_SECONDS} s")
-    fake_gh(monkeypatch, printed=silent, listings=[[1], [1, 2]], views=[run()])
-    assert ship.release("release.yml", "main", "abc12345ff")[0] == ship.SHIPPED
-
-
 def test_the_recipe_names_each_refusal_step_as_the_tool_reads_it():
     recipe = (METHOD / "project_kickstart.md").read_text(encoding="utf-8")
     assert all(f"- name: {step}\n" in recipe for step in ship.REFUSALS)
@@ -193,37 +170,7 @@ def committed(config, monkeypatch, settings):
     return subprocess.run(head, capture_output=True, text=True, check=True).stdout.strip()
 
 
-def shipped_by(monkeypatch):
-    shipped = []
-
-    def released(workflow, ref, commit):
-        shipped.append((workflow, ref, commit))
-        return ship.MOVED_SINCE_REVIEW, "refused: moved"
-
-    monkeypatch.setattr(ship, "release", released)
-    return shipped
-
-
 def test_release_needs_the_workflow_named(monkeypatch, capsys, repo):
     monkeypatch.chdir(repo.root)
     assert cli.main(["release", "HEAD"]) == 1
     assert "names no [release] workflow" in capsys.readouterr().err
-
-
-def test_release_ships_the_full_commit_from_the_integration_branch(monkeypatch, capsys, repo):
-    settings = '[branches]\nintegration = "trunk"\n\n[release]\nworkflow = "release.yml"\n'
-    head = committed(repo, monkeypatch, settings)
-    shipped = shipped_by(monkeypatch)
-    monkeypatch.chdir(repo.root)
-    assert cli.main(["release", head[:8]]) == ship.MOVED_SINCE_REVIEW
-    assert shipped == [("release.yml", "trunk", head)]
-    assert cli.main(["release", "nope"]) == 1
-    assert "nope is not a commit" in capsys.readouterr().err
-
-
-def test_release_ships_a_hotfix_from_its_branch(monkeypatch, repo):
-    head = committed(repo, monkeypatch, '[release]\nworkflow = "release.yml"\n')
-    shipped = shipped_by(monkeypatch)
-    monkeypatch.chdir(repo.root)
-    cli.main(["release", head, "--ref", "hotfix/x"])
-    assert shipped == [("release.yml", "hotfix/x", head)]

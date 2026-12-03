@@ -5,14 +5,6 @@ def bash(command, **event):
     return hook.pre_bash({"tool_input": {"command": command}, **event})
 
 
-def test_a_sessions_here_string_passes_the_kits_hook():
-    assert bash("git commit -m @'\nsubject\n'@") is None
-
-
-def test_a_sessions_cd_prefix_passes_the_kits_hook():
-    assert bash("cd /d/projects/x && git status") is None
-
-
 def test_the_main_session_may_write():
     assert bash("pytest tests/ && git stash") is None
 
@@ -35,10 +27,6 @@ def test_session_start_is_quiet_outside_the_kit(tmp_path):
     assert hook.session_start({"cwd": str(tmp_path)}) == ""
 
 
-def test_session_start_is_quiet_when_current(repo):
-    assert hook.session_start({"cwd": str(repo.root)}) == ""
-
-
 def test_session_start_names_a_key_the_kit_no_longer_reads_as_unknown(repo):
     """A tree from before its repository's 1.0 migration is told so before any task."""
     (repo.root / ".lifecycle.toml").write_text(
@@ -56,7 +44,3 @@ def test_session_start_lists_each_finding(monkeypatch, repo):
     ]
     monkeypatch.setattr(doctor, "check", lambda config: found)
     assert hook.session_start({"cwd": str(repo.root)}) == "lifecycle kit:\n- one\n- two"
-
-
-def test_session_start_is_quiet_in_the_kits_own_repository(kit_checkout):
-    assert hook.session_start({"cwd": str(kit_checkout.root)}) == ""

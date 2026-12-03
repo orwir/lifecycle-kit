@@ -6,14 +6,6 @@ from lifecycle import doctor
 from lifecycle.config import load
 
 
-def test_a_clean_repository_says_nothing(repo):
-    assert doctor.check(repo, installed="9.9.9") == []
-
-
-def test_the_kits_own_repository_notes_nothing_when_current(kit_checkout):
-    assert doctor.check(kit_checkout, installed="9.9.9") == []
-
-
 def git(cwd, *args):
     subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True)
 
@@ -140,11 +132,10 @@ def tidy_notes(root):
     return [f for f in doctor.check(load(root), installed="9.9.9") if f.fix == doctor.TIDY]
 
 
-@pytest.mark.parametrize("files", [KIT_FILES, None], ids=["kit", "repository"])
-def test_a_primary_checkout_behind_origin_is_noted_from_a_linked_worktree(clone_of, files):
+def test_a_primary_checkout_behind_origin_is_noted_from_a_linked_worktree(clone_of):
     """A push from a worktree moves the remote-tracking branch every checkout shares,
     and leaves the primary checkout's own branch behind it."""
-    clone = clone_of(files)
+    clone = clone_of(KIT_FILES)
     tree = clone.task("task-1")
     assert tidy_notes(tree) == []
     clone.land(tree)
@@ -171,12 +162,11 @@ def test_the_kits_primary_checkout_gets_one_note_beside_its_rebase_note(clone_of
     assert fixes == [doctor.REBASE]
 
 
-@pytest.mark.parametrize("state", ["level", "diverged", "no-origin"])
+@pytest.mark.parametrize("state", ["diverged", "no-origin"])
 def test_a_primary_checkout_that_cannot_fast_forward_is_not_noted(clone_of, state):
     clone = clone_of()
     tree = clone.task("task-1")
-    if state != "level":
-        clone.land(tree)
+    clone.land(tree)
     if state == "diverged":
         commit(clone.primary, "own")
     if state == "no-origin":

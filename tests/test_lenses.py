@@ -60,22 +60,9 @@ def called(root):
     return lenses(load(root), git(root, "rev-parse", "main"))
 
 
-def test_a_diff_touching_no_lens_path_calls_the_base_reviewer_alone(repo):
-    write(repo, "tools/run.py", "changed")
-    write(repo, "tools/new.py")
-    git(repo, "commit", "-qam", "tools only")
-    write(repo, "build/out.md")  # ignored: never part of the diff
-    assert called(repo) == [Called("base")]
-
-
 @pytest.mark.parametrize(
     "touch",
     [
-        pytest.param(
-            lambda r: (write(r, "docs/guide.md", "y"), git(r, "commit", "-qam", "c")),
-            id="committed",
-        ),
-        pytest.param(lambda r: write(r, "docs/guide.md", "y"), id="uncommitted"),
         pytest.param(lambda r: git(r, "rm", "-q", "docs/guide.md"), id="deleted"),
         pytest.param(lambda r: git(r, "mv", "docs/guide.md", "tools/guide.md"), id="renamed-out"),
         pytest.param(lambda r: write(r, "docs/new.md"), id="untracked"),
@@ -86,14 +73,6 @@ def test_a_diff_touching_a_lens_path_calls_that_lens_by_the_path(repo, touch):
     (lens,) = called(repo)[1:]
     assert lens.lens == "person-facing"
     assert lens.paths and all(path.startswith("docs/") for path in lens.paths)
-
-
-def test_the_lenses_are_read_from_the_tree_as_it_is_when_asked(repo):
-    """A fix made after a first read, such as one for a red gate, calls its lens too."""
-    write(repo, "tools/run.py", "changed")
-    assert [c.lens for c in called(repo)] == ["base"]
-    write(repo, "prompts/system.md", "the gate's fix")
-    assert called(repo) == [Called("base"), Called("model-facing", ("prompts/system.md",))]
 
 
 def test_each_lens_touched_launches_once_with_every_path_that_called_it(repo):

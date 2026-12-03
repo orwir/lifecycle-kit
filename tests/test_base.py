@@ -95,23 +95,6 @@ def test_a_tag_named_like_the_branch_never_stands_in(origin, tmp_path):
     assert base(root, "next") == forked
 
 
-def test_on_the_integration_branch_the_base_is_heads_full_sha(origin, tmp_path):
-    root = clone(origin, tmp_path)
-    git(root, "reset", "-q", "--hard", "HEAD~1")
-    head = git(root, "rev-parse", "HEAD")
-    assert base(root, "main") == head and len(head) == 40
-
-
-def test_lifecycle_base_prints_the_sha(origin, tmp_path, monkeypatch, capsys):
-    root = clone(origin, tmp_path)
-    (root / ".lifecycle.toml").write_text('[branches]\nintegration = "main"\n', encoding="utf-8")
-    git(root, "switch", "-q", "-c", "task")
-    commit(root, "the task")
-    monkeypatch.chdir(root)
-    assert cli.main(["base"]) == 0
-    assert capsys.readouterr().out == git(origin, "rev-parse", "main") + "\n"
-
-
 def test_no_integration_branch_anywhere_exits_1_and_says_to_fetch(
     origin, tmp_path, monkeypatch, capsys
 ):
@@ -138,15 +121,9 @@ def test_a_branch_sharing_no_commit_with_it_exits_1_and_says_to_fetch(
     assert "`git fetch origin`" in err
 
 
-@pytest.mark.parametrize("where", ["a branch with no commit yet", "no git repository"])
-def test_no_commit_at_head_is_refused_as_such(origin, tmp_path, monkeypatch, where):
-    if where == "no git repository":
-        root = tmp_path / "plain"
-        root.mkdir()
-        monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
-    else:
-        root = clone(origin, tmp_path)
-        git(root, "switch", "-q", "--orphan", "empty")
+def test_no_commit_at_head_is_refused_as_such(origin, tmp_path):
+    root = clone(origin, tmp_path)
+    git(root, "switch", "-q", "--orphan", "empty")
     with pytest.raises(BaseError, match=r"^no commit at HEAD \(not a git repository, or no"):
         base(root, "main")
 

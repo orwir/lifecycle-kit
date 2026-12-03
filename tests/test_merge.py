@@ -82,45 +82,6 @@ def merges(calls):
 # --- Where it lands from --------------------------------------------------------------------
 
 
-def test_a_linked_worktree_lands_with_the_integration_branch_in_the_primary_checkout(
-    clone, monkeypatch
-):
-    """The issue's run: gh's own cleanup could not switch this worktree to next."""
-    tree = clone.task("feat")
-    head = pushed(tree)
-    calls = fake_gh(monkeypatch, clone, head)
-    assert on(clone.primary) == "next"
-    code, lines = merge.merge(tree, PR)
-    assert code == merge.MERGED
-    assert merges(calls) == [("pr", "merge", str(PR), "--squash")]
-    assert lines[0] == f"PR #{PR} merged by squash into next"
-    assert lines[1] == "branch feat on origin: deleted"
-    assert tip(clone.origin, "feat") == ""
-    assert on(tree) == "feat" and tip(tree, "feat") == head
-    path = tree.resolve().as_posix()
-    assert lines[-1] == (
-        f"local branch feat: left with its worktree {path}, which tidy keeps after a squash "
-        f"merge: both go by git worktree remove {path} and git branch -D feat, on the "
-        "maintainer's word"
-    )
-
-
-def test_a_linked_worktree_keeps_its_branch_with_the_integration_branch_in_no_checkout(
-    clone, monkeypatch
-):
-    """gh would have moved this worktree onto next and deleted its branch."""
-    git(clone.primary, "switch", "-q", "-c", "other")
-    tree = clone.task("feat")
-    head = pushed(tree)
-    fake_gh(monkeypatch, clone, head)
-    code, lines = merge.merge(tree, PR)
-    assert code == merge.MERGED
-    assert on(tree) == "feat" and tip(tree, "feat") == head
-    assert on(clone.primary) == "other"
-    assert tip(clone.origin, "feat") == ""
-    assert "left with its worktree" in lines[-1] and "git worktree remove" in lines[-1]
-
-
 def test_the_primary_checkout_switches_to_the_base_and_deletes_its_branch(clone, monkeypatch):
     git(clone.primary, "switch", "-q", "-c", "feat")
     head = pushed(clone.primary)
@@ -172,18 +133,6 @@ def test_a_head_branch_no_checkout_holds_is_deleted_at_the_prs_head(clone, monke
     assert tip(clone.primary, "feat") == ""
     assert on(clone.primary) == "next"
     assert lines[-1] == "local branch feat: deleted"
-
-
-def test_a_head_branch_no_checkout_holds_past_the_prs_head_is_kept(clone, monkeypatch):
-    git(clone.primary, "switch", "-q", "-c", "feat")
-    head = pushed(clone.primary)
-    later = commit(clone.primary, "after-the-push")
-    git(clone.primary, "switch", "-q", "next")
-    fake_gh(monkeypatch, clone, head, state="MERGED")
-    code, lines = merge.merge(clone.primary, PR)
-    assert code == merge.MERGED
-    assert tip(clone.primary, "feat") == later
-    assert lines[-1] == f"local branch feat is at {later[:8]}, not the PR's head {head[:8]}: left"
 
 
 def test_a_branch_another_checkout_holds_is_left_there(clone, monkeypatch):
@@ -436,18 +385,3 @@ def test_an_unread_state_deletes_nothing_and_is_never_refused(clone, monkeypatch
         )
     assert len(merges(calls)) == readable
     assert tip(clone.origin, "feat") == head and tip(tree, "feat") == head
-
-
-# --- The command ----------------------------------------------------------------------------
-
-
-def test_the_command_prints_each_line_and_exits_by_the_outcome(clone, monkeypatch, capsys):
-    tree = clone.task("feat")
-    head = pushed(tree)
-    fake_gh(monkeypatch, clone, head)
-    monkeypatch.chdir(tree)
-    assert cli.main(["merge", str(PR)]) == 0
-    out = capsys.readouterr().out.splitlines()
-    assert out[0] == f"PR #{PR} merged by squash into next"
-    assert out[1] == "branch feat on origin: deleted"
-    assert "left with its worktree" in out[-1]

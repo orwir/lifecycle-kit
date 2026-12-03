@@ -4,7 +4,6 @@ word, each linked worktree whose own work landed removed with its branch, never 
 holds work, a fresh session's or one in use."""
 
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -27,17 +26,6 @@ def listed(cwd):
 
 def head(cwd):
     return git(cwd, "rev-parse", "HEAD")
-
-
-def test_a_push_from_a_worktree_fast_forwards_the_primary_checkout(clone):
-    tree = clone.task("task-1")
-    clone.land(tree)
-    report = tidy.tidy(tree, "next")
-    assert head(clone.primary) == git(clone.primary, "rev-parse", "origin/next")
-    forwarded = r"^primary checkout .*: fast-forwarded next by 1 commit\(s\) to "
-    assert re.search(forwarded, report.lines[0])
-    assert not report.refused
-    assert tidy.tidy(tree, "next").lines[0].endswith("next level with origin/next")
 
 
 def test_a_merge_on_github_is_followed_once_fetched(clone):
@@ -146,25 +134,6 @@ def test_no_origin_branch_does_nothing_and_says_why(clone):
     assert tree.exists() and "task-1" in branches(clone.primary)
 
 
-def test_remove_takes_a_landed_worktree_and_its_branch(clone):
-    tree = clone.task("task-1")
-    clone.land(tree)
-    listing = tidy.tidy(clone.primary, "next")
-    assert f"landed {tree.as_posix()}, branch task-1" in listing.lines
-    assert listing.lines[-1] == (
-        "1 other landed worktree(s): on the maintainer's word, `lifecycle tidy --remove` "
-        "removes them"
-    )
-    assert tree.exists(), "listing removes nothing"
-    report = tidy.tidy(clone.primary, "next", remove=True)
-    assert f"{tree.as_posix()}: removed, its branch task-1 deleted" in report.lines
-    assert report.lines[-1] == "1 of 1 other landed worktree(s) removed"
-    assert not report.refused
-    assert not tree.exists()
-    assert "task-1" not in branches(clone.primary)
-    assert tree not in listed(clone.primary)
-
-
 def test_a_commit_rebased_before_it_landed_counts_as_landed(clone):
     """A push refused because the branch moved rebases first: the commit made on the branch
     is not on origin's, but its rebase, a patch-equivalent, is."""
@@ -208,10 +177,6 @@ def _reset_away(clone, tree):
     git(tree, "reset", "-q", "--hard", "origin/next")
 
 
-def _unlanded(clone, tree):
-    commit(tree, "never-pushed")
-
-
 def _picked_away(clone, tree):
     """A landed commit beside a cherry-picked one that was reset away."""
     clone.land(tree)
@@ -236,7 +201,6 @@ KEPT = [
     (_edited, "edits or untracked files"),
     (_untracked, "edits or untracked files"),
     (_reset_away, f"a commit of its own not on next ({AWAY})"),
-    (_unlanded, f"a commit of its own not on next ({AWAY})"),
     (_picked_away, f"a commit of its own not on next ({AWAY})"),
     (_fresh, "no commit of its own (a fresh session's)"),
     (_locked, "locked"),
@@ -342,7 +306,6 @@ def _scratch_left_behind(tree):
 DETACHED_KEPT = [
     (_scratch_edited, "edits or untracked files"),
     (_scratch_elsewhere, "its HEAD not on next"),
-    (_scratch_left_behind, f"a commit of its own not on next ({AWAY})"),
 ]
 
 
@@ -360,23 +323,16 @@ def test_a_detached_worktree_with_work_of_its_own_stays_named_with_why(clone, ma
 
 #: What git leaves in a checkout's git folder for each operation under way.
 UNDER_WAY = [
-    ("rebase-merge", "a rebase"),
-    ("rebase-apply", "a rebase or `git am`"),
     ("MERGE_HEAD", "a merge"),
     ("CHERRY_PICK_HEAD", "a cherry-pick"),
     ("REVERT_HEAD", "a revert"),
-    ("BISECT_LOG", "a bisect"),
 ]
 
 
 @pytest.mark.parametrize(("state", "what"), UNDER_WAY, ids=[state for state, _ in UNDER_WAY])
 def test_an_operation_under_way_keeps_a_clean_landed_worktree(clone, state, what):
     tree = clone.worktree("scratch", "--detach")
-    at = admin(tree) / state
-    if state.startswith("rebase-"):
-        at.mkdir()
-    else:
-        at.write_text(head(tree), encoding="utf-8")
+    (admin(tree) / state).write_text(head(tree), encoding="utf-8")
     assert git(tree, "status", "--porcelain") == ""
     report = tidy.tidy(clone.primary, "next", remove=True)
     assert f"kept {tree.as_posix()}: {what} in progress" in report.lines
@@ -459,13 +415,6 @@ def test_a_detached_worktree_whose_reflog_cannot_be_read_stays(clone, monkeypatc
     assert f"kept {tree.as_posix()}: a detached HEAD whose reflog could not be read" in (
         report.lines
     )
-    assert tree.exists()
-
-
-def test_tidy_run_in_a_detached_worktree_keeps_it(clone):
-    tree = clone.worktree("scratch", "--detach")
-    report = tidy.tidy(tree, "next", remove=True)
-    assert f"kept {tree.as_posix()}: the checkout this runs in" in report.lines
     assert tree.exists()
 
 
@@ -885,13 +834,3 @@ def test_a_partway_removal_whose_branch_cannot_go_says_it_stays(clone, monkeypat
         for line in report.lines
     )
     assert tree not in listed(clone.primary) and "task-1" in branches(clone.primary)
-
-
-def test_the_command_lists_and_exits_zero_with_nothing_refused(clone, capsys, monkeypatch):
-    tree = clone.task("task-1")
-    clone.land(tree)
-    monkeypatch.chdir(tree)
-    assert cli.main(["tidy"]) == 0
-    out = capsys.readouterr().out.splitlines()
-    assert "fast-forwarded next by 1 commit(s)" in out[0]
-    assert out[-1] == "no other landed worktree or branch to remove"

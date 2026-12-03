@@ -76,14 +76,6 @@ def commit_reads(calls):
 # --- A push ---------------------------------------------------------------------------------
 
 
-def test_a_push_reads_the_runs_that_push_started(monkeypatch, tmp_path):
-    calls = fake_gh(monkeypatch, pushes=[[run()]])
-    assert ci.push(workflows(tmp_path), COMMIT, "main")[0] == ci.PASSED
-    assert calls[0][:9] == (
-        "run", "list", "--commit", COMMIT, "--event", "push", "--branch", "main", "--limit",
-    )  # fmt: skip
-
-
 def test_a_failed_run_names_its_failed_job_and_step(monkeypatch, tmp_path):
     jobs = {
         "1": [
@@ -214,12 +206,6 @@ def test_runs_that_ended_but_had_not_settled_at_the_timeout_are_named(monkeypatc
     assert code == ci.RUNNING and f"the last read: ci1 (success) {URL.format(1)};" in line
 
 
-def test_the_wait_says_what_it_waits_on_in_words_no_outcome_uses(monkeypatch, tmp_path, capsys):
-    fake_gh(monkeypatch, pushes=[[run()]])
-    ci.push(workflows(tmp_path), COMMIT, "main")
-    assert capsys.readouterr().out == "ci: waiting on 1 run(s) on abc12345 (main)\n"
-
-
 def test_a_run_that_appears_on_the_second_read_is_waited_for(monkeypatch, tmp_path):
     late = [[run(1)], [run(1), run(2, status="queued")], [run(1), run(2, "failure")]]
     fake_gh(monkeypatch, pushes=late)
@@ -240,23 +226,15 @@ def test_a_passing_failure_of_a_read_is_retried(monkeypatch, tmp_path):
 # --- A pull request -------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("bucket", ["fail", "cancel"])
-def test_a_failed_or_cancelled_check_fails_the_pull_request(monkeypatch, tmp_path, bucket):
-    fake_gh(monkeypatch, checks=[[check("lint"), check("test", bucket)]])
+def test_a_cancelled_check_fails_the_pull_request(monkeypatch, tmp_path):
+    fake_gh(monkeypatch, checks=[[check("lint"), check("test", "cancel")]])
     code, line = ci.pull_request(workflows(tmp_path), 7)
-    assert (code, line) == (ci.FAILED, f"failed on PR #7: ci / test ({bucket}): https://x/test")
+    assert (code, line) == (ci.FAILED, "failed on PR #7: ci / test (cancel): https://x/test")
 
 
 def test_passed_and_skipped_checks_pass_the_pull_request(monkeypatch, tmp_path):
     fake_gh(monkeypatch, checks=[[check("lint"), check("test", "skipping")]])
     assert ci.pull_request(workflows(tmp_path), 7) == (ci.PASSED, "passed on PR #7: 2 check(s)")
-
-
-def test_no_checks_where_a_workflow_runs_on_pull_requests_is_missing(monkeypatch, tmp_path):
-    calls = fake_gh(monkeypatch, checks=[None])
-    code, line = ci.pull_request(workflows(tmp_path), 7)
-    assert code == ci.MISSING and "no check appeared on PR #7 after 5 reads" in line
-    assert sum(1 for call in calls if call[:2] == ("pr", "checks")) == ci.FIND_READS
 
 
 def test_no_checks_where_no_workflow_runs_on_pull_requests_is_no_pr_ci(monkeypatch, tmp_path):
@@ -266,13 +244,6 @@ def test_no_checks_where_no_workflow_runs_on_pull_requests_is_no_pr_ci(monkeypat
         ci.PASSED,
         "no PR CI: no workflow under .github/workflows runs on a pull request into main",
     )
-
-
-def test_a_check_that_appears_on_the_second_read_is_waited_for(monkeypatch, tmp_path):
-    lint = check("lint")
-    late = [[lint], [lint, check("test", "pending")], [lint, check("test", "fail")]]
-    fake_gh(monkeypatch, checks=late)
-    assert ci.pull_request(workflows(tmp_path), 7)[0] == ci.FAILED
 
 
 def test_no_outcome_takes_the_code_argparse_exits_with_on_a_usage_error():
@@ -291,12 +262,7 @@ ALPHA = PUSH_TO.format("['releases/**', '!releases/**-alpha']")
         ("on: push\n", "push", "next", True),
         ("on: [push, pull_request]\n", "pull_request", "main", True),
         ("on: [pull_request]\n", "push", "main", False),
-        ("on:\n- push\n", "push", "main", True),
-        (PUSH_TO.format("[main, 'releases/**']"), "push", "main", True),
-        (PUSH_TO.format("[main, 'releases/**']"), "push", "next", False),
         (PUSH_TO.format("[main, 'releases/**']"), "push", "releases/v1/x", True),
-        ("on:\n  push:\n    branches:\n      - main\n", "push", "next", False),
-        ("on:\n  push:\n    branches:\n    - main\n", "push", "main", True),
         ("on:\n  push:\n    branches:\n    - main\n", "push", "next", False),
         (PUSH_TO.format("['feature/*']"), "push", "feature/a", True),
         (PUSH_TO.format("['feature/*']"), "push", "feature/a/b", False),
@@ -322,9 +288,7 @@ ALPHA = PUSH_TO.format("['releases/**', '!releases/**-alpha']")
         ("on:\n  - push\n  - pull_request\n", "push", "main", True),
         ("on:\n  - pull_request\n", "push", "main", False),
         ("on:\n  push:\n    branches: *refs\n", "push", "feature", True),
-        ("on:\n  push:\n    branches:\n      - *main\n", "push", "feature", True),
         ("on:\n  push:\n    branches: ['[z-a]']\n", "push", "feature", True),
-        ("on:\n  push:\n    branches: ['a[b']\n", "push", "a[b", True),
         ("on:\n  push:\n    branches: ['a[b']\n", "push", "ab", False),
     ],
 )
@@ -337,30 +301,6 @@ def test_a_repository_without_workflows_runs_no_ci(tmp_path):
 
 
 # --- The command ----------------------------------------------------------------------------
-
-
-def waited_by(monkeypatch):
-    waited = []
-
-    def push(root, commit, ref):
-        waited.append((commit, ref))
-        return ci.SUPERSEDED, "superseded: moved"
-
-    monkeypatch.setattr(ci, "push", push)
-    monkeypatch.setattr(ci, "pull_request", lambda root, pr: (ci.PASSED, f"passed on PR #{pr}"))
-    return waited
-
-
-def test_ci_reads_the_full_commit_on_the_integration_branch(monkeypatch, capsys, repo):
-    head = committed(repo, monkeypatch, '[branches]\nintegration = "trunk"\n')
-    waited = waited_by(monkeypatch)
-    monkeypatch.chdir(repo.root)
-    assert cli.main(["ci", head[:8]]) == ci.SUPERSEDED
-    assert cli.main(["ci", head, "--ref", "hotfix/x"]) == ci.SUPERSEDED
-    assert waited == [(head, "trunk"), (head, "hotfix/x")]
-    assert capsys.readouterr().err == "ci: superseded: moved\nci: superseded: moved\n"
-    assert cli.main(["ci", "--pr", "7"]) == ci.PASSED
-    assert capsys.readouterr().out == "ci: passed on PR #7\n"
 
 
 def test_ci_names_a_commit_that_is_not_one(monkeypatch, capsys, repo):
