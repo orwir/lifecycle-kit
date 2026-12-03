@@ -40,7 +40,8 @@ return, and the kit's own task changes the guide.
   the same way before the hand-back, by a lens reviewer too where it touches a surface
   the repository lists, one brief shape for both, and landing on the maintainer's word.
 - **`review_machinery.md`** — what every comprehensive review shares: the five kinds,
-  the order they run in and when each is due; a parent issue per review; a lead with
+  the order they run in and when each is due; a study (an answer, a measurement or a
+  trial), which runs on it with no guide; a parent issue per review; a lead with
   phase agents in waves, each wave's claims checked by a fresh agent; findings with their
   evidence and the seven-label severity vocabulary; action items
   and how they close; the private route for exploitable findings; the close-out (record

@@ -1,6 +1,6 @@
 # Review machinery
 
-What every comprehensive review shares, whatever it reviews: how a review is tracked and run, how its claims are checked, the working document, how findings are labelled, how action items close, the private route, the close-out and the Decision register. Written for whoever runs a review and for the maintainer who reads its record. Each kind's guide defines only what differs — its stance, backbone, phases, verdict set and severity translation — plus its *At task time* questions, what a task's work reviewer asks of one diff on the kind's behalf (`task.md` § The work round); a task's own plan and work rounds are `task.md`, not this.
+What every comprehensive review shares, whatever it reviews, and what a study runs on (*The five kinds*): how a review is tracked and run, how its claims are checked, the working document, how findings are labelled, how action items close, the private route, the close-out and the Decision register. Written for whoever runs a review and for the maintainer who reads its record. Each kind's guide defines only what differs — its stance, backbone, phases, verdict set and severity translation — plus its *At task time* questions, what a task's work reviewer asks of one diff on the kind's behalf (`task.md` § The work round); a task's own plan and work rounds are `task.md`, not this.
 
 ## The five kinds
 
@@ -15,6 +15,8 @@ What every comprehensive review shares, whatever it reviews: how a review is tra
 **Order.** Each kind runs on its own, but when several are due they run in the table's order, so each takes the ones before it as given. IA settles which screens, commands and messages exist, which UX walks and design styles. LLM settles what the model is told, so UX judges the replies people actually see. UX removes steps, settings and screens, so design systematizes what survives. The code review comes last: every other review's fixes land in code, and it reads the code that ships.
 
 A review of any kind starts by reading the open work of the latest review of every kind (*Phase 0 reads*): a question parked in a UX review must be visible to the next code review, and the other way round.
+
+**A study** is work whose result is an answer, a measurement or a trial rather than a change, and that is none of the five kinds: what a flow costs, whether a practice pays, how other tools do something. It runs when the maintainer asks for one, on this file, as a kind with no guide, on its own and outside the order. Its topic stands for the kind wherever this file names one. Its skeleton sets the phases, waves and close-out metrics a guide would give. It does without what only a guide holds: *When to use*, a verdict set and *At task time* questions, so its close-out has no task-time yield. A re-measure it wants is a line on its parent issue's checklist, or a child issue where it needs a session of its own, naming what to measure and when (*Action items*); the next study of its topic takes it up (*Phase 0 reads*).
 
 ## When a review is due
 
@@ -58,13 +60,15 @@ Every kind's Phase 0 reads, before anything changes:
 
 A review document from before this machinery has no parent issue: its open `[ ]` and `[DEFERRED]` items count as its parent's leftovers, and its yield is read from its findings tables.
 
+A study counts as a kind here. The latest study of each topic is read as another kind's latest review, and its register rows are carried with theirs. A re-measure reads the last study of its topic as the last review of its own kind, and copies that study's baseline in with its origin. A document not named as a study (*Working document*) is not read as one.
+
 ### Claim check
 
 What a review found is checked in a context that did not make it. An author's own check reads inside the frame its brief and its reading set, so a misread intent, a guessed cause or a headline that runs past its table survives it.
 
 **When.** Once per wave, as its phases return, before the wave's output reaches the maintainer or a later wave that reads it, Phase 0's findings going with the first wave's; once more at close-out, on the conclusion and *Where the request's premise fails* (*Close-out*). Each counts in its wave's time box.
 
-**Who.** A fresh agent with no author context, read-only, launched by the first route `task.md` § Reviewers names: the kit's reviewer agent, which takes this packet, where the kit is installed, and otherwise a subagent or a fresh session given the reviewer's definition above the packet. It runs at the reviewer definition's effort, and on the model family the parent issue records. Where that is another family than the session's, the lead writes each packet to a file outside the tree and gives the maintainer its path and one line for a fresh session on the host that offers the family: launch the kit's reviewer agent with this file's packet as its task, at the reviewer definition's level where that host's assistant maps one, and print its return whole. The maintainer pastes the return back. A second family does not share the author's blind spots. Where that family's limits bind, the packet carries only the load-bearing claims: those a `Real bug`, `Drift` or `Decision pending` row, an action item or the conclusion rests on.
+**Who.** A fresh agent with no author context, read-only, launched by the first route `task.md` § Reviewers names: the kit's reviewer agent, which takes this packet, where the kit is installed, and otherwise a subagent or a fresh session given the reviewer's definition above the packet. It runs at the reviewer definition's effort, and on the model family the parent issue records. Where that is another family than the session's, the lead writes each packet to a file outside the tree and gives the maintainer its path and one line for a fresh session on the host that offers the family: launch the kit's reviewer agent with this file's packet as its task, at the reviewer definition's level where that host's assistant maps one, and print its return whole. The maintainer pastes the return back. Claims whose source lies outside the repository, such as a page or a paper, go in a packet of their own. On either family, that packet goes to a subagent or a fresh session given the reviewer's definition, one that can read the source, in place of the kit's reviewer agent, which reads only the tree and GitHub. A second family does not share the author's blind spots. Where that family's limits bind, the packet carries only the load-bearing claims: those a `Real bug`, `Drift` or `Decision pending` row, an action item or the conclusion rests on.
 
 **The packet:** claims with coordinates, never the author's reasoning or the conversation, and self-contained. Fixes land between waves, so each claim is read at the commit it was made at, not on the tree as it stands.
 
@@ -76,7 +80,7 @@ Question: <the review's question, as the parent issue states it>
 Claims: <each by its id: the finding rows, the verdict rows that map to a label other than Acceptable, the Snapshot counts, the action items' fix directions, the claims in the output a later wave reads | the sentences of the conclusion and of Where the request's premise fails, numbered>
 ```
 
-**The return:** one line per claim, and nothing before or after it. The checker reads each source at the packet's *Read at* commit (`git show <commit>:<path>`), and a close-out sentence against the document's held rows. The source read is a `path:line` at that commit, a commit's sha, an issue's link or the command run; a claim about intent is judged against the commit, ADR or issue that set the line, not against the claim's own quote of it.
+**The return:** one line per claim, and nothing before or after it. The checker reads each source at the packet's *Read at* commit (`git show <commit>:<path>`), and a close-out sentence against the document's held rows. The source read is a `path:line` at that commit, a commit's sha, an issue's link, the command run, or a page's URL with the day it was read and the page's own date where it shows one; a claim about intent is judged against the commit, ADR or issue that set the line, not against the claim's own quote of it.
 
 ```
 <claim id> · true · <the source read>
@@ -136,6 +140,8 @@ An item of one of four kinds, where plans have shipped holes, is not fixed insid
 ## Working document
 
 `docs/reviews/YYYY-MM-<kind>-review.md`, with the exact name its kind's guide gives, tracked: the permanent record of what was found, decided and shipped. It is written while the review runs and frozen at close-out — not edited afterwards, whatever lands later. The parent issue and its children carry what follows.
+
+A study's document is `docs/reviews/YYYY-MM-<topic>-study.md`, titled `{project} — {Topic} Study`, and every re-measure keeps its topic. A study that measures keeps each script it measured with, and the output each number comes from, in `docs/reviews/YYYY-MM-<topic>-study/` beside the document. That output is aggregated: it never includes the session logs the script read. The claim check's packet cites that output as each count's source, at the *Read at* commit, or in the tree while the output is uncommitted. The checker reads the output and the script instead of running the script, and a re-measure runs the same scripts. Session logs and scratch folders age out.
 
 ```
 # {project} — {Kind} Review

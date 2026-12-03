@@ -200,7 +200,7 @@ If a row points at a doc the project doesn't have yet (extension guide, design r
 - Do not use emojis in code or docs unless the user explicitly asks.
 - Do not add `print()` / `console.log` / `println!` for debugging — use the project's structured logger.
 - Do not add dependencies casually. New dependencies need a reason that justifies the supply-chain surface.
-- Do not improvise a review process: a comprehensive review follows the kit's guide for it, on [review_machinery.md](https://github.com/orwir/lifecycle-kit/blob/main/method/review_machinery.md), which names them.
+- Do not improvise a review process: a comprehensive review follows the kit's guide for it, on [review_machinery.md](https://github.com/orwir/lifecycle-kit/blob/main/method/review_machinery.md), which names them, and a study the maintainer asks for runs on that file with no guide.
 
 ## When in doubt
 

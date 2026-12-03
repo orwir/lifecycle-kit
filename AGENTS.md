@@ -25,6 +25,7 @@ You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle —
 
 A kit issue runs the task every repository on the kit runs (`method/task.md`), by the kit's own skills: clarify writes the plan into the issue and runs the plan round, review runs the work round and hands back, and complete lands the task on the maintainer's go-ahead (`/lifecycle:clarify <N>`, `/lifecycle:review <N>`, `/lifecycle:complete <N>`), reading this repository's settings from `.lifecycle.toml`.
 
+- **A comprehensive review, or a study the maintainer asks for,** runs on the method's `review_machinery.md`, its record in `docs/reviews/`.
 - **Parts a decision can touch:** the method, the `lifecycle` command, the skills and the reviewer, the adapter.
 - **Labels:** an issue split off or deferred takes `enhancement`, `bug` or `documentation`.
 - **The board** is [orwir's project 17](https://github.com/users/orwir/projects/17), named in `.lifecycle.toml`: the skills move its cards with `lifecycle board`, and moving a card from Backlog to Ready, and the order within Ready, are the maintainer's triage call; on that call, `lifecycle board <N>... Ready [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it.
