@@ -18,4 +18,14 @@ This runs only on the maintainer's explicit go-ahead to land this task, in their
    CI reading `passed`, `no CI`, `no PR CI` or `superseded` goes on, and so does `missing` on a push, a `paths` filter skipping it most often; `failed`, a PR's `missing` or a merge refused holds the task, a PR left open. A read that ended unread (`running`, `waiting`, a `lifecycle:` error, no line) runs again, and still unread stops the batch. Red CI on a push reopens an issue its `Closes` closed, with a comment naming the failed jobs, and moves the card back to In Progress. A conflict stops with nothing pushed.
 4. **Close.** A `Closes #<N>` closes the issue only on the default branch; elsewhere, `gh issue close <N>`. A comment quotes at most the hand-back's *What changed*. Each `[STEP]` box left for *Complete* runs now and is ticked; one that fails reopens the issue with a comment and moves the card back to In Progress.
 5. **Board and checkout:** `lifecycle board <N> Done` where there is a board; `lifecycle tidy`, which fast-forwards the primary checkout's integration branch. Its `--remove` is the maintainer's word alone.
-6. **Report** a line per step with its coordinates — the issues filed, the commit, the push, the PR and merge, CI, the issue, the board, tidy — each step skipped with why, and each line a hook printed at the commit or the push saying a check did not run.
+6. **Report** in this shape, whether the batch landed, held or stopped, but for step 1's hand-back rendered again. It keeps the rules under the template in `task.md` § The brief, the readings of these steps standing in for the plan and packets; a step the repository does not have says nothing, and the coordinates line is left out where nothing was committed. A landing is held by anything in steps 1 to 4 that holds the task, stops the batch or reopens the issue; a hotfix push whose CI went on waits for the release.
+
+   ```
+   **Landing[ [#<N>](<issue URL>)]** · <the task in a few plain words> · <done | held: <what holds it> | waits for the release on hotfix/<name>>
+
+   <the commit's short SHA> on <the branch>[, PR <link> merged][; CI <its reading>[, <the run's link>]]
+
+   - <one bullet per thing not routine: an issue filed, a file left out, a hook's line saying a check did not run, a step skipped or failed with why; held, what landed and what stays open or was reopened>
+
+   **For you:** <each thing waiting on the maintainer, in plain words: what holds the landing, with the ways on, recommended first; tidy's landed worktrees and branches, counted, which "remove" removes; a primary checkout tidy left to them; a kit gap GitHub refused, to file; a step only they can take>.
+   ```

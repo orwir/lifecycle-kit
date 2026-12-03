@@ -8,6 +8,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 - The idea gauntlet keeps what real ideas used: its hardware lines go and its game lines keep kotland's, a new ideas home turns the kit on in its first commit, and the home's layout names a place for research that belongs to no single idea (#115)
 - Journeys through the real wiring are a new repository's default test layout, and a journey or a test cut is shown by a planted defect; the work round asks again for the cheapest level that catches the bug and what each deleted test guarded (#116)
+- A landing's report and a release's stops and ship report each take one shape: status on the first line, only what is new, *Risk* and its undo at the release stop, open calls as D-rows, and whatever waits on you last, landed worktrees among it (#81)
 
 ## [1.0.0] — 2026-12-02
 

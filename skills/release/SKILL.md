@@ -14,7 +14,7 @@ It starts only when the maintainer asks for a release in their own message, whic
 
 ## Prepare
 
-Reversible; nothing here needs a go-ahead but a paid check.
+Reversible; nothing here needs a go-ahead but a paid check. Each stop here, and step 1's, takes step 6's shape, `held: <what holds it>`, its *For you* asking for the D-rows' answers or the maintainer's own step, never for "proceed", which only step 6's stop asks for.
 
 2. **The version:** `git fetch --tags origin`, then, unless the maintainer named one, semver over what landed since the last tag (`git describe --tags --abbrev=0`): breaking → major, additive → minor, fixes only → patch. A hotfix takes the patch after its tag.
 3. **The checks** the release section names, each where it places it, all before the stop. A paid check (a live eval, a paid probe) runs only on its own go-ahead: name its price and its free twin's result, then wait. One that does not read clean stops for the maintainer.
@@ -28,7 +28,25 @@ Reversible; nothing here needs a go-ahead but a paid check.
 
 ## Review: stop
 
-6. **Show** the compare link from the last tag to the head as a full SHA (`https://github.com/<owner>/<repo>/compare/v<last>...<sha>`), a one-paragraph summary, each check's reading with CI's among them, each line a hook printed at the release commit or its push saying a check did not run, and the comprehensive reviews due (`review_machinery.md` § When a review is due, in `method/` of the folder `lifecycle where` prints). Before it, read `CHANGELOG.md` at the head (`git show <head>:CHANGELOG.md`), and `UPGRADING.md` where the repository holds one: an entry still under an unreleased heading would ship saying it waits. Then wait for an explicit "proceed"; a prior "do the release" never reaches past this stop.
+6. **Show** the stop in this shape, which keeps the rules under the template in `task.md` § The brief (in `method/` of the folder `lifecycle where` prints, as is `review_machinery.md`), the readings of these steps standing in for the plan and packets, and "proceed" its go-ahead. Before it, read `CHANGELOG.md` at the head (`git show <head>:CHANGELOG.md`), and `UPGRADING.md` where the repository holds one: an entry still under an unreleased heading would ship saying it waits. Then wait for an explicit "proceed"; a prior "do the release" never reaches past this stop.
+
+   ```
+   **Release v<version>** · <major | minor | patch>, <n> commits since v<last> · <ready | <n> decision(s) | held: <what holds it>>
+
+   <what ships, or what holds it and whether that blocks the release, in two plain sentences>
+
+   **Compare:** https://github.com/<owner>/<repo>/compare/v<last>...<the head's full SHA>
+
+   - Checks: <the gate, each check the release section names and CI green on <short SHA>, CI's run linked | each reading that is not, CI's among them, and each line a hook printed at the release commit or its push saying a check did not run, one bullet each>
+   - Risk: <what shipping does that a revert does not undo, and to whom>; undo: <the rollback the release section or the repository's deploy or rollback doc names, a revert release only for what a revert undoes | no undo known, and what a revert leaves behind>
+   - Reviews due: <each comprehensive review due by `review_machinery.md` § When a review is due>
+
+   **D1.** <each open call, such as a version not settled or a known defect shipped anyway, as `task.md` § The brief sets a D-row>
+
+   **For you:** <answer D1[–D<n>], then> say "proceed" to ship <the head's short SHA> | <what only the maintainer can do before it ships>.
+   ```
+
+   *Risk* is always shown at this stop. The version, the count and the compare link wait until they are known: step 2 picks the version, and a first release has no last tag.
 7. **Corrections,** then stop again:
    - an entry left unreleased, or the version or the changelog wrong: one more commit on top, moving such entries into the release's section and deleting each line that is no entry (a placeholder, a comment), the version picked again, never a second release commit; then step 4's gate and push, and steps 5 and 6, on the new head;
    - a finding in the code that holds the release, a red CI reading among them: fixed or reverted on the release branch through the task workflow, then steps 5 and 6 on the new head;
@@ -36,7 +54,7 @@ Reversible; nothing here needs a go-ahead but a paid check.
 
 ## Ship, on "proceed" only
 
-"proceed" authorizes the whole phase for the head the last stop showed, never one with a red, running or unread CI reading. Report each step with its coordinates.
+"proceed" authorizes the whole phase for the head step 6's last stop showed, never one with a red, running or unread CI reading. Its report takes step 6's shape, `shipped` once step 9's verification passes, else `held: <the step>`, and says nothing the stop said: the tag, the commit and the verification; a bullet only for a step that did not go as routine, with its run's link; and under *For you* what is left to the maintainer, the rollback among its options where the release may have shipped in whole or in part.
 
 8. **Ship:** where `release.workflow` names one, `lifecycle release <head> --ref <release branch>`, which dispatches it on the reviewed commit and watches the run, in the background where a long command may run; otherwise the ship steps the release section names. `lifecycle release`'s outcome:
    - 0, `shipped`: on;
@@ -46,4 +64,4 @@ Reversible; nothing here needs a go-ahead but a paid check.
 
    Anything but shipped ends the phase.
 9. **Verify** by the release section's verification: a release is not done until it passes.
-10. **A hotfix branch lands:** merged into the integration branch with `git merge --no-ff`, never squashed, so the tag stays in its history; a conflict only in `CHANGELOG.md` keeps both sections, the integration branch's unreleased one above, and any other stops for the maintainer. The gate on the merge commit: a red one holds the push and what follows for the maintainer, the merge unpushed. On green, the push, `lifecycle ci <merge commit> --ref <integration branch>` (its line in the report; red is the maintainer's next task), and the hotfix branch deleted, remote and local. Then the fix's task closes by the complete skill's steps 4 and 5 (`skills/complete/SKILL.md` in the folder `lifecycle where` prints): its `[STEP]` boxes left for *Complete*, the issue, the card.
+10. **A hotfix branch lands:** merged into the integration branch with `git merge --no-ff`, never squashed, so the tag stays in its history; a conflict only in `CHANGELOG.md` keeps both sections, the integration branch's unreleased one above, and any other stops for the maintainer. The gate on the merge commit: a red one holds the push and what follows for the maintainer, the merge unpushed. On green, the push, `lifecycle ci <merge commit> --ref <integration branch>` (red is the maintainer's next task), and the hotfix branch deleted, remote and local. Then the fix's task closes by the complete skill's steps 4 and 5 (`skills/complete/SKILL.md` in the folder `lifecycle where` prints): its `[STEP]` boxes left for *Complete*, the issue, the card. A stop in this step leaves the release shipped: the report's bullet names the step it held at, and its *For you* the way on.
