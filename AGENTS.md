@@ -6,7 +6,7 @@ You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle —
 
 ## Commands
 
-- Test: `python -m pytest tests -q -p no:cacheprovider -n auto`, needing `pytest` and `pytest-xdist`
+- Test: `python -m pytest tests -q -p no:cacheprovider -n auto --maxprocesses 4`, needing `pytest` and `pytest-xdist`; four workers, not one per core: on a 16-core PC one per core took three times the memory to save a third of the time
 - Validate the plugin: `claude plugin validate . --strict`
 - Lint: `ruff check tools tests && ruff format --check tools tests`
 - The gate, all of the above: `[gate] commands` in `.lifecycle.toml`, in order. The pre-push hook, `.githooks/pre-push` (`git config core.hooksPath .githooks` once per clone), runs only the lint, since the skills run the gate on the tree before they push and CI reads every push
