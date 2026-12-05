@@ -11,12 +11,16 @@ from pathlib import Path
 
 KIT_ROOT = Path(__file__).resolve().parents[2]
 METHOD = KIT_ROOT / "method"
-_MANIFEST = Path(".claude-plugin") / "plugin.json"
+_MANIFESTS = (
+    Path(".claude-plugin") / "plugin.json",
+    Path(".antigravity-plugin") / "plugin.json",
+    Path("plugin.json"),
+)
 
 
 def _manifest(root: Path) -> Path | None:
-    """The plugin manifest under ``root``, or None where it has none."""
-    return root / _MANIFEST if (root / _MANIFEST).is_file() else None
+    """First plugin manifest found under ``root``: Claude's, Antigravity's, or root."""
+    return next((root / rel for rel in _MANIFESTS if (root / rel).is_file()), None)
 
 
 def _read_manifest(root: Path) -> dict:

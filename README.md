@@ -9,7 +9,7 @@ How your projects run, from an idea to its releases, kept in one place: the meth
 
 ## Install
 
-Paste this into your agent — Claude Code or any other — started in the repository:
+Paste this into your agent — Claude Code, Antigravity or any other — started in the repository:
 
 ```text
 Put this repository on my lifecycle kit, the GitHub repository
@@ -20,23 +20,23 @@ orwir/lifecycle-kit: read its docs/guide.md with gh and follow
 The agent:
 
 - stops if the repository is empty: a new project starts from its idea instead, and your ideas home moves the idea into the new repository and runs the method's kickstart, which does this same setup;
-- sets the kit up on this machine if it is missing, without your go-ahead: the Claude Code plugin, or a clone on PATH with the agent's skills and your global agent instructions pointed at it;
-- turns the kit on in the repository (in Claude Code, you run `/reload-plugins` when it asks) and writes its settings from what it finds there, asking you what it cannot tell;
+- sets the kit up on this machine if it is missing, without your go-ahead: the Claude Code or Antigravity plugin, or a clone on PATH with the agent's skills and your global agent instructions pointed at it;
+- turns the kit on in the repository (in Claude Code, you run `/reload-plugins` when it asks; Antigravity enables its plugin globally) and writes its settings from what it finds there, asking you what it cannot tell;
 - adds one line to the repository's `AGENTS.md` saying its tasks run by the kit's `task.md`, and hands you the diff.
 
 Anything else outside the repository, such as a branch on GitHub, waits for your go-ahead.
 
 ## A task, end to end
 
-In Claude Code the skills are `/lifecycle:<name>`; with another agent, ask for the skill by name ("run the lifecycle kit's clarify skill on issue 12").
+In Claude Code the skills are `/lifecycle:<name>`; in Antigravity, `/<name>`; with another agent, ask for the skill by name ("run the lifecycle kit's clarify skill on issue 12").
 
 1. **Open an issue** with the task's goal and context, in the shape of the kit's [task template](method/issue_template_task.md).
-2. **Clarify** (`/lifecycle:clarify <N>`). The agent writes the plan into the issue, runs the plan round, and hands you the Clarify brief. Answer what it asks and say "go": a question you leave unanswered takes its recommended option.
+2. **Clarify** (`/lifecycle:clarify <N>` or `/clarify <N>`). The agent writes the plan into the issue, runs the plan round, and hands you the Clarify brief. Answer what it asks and say "go": a question you leave unanswered takes its recommended option.
 3. **The work.** The agent builds it and runs the gate.
-4. **Review** (`/lifecycle:review <N>`). The work round, ending in the hand-back brief.
+4. **Review** (`/lifecycle:review <N>` or `/review <N>`). The work round, ending in the hand-back brief.
 5. **Answer what it asks, and say "lgtm".** A question you leave unanswered takes its recommended option. The agent makes your answers, then lands it: the commit, the push, a read of the CI the push started, the issue closed, and any gap it found in a guide already filed on the kit. Where that CI is red, the issue stays open until a fix or a re-run turns it green and you say to go on. Landed from a linked worktree, it fast-forwards the primary checkout, and its report ends on what waits for you, among it how many worktrees and branches have landed, which it removes when you say "remove". A veto, or an answer bigger than the brief said, comes back as a new brief that waits for your "lgtm" again.
 
-A change with no issue runs steps 2 and 4 with no number, its plan carried in the briefs; one obvious change with nothing to decide skips both rounds, and its brief says so. An idea that is not a project yet goes to your ideas home, run by the method's `idea_gauntlet.md`. A release runs by the release skill (`/lifecycle:release`): it prepares the release, stops with the compare link and CI's reading, and ships the reviewed commit only on your "proceed", by the repository's release workflow or its own ship steps. Its specifics come from the repository's release section: the one its `AGENTS.md` names, else its `CONTRIBUTING.md` section headed "Releasing". When a new release of the kit breaks something a repository holds, or fixes a recipe it copied, its `UPGRADING.md` step says what to change, and the release is major.
+A change with no issue runs steps 2 and 4 with no number, its plan carried in the briefs; one obvious change with nothing to decide skips both rounds, and its brief says so. An idea that is not a project yet goes to your ideas home, run by the method's `idea_gauntlet.md`. A release runs by the release skill (`/lifecycle:release` or `/release`): it prepares the release, stops with the compare link and CI's reading, and ships the reviewed commit only on your "proceed", by the repository's release workflow or its own ship steps. Its specifics come from the repository's release section: the one its `AGENTS.md` names, else its `CONTRIBUTING.md` section headed "Releasing". When a new release of the kit breaks something a repository holds, or fixes a recipe it copied, its `UPGRADING.md` step says what to change, and the release is major.
 
 ## More
 

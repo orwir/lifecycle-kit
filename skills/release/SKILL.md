@@ -8,7 +8,7 @@ Version: $ARGUMENTS — empty means you pick it (where nothing substitutes `$ARG
 
 It starts only when the maintainer asks for a release in their own message, which covers Prepare and nothing past it; "ship it" alone is no such request: ask.
 
-1. **Before anything.** `lifecycle config` (`lifecycle` is on PATH where the kit's plugin is enabled, else `bin/lifecycle` in a checkout of the kit) names the integration branch, the gate (`gate.commands`, else `AGENTS.md` § Commands' lint and tests) and the release workflow (`release.workflow`).
+1. **Before anything.** `lifecycle config` (`lifecycle` is on PATH where the kit's plugin is enabled, else `bin/lifecycle` or `bin/lifecycle.cmd` on Windows in a checkout of the kit) names the integration branch, the gate (`gate.commands`, else `AGENTS.md` § Commands' lint and tests) and the release workflow (`release.workflow`).
    - **The release section** holds the repository's specifics: the version's home, the checks it runs and where, the ship steps where no workflow ships, and the verification. It is the section `AGENTS.md` names; failing that, the `CONTRIBUTING.md` section whose heading starts "Releasing"; failing both, stop and tell the maintainer the repository names none. Where it also lists steps this skill holds, this skill's order and stops govern.
    - **The release branch** is the integration branch, or, for a fix that cannot wait for what it holds, `hotfix/<name>` cut from the last release's tag, the fix landed there by the task workflow. Where that tag is older than the release workflow, the workflow file comes over from the integration branch first: a dispatch runs the file of the branch it names.
 
@@ -18,7 +18,7 @@ Reversible; nothing here needs a go-ahead but a paid check. Each stop here, and 
 
 2. **The version:** `git fetch --tags origin`, then, unless the maintainer named one, semver over what landed since the last tag (`git describe --tags --abbrev=0`): breaking → major, additive → minor, fixes only → patch. A hotfix takes the patch after its tag.
 3. **The checks** the release section names, each where it places it, all before the stop. A paid check (a live eval, a paid probe) runs only on its own go-ahead: name its price and its free twin's result, then wait. One that does not read clean stops for the maintainer.
-4. **The release commit:** the version bumped in its one home, and the unreleased section of `CHANGELOG.md` renamed to the dated release, `UPGRADING.md`'s too where the repository holds one; those files committed by name; the gate on that commit, a red one stopping for the maintainer with nothing pushed; then the release branch pushed.
+4. **The release commit:** the version bumped as the release section names it, and the unreleased section of `CHANGELOG.md` renamed to the dated release, `UPGRADING.md`'s too where the repository holds one; those files committed by name; the gate on that commit, a red one stopping for the maintainer with nothing pushed; then the release branch pushed.
 5. **CI on the pushed head:** `lifecycle ci <head> --ref <release branch>`, in the background where a long command may run. By its last line and exit code:
    - 0, `passed` or `no CI`: on;
    - 1 with `failed`: stop for the maintainer with the line. No "proceed" ships that commit: it is fixed on the release branch through the task workflow, or its run re-run where the failure was not the commit's (`gh run rerun <id> --failed`), and read again;

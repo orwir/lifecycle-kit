@@ -15,6 +15,20 @@ Agent instructions. Commit nothing: the maintainer reads the diff and gives the 
      claude plugin install lifecycle@lifecycle-kit
      ```
 
+   - Antigravity (App, CLI, or IDE): install into `~/.gemini/config/plugins/lifecycle` (shared across all Antigravity surfaces):
+     - With the `agy` CLI:
+
+       ```
+       agy plugin install https://github.com/orwir/lifecycle-kit
+       ```
+
+     - Without `agy` (Antigravity App or IDE):
+
+       ```
+       git clone https://github.com/orwir/lifecycle-kit ~/.gemini/config/plugins/lifecycle
+       ```
+
+     Where an Antigravity surface does not expose plugin `bin/` on `PATH`, add `~/.gemini/config/plugins/lifecycle/bin` to `PATH`. Recommended permission grants in Antigravity: `read_file` on `~/.gemini/config/plugins/lifecycle` so reading `method/` never prompts, and `command(lifecycle doctor)` / `config` / `where`.
    - Any other agent: clone `orwir/lifecycle-kit` where the maintainer says, and leave it where later sessions find it. Put the clone's `bin/` on PATH, so `lifecycle` answers (`bin/lifecycle.cmd` from cmd or PowerShell), and point the agent's skill loading at the clone's `skills/`. In the maintainer's global agent instructions, name the clone's path (where the agent loads no skills, it finds them there) and a pull of it, `git -C <clone> pull`, run at a task's start before `lifecycle doctor`; a pull that fails is reported to the maintainer, and the task goes on with the release the clone holds. The reviewer's definition is in `agents/`, and `lifecycle where` names the folder.
 3. **Turn the kit on.** In Claude Code the plugin is off by default: merge these lines into the repository's committed `.claude/settings.json`.
 
@@ -27,7 +41,7 @@ Agent instructions. Commit nothing: the maintainer reads the diff and gives the 
    }
    ```
 
-   Claude Code loads it on `/reload-plugins`: ask the maintainer to run it, and go on once `lifecycle where` answers. If it never answers, stop and report what it printed. A new session holds none of this: there the maintainer pastes the install prompt again, and the steps go on from the first one not done.
+   Claude Code loads it on `/reload-plugins`: ask the maintainer to run it, and go on once `lifecycle where` answers. If it never answers, stop and report what it printed. A new session holds none of this: there the maintainer pastes the install prompt again, and the steps go on from the first one not done. In Antigravity the plugin ships enabled globally, so no per-repository settings file is needed: `.lifecycle.toml` alone gates `SessionStart`.
 4. **Write `.lifecycle.toml`** at the root, by *Settings* below, from what the repository says: its integration branch, a board its `CONTRIBUTING.md` or `AGENTS.md` names (`lifecycle board setup` fixes it in place, on the maintainer's go-ahead), the gate, which runs everything its CI runs on the tree (`method/project_kickstart.md` § Day-zero guardrails), never the hooks' subset, a release workflow in `.github/workflows/`, and a lens table for each surface a person or a language model reads, with the paths that hold it and the docs a lens reviewer reads it against. Leave out a table the repository has no use for, and ask the maintainer what the repository does not settle.
 5. **Name the kit in `AGENTS.md`:** one line saying the repository's tasks run by the lifecycle kit's `task.md`, in `method/` of the folder `lifecycle where` prints, with its clarify, review, complete and release skills; where the repository has no `AGENTS.md`, it starts with that line. Nothing else is copied: the kit reads its issue templates from `method/` where the repository has none, and the maintainer copies a template by hand where they want one.
 6. **Hand back** the diff, `.lifecycle.toml`, `AGENTS.md` and, in Claude Code, `.claude/settings.json`, with each setting step 4 could not read from the repository and what was asked for it.
@@ -38,7 +52,7 @@ Agent instructions. Commit nothing: the maintainer reads the diff and gives the 
 
 ## Staying current
 
-`lifecycle doctor` runs at every session start through the plugin, and at the clarify skill's first step. A release reaches every repository at once: the Claude plugin by the marketplace's `autoUpdate` that step 3 turns on, and a clone by the pull step 2 writes into the maintainer's global agent instructions, run before a task. Nothing checks the kit's remote for you, so an unpulled clone stays on its release. A release that breaks what a repository holds, such as a settings key, a command or a path its files name, or fixes a recipe it copied from `project_kickstart.md`, carries a step in the kit's `UPGRADING.md`, which the repository's own task makes, and is major: a patch or a minor release asks nothing.
+`lifecycle doctor` runs at every session start through the plugin, and at the clarify skill's first step. A release reaches every repository at once: the Claude plugin by the marketplace's `autoUpdate` that step 3 turns on, Antigravity by re-running `agy plugin install https://github.com/orwir/lifecycle-kit` or `git -C ~/.gemini/config/plugins/lifecycle pull --ff-only` (Antigravity auto-updates only Marketplace plugins), and a clone by the pull step 2 writes into the maintainer's global agent instructions, run before a task. Nothing checks the kit's remote for you, so an unpulled clone or GitHub install stays on its release. A release that breaks what a repository holds, such as a settings key, a command or a path its files name, or fixes a recipe it copied from `project_kickstart.md`, carries a step in the kit's `UPGRADING.md`, which the repository's own task makes, and is major: a patch or a minor release asks nothing.
 
 Where a clone has linked worktrees, a task that lands from one moves the integration branch on `origin` past the primary checkout's: a session opened there would read an older `AGENTS.md`, and a worktree whose hooks point there would run older hooks. The complete skill fast-forwards it after each landing, and `doctor` notes one left behind by any other push, which the clarify skill then fast-forwards.
 
@@ -93,5 +107,6 @@ Any other key is an error, so a typo fails loudly.
 | `tools/lifecycle/` | the `lifecycle` command: settings, doctor, board, base, lenses, ci, merge, release, tidy, hooks | any agent, a git hook, CI, a person |
 | `skills/`, `agents/` | clarify, review, complete, release; the read-only reviewer, which also runs a comprehensive review's claim check | any agent that loads Agent Skills |
 | `.claude-plugin/`, `hooks/`, `bin/` | the Claude Code adapter: marketplace, plugin manifest, hook wiring, the command on PATH | Claude Code |
+| `.antigravity-plugin/`, `hooks.json`, `hooks-reviewer.json`, `agents.json`, `antigravity/agents/`, `bin/` | the Antigravity adapter: plugin manifest, `SessionStart` and per-agent reviewer hooks, `lifecycle-reviewer`, the command on PATH | Antigravity |
 
 The skills keep to what every Agent Skills tool reads; anything only one assistant understands sits in its adapter. `lifecycle where` names the kit's folder. The tools are standard-library Python 3.11 or later, so they run wherever a repository does.

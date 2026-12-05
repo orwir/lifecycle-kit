@@ -44,3 +44,133 @@ def test_session_start_lists_each_finding(monkeypatch, repo):
     ]
     monkeypatch.setattr(doctor, "check", lambda config: found)
     assert hook.session_start({"cwd": str(repo.root)}) == "lifecycle kit:\n- one\n- two"
+
+
+def test_agy_session_start_never_falls_back_to_kit_checkout_cwd(kit_checkout, monkeypatch):
+    (kit_checkout.root / ".lifecycle.toml").write_text("bad = [1\n", encoding="utf-8")
+    monkeypatch.chdir(kit_checkout.root)
+    assert hook.agy_session_start({}) == {}
+
+
+def test_agy_session_start_injects_findings_and_is_quiet_when_clean(repo, tmp_path, monkeypatch):
+    assert hook.agy_session_start({"cwd": str(tmp_path)}) == {}
+    found = [doctor.Finding(doctor.NOTE, "one", doctor.TIDY)]
+    monkeypatch.setattr(doctor, "check", lambda config: found)
+    reply = hook.agy_session_start({"cwd": str(repo.root)})
+    assert reply == {"injectSteps": [{"systemMessage": {"systemMessage": "lifecycle kit:\n- one"}}]}
+    monkeypatch.setattr(doctor, "check", lambda config: [])
+    assert hook.agy_session_start({"cwd": str(repo.root)}) == {}
+
+
+def test_agy_session_start_checks_cwd_and_multi_workspace_paths_isolating_errors(
+    repo, tmp_path, monkeypatch
+):
+    broken = tmp_path / "broken"
+    broken.mkdir()
+    (broken / ".lifecycle.toml").write_text("unknown_key = 1\n", encoding="utf-8")
+    second = tmp_path / "second"
+    second.mkdir()
+    (second / ".lifecycle.toml").write_text('[branches]\nintegration = "main"\n', encoding="utf-8")
+    subdir = repo.root / "docs"
+    subdir.mkdir()
+    monkeypatch.setattr(
+        doctor,
+        "check",
+        lambda config: [doctor.Finding(doctor.NOTE, f"note for {config.root.name}", doctor.TIDY)],
+    )
+    event = {
+        "cwd": str(repo.root),
+        "workspacePaths": [str(subdir), str(broken), str(second), str(tmp_path / "plain")],
+    }
+    reply = hook.agy_session_start(event)
+    message = reply["injectSteps"][0]["systemMessage"]["systemMessage"]
+    assert f"lifecycle kit ({repo.root.resolve().as_posix()}):" in message
+    assert f"lifecycle kit ({broken.resolve().as_posix()}):" in message and "unknown key" in message
+    assert f"lifecycle kit ({second.resolve().as_posix()}):" in message
+    assert message.count(repo.root.resolve().as_posix()) == 1
+
+
+def test_agy_session_start_prefixes_single_finding_when_multi_workspace_or_outside_cwd(
+    repo, tmp_path, monkeypatch
+):
+    second = tmp_path / "second"
+    second.mkdir()
+    (second / ".lifecycle.toml").write_text('[branches]\nintegration = "main"\n', encoding="utf-8")
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    monkeypatch.setattr(
+        doctor,
+        "check",
+        lambda config: (
+            [doctor.Finding(doctor.NOTE, "needs tidy", doctor.TIDY)]
+            if config.root == second.resolve()
+            else []
+        ),
+    )
+
+    reply_multi = hook.agy_session_start(
+        {"cwd": str(repo.root), "workspacePaths": [str(repo.root), str(second)]}
+    )
+    msg_multi = reply_multi["injectSteps"][0]["systemMessage"]["systemMessage"]
+    assert msg_multi.startswith(f"lifecycle kit ({second.resolve().as_posix()}):\n")
+
+    reply_sibling = hook.agy_session_start({"cwd": str(plain), "workspacePaths": [str(second)]})
+    msg_sibling = reply_sibling["injectSteps"][0]["systemMessage"]["systemMessage"]
+    assert msg_sibling.startswith(f"lifecycle kit ({second.resolve().as_posix()}):\n")
+
+    subdir = second / "docs"
+    subdir.mkdir()
+    reply_single = hook.agy_session_start({"cwd": str(subdir), "workspacePaths": [str(second)]})
+    msg_single = reply_single["injectSteps"][0]["systemMessage"]["systemMessage"]
+    assert msg_single.startswith("lifecycle kit:\n")
+
+    for bad in ([], "text", None):
+        assert hook.agy_session_start(bad) == {}
+
+
+def agy_cmd(command):
+    return hook.agy_pre_command(
+        {"toolCall": {"name": "run_command", "args": {"CommandLine": command}}}
+    )
+
+
+def test_agy_pre_command_allows_reads_and_blocks_writes_and_pwsh_bypasses(repo, monkeypatch):
+    monkeypatch.chdir(repo.root)
+    (repo.root / ".lifecycle.toml").write_text("bad = [1\n", encoding="utf-8")
+    assert agy_cmd("git diff") == {"decision": "allow"}
+    assert agy_cmd("bin/lifecycle.cmd config") == {"decision": "allow"}
+    assert agy_cmd("LIFECYCLE.BAT doctor") == {"decision": "allow"}
+    assert agy_cmd("git log --format='(%h)'") == {"decision": "allow"}
+    assert agy_cmd("git diff\r\ngit status") == {"decision": "allow"}
+    for bad in (
+        "git stash",
+        r"git status \; git stash",
+        "echo (git stash)",
+        "git log 2>/dev/null",
+        "git diff <# ' #> ; git stash # '",
+        "git diff @'\n' \"\n'@ ; git stash # \"",
+        'git diff @"\n" \'\n"@ ; git stash # \'',
+        "git diff\rgit stash",
+        "git diff ' \u2019 ; git stash # '",
+        "git diff \u201c ' \u201d ; git stash # '",
+        "git diff # '\n; git stash # '",
+        "git diff a'b'# ; git stash",
+        'git diff a"b"# ; git stash',
+        "git diff a,# '\nb ; git stash # '",
+        "bin/lifecycle.cmd config 'x\" & git stash'",
+    ):
+        verdict = agy_cmd(bad)
+        assert verdict["decision"] == "deny" and "BLOCKED for the reviewer" in verdict["reason"]
+
+
+def test_agy_pre_command_fails_closed_on_invalid_payloads():
+    for bad_event in (
+        [],
+        "text",
+        None,
+        {},
+        {"toolCall": {"args": {}}},
+        {"toolCall": {"args": {"CommandLine": 42}}},
+    ):
+        verdict = hook.agy_pre_command(bad_event)
+        assert verdict["decision"] == "deny" and "BLOCKED for the reviewer" in verdict["reason"]

@@ -36,16 +36,31 @@ FIND_WRITES = {
     "-exec", "-execdir", "-ok", "-okdir", "-delete", "-fprint", "-fprint0", "-fprintf", "-fls",
 }  # fmt: skip
 _SAFE_TARGET = re.compile(r">?[ \t]*(/dev/null|&\d)(?=[\s|;&)]|$)")
+_SAFE_PWSH_TARGET = re.compile(r">?[ \t]*(&\d)(?=[\s|;&\r)]|$)")
+_PWSH_UNICODE_QUOTES = frozenset("\u2018\u2019\u201a\u201b\u201c\u201d\u201e\u201f")
 _FD = re.compile(r"(^|\s)\d$")
 _SED_PRINT = re.compile(r"^(\d+|\$)(,(\d+|\$))?p$")
 _ASSIGNMENT = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=")
 
+UNICODE_QUOTE = "no typographic quotes: write the command with straight ASCII quotes (' or \")"
+BACKSLASH = (
+    "no backslashes outside single quotes in PowerShell mode: use forward slashes in paths, "
+    "or put a literal \\ inside single quotes"
+)
+PARENTHESIS = (
+    "no unquoted parentheses in PowerShell mode: write the command literally, or put a "
+    "literal ( inside single quotes"
+)
+COMMENT = (
+    "no comments outside quotes in PowerShell mode: write the command without comments, "
+    "or put a literal # inside quotes"
+)
 SUBSTITUTION = (
     "the shell would rewrite this before it runs ($VAR, $(...), backticks, <(...), {a,b}): "
     "write the command out literally, with a literal $ or brace inside single quotes"
 )
 HEREDOC = (
-    "no heredocs: read a file with your file reader, "
+    "no heredocs or PowerShell here-strings (@' / @\"): read a file with your file reader, "
     "or an older version with `git show <rev>:<path>`"
 )
 WRITE_REDIRECT = "no redirection into a file: the reviewer writes nothing"
@@ -57,19 +72,27 @@ UNKNOWN = (
 )
 
 
-def _scan(command: str) -> tuple[list[str], str | None]:
+def _scan(command: str, *, pwsh: bool = False) -> tuple[list[str], str | None]:
     """Split on unquoted ``|``, ``&&``, ``||``, ``;``, ``&`` and newlines.
 
     Refuses substitutions and heredocs, and drops the redirections that write
     nothing (``2>/dev/null``, ``2>&1``); any other output redirection is refused.
+    In ``pwsh`` mode, also refuses typographic/curly quotes anywhere, backslashes
+    outside single quotes, unquoted ``(``, ``#`` (line or ``<# ... #>`` block
+    comments), ``@'``/``@"`` here-strings, and ``/dev/null`` redirects, and splits
+    on bare ``\\r`` as PowerShell does.
     """
-    separators = "|;&\n"
+    if pwsh and any(ch in _PWSH_UNICODE_QUOTES for ch in command):
+        return [], UNICODE_QUOTE
+    separators = "|;&\n\r" if pwsh else "|;&\n"
     segments, current, quote, i = [], "", None, 0
     while i < len(command):
         char = command[i]
         if quote == "'":
             quote = None if char == "'" else quote
         elif char == "\\":
+            if pwsh:
+                return [], BACKSLASH
             # A backslash-newline is a line continuation: the shell drops both characters.
             joined = next((e for e in ("\n", "\r\n") if command.startswith(e, i + 1)), None)
             current += "" if joined else command[i : i + 2]
@@ -83,12 +106,17 @@ def _scan(command: str) -> tuple[list[str], str | None]:
             quote = char
         elif char == "{":
             return [], SUBSTITUTION
-        elif command.startswith("<<", i):
+        elif pwsh and char == "(":
+            return [], PARENTHESIS
+        elif command.startswith("<<", i) or (pwsh and command.startswith(("@'", '@"'), i)):
             return [], HEREDOC
+        elif pwsh and char == "#":
+            return [], COMMENT
         elif command.startswith(("<(", ">("), i):
             return [], SUBSTITUTION
         elif char == ">" or command.startswith("&>", i):
-            safe = _SAFE_TARGET.match(command, i + (2 if char == "&" else 1))
+            pattern = _SAFE_PWSH_TARGET if pwsh else _SAFE_TARGET
+            safe = pattern.match(command, i + (2 if char == "&" else 1))
             if not safe:
                 return [], WRITE_REDIRECT
             current = _FD.sub(r"\1", current)
@@ -154,7 +182,7 @@ def _gh(args: list[str]) -> bool:
 
 def _reader(name: str, args: list[str]) -> bool:
     if name == "lifecycle":
-        return args[:1] in (["config"], ["doctor"], ["where"])
+        return args in (["config"], ["where"], ["doctor"], ["doctor", "--json"])
     if name == "find":
         return not FIND_WRITES.intersection(args)
     if name == "sed":
@@ -182,9 +210,9 @@ def _command_name(word: str) -> str:
     return name
 
 
-def check(command: str) -> str | None:
+def check(command: str, *, pwsh: bool = False) -> str | None:
     """None when every part of ``command`` only reads; otherwise why it is refused."""
-    segments, reason = _scan(command)
+    segments, reason = _scan(command, pwsh=pwsh)
     if reason:
         return reason
     for segment in segments:

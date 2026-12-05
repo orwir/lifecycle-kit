@@ -6,6 +6,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ## Unreleased
 
+- A thin Google Antigravity plugin adapter wires `SessionStart` doctor checks, a read-only `lifecycle-reviewer` subagent with a strict PowerShell command guard, and `clarify`/`review`/`release` skill support alongside Claude Code
 - The settings keys and the `.lifecycle.lock` that 1.0 dropped are no longer read past: a tree still holding such a key gets the unknown-key error at session start and from every `lifecycle` command that reads the settings, as a typo does, and `lifecycle doctor` no longer lists them, its `--json` findings losing their `details` (#108)
 
 ## [1.1.0] — 2026-12-03

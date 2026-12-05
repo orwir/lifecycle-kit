@@ -29,7 +29,7 @@ Only the latest release, which the plugin marketplace serves from `main`. A fix 
 In scope is everything the kit ships that an agent runs or follows, or that a repository instantiates:
 
 - the `lifecycle` command (`tools/`, `bin/`);
-- the Claude Code adapter (`hooks/`, `.claude-plugin/`);
+- the Claude Code adapter (`hooks/`, `.claude-plugin/`) and the Antigravity adapter (`.antigravity-plugin/`, `hooks.json`, `hooks-reviewer.json`, `agents.json`, `antigravity/agents/`);
 - the skills and the reviewer agent (`skills/`, `agents/`), such as an instruction that makes an agent run an unsafe command or expose a secret;
 - the method (`method/`): its guides, templates and recipes, such as a workflow, hook or script that is unsafe as written;
 - the upgrade steps in `UPGRADING.md`;
@@ -38,5 +38,5 @@ In scope is everything the kit ships that an agent runs or follows, or that a re
 Out of scope, each reported to its own project:
 
 - a repository on the kit, by its own security policy;
-- Claude Code, GitHub and the other services the kit runs on;
+- Claude Code, Google Antigravity, GitHub and the other services the kit runs on;
 - the third-party tools a recipe names, such as a scanner, a hook manager or a CI action.

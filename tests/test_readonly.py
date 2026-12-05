@@ -1,5 +1,15 @@
 import pytest
-from lifecycle.readonly import HEREDOC, SUBSTITUTION, UNKNOWN, WRITE_REDIRECT, check
+from lifecycle.readonly import (
+    BACKSLASH,
+    COMMENT,
+    HEREDOC,
+    PARENTHESIS,
+    SUBSTITUTION,
+    UNICODE_QUOTE,
+    UNKNOWN,
+    WRITE_REDIRECT,
+    check,
+)
 
 
 @pytest.mark.parametrize(
@@ -103,3 +113,41 @@ def test_windows_wrappers_allow_safe_reads(command):
 def test_windows_wrapper_writes_are_still_refused():
     assert check("LIFECYCLE.CMD upgrade") == UNKNOWN
     assert check("bin/lifecycle.bat board 1 Done") == UNKNOWN
+    assert check("lifecycle where extra") == UNKNOWN
+    assert check("lifecycle doctor --other") == UNKNOWN
+    assert check("bin/lifecycle.cmd config 'x\" & git stash'", pwsh=True) == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git log --format='(%h)'",
+        "git diff 'a\\b'",
+        "git log --grep='#12'",
+        "git diff 2>&1",
+        "git diff\r\ngit status",
+    ],
+)
+def test_pwsh_mode_allows_safe_reads(command):
+    assert check(command, pwsh=True) is None
+
+
+@pytest.mark.parametrize(
+    ("command", "reason"),
+    [
+        (r"git status \; git stash", BACKSLASH),
+        ("git diff 'x' \\; git stash", BACKSLASH),
+        ('git diff "\\" ; git stash # "', BACKSLASH),
+        ("echo (git stash)", PARENTHESIS),
+        ("git diff # '\n; git stash # '", COMMENT),
+        ("git diff <# ' #> ; git stash # '", COMMENT),
+        ("git diff @'\n'@ ; git stash", HEREDOC),
+        ('git diff @"\n"@ ; git stash', HEREDOC),
+        ("git diff ' \u2019 ; git stash # '", UNICODE_QUOTE),
+        ("git diff \u201c ' \u201d ; git stash # '", UNICODE_QUOTE),
+        ("git log 2>/dev/null", WRITE_REDIRECT),
+        ("git diff\rgit stash", UNKNOWN),
+    ],
+)
+def test_pwsh_mode_blocks_powershell_bypasses(command, reason):
+    assert check(command, pwsh=True) == reason

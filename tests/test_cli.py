@@ -72,13 +72,45 @@ def test_where_names_the_folder_holding_the_reviewer(monkeypatch, capsys, tmp_pa
     assert code == 0 and (Path(out.strip()) / "agents" / "reviewer.md").is_file()
 
 
-@pytest.mark.parametrize("argv", [["check"], ["hook", "agy-pre-command"]], ids=["check", "hook"])
+@pytest.mark.parametrize("argv", [["check"], ["hook", "removed-event"]], ids=["check", "hook"])
 def test_a_removed_subcommand_or_hook_event_is_a_usage_error(monkeypatch, capsys, repo, argv):
     """A gate, hook or doc still running one fails at once, naming it. One name stands for
     every subcommand 1.0 removed, and one event for the hook's: the parse refuses each alike."""
     with pytest.raises(SystemExit) as exited:
         run(monkeypatch, capsys, argv, stdin="{}", cwd=repo.root)
     assert exited.value.code == 2 and "invalid choice" in capsys.readouterr().err
+
+
+def test_agy_hook_cli_outputs_json_with_zero_exit_and_fails_closed(monkeypatch, capsys, repo):
+    payload = json.dumps({"toolCall": {"args": {"CommandLine": "git diff"}}})
+    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin=payload)
+    assert code == 0 and json.loads(out) == {"decision": "allow"}
+
+    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin="{bad json")
+    verdict = json.loads(out)
+    assert code == 0 and verdict["decision"] == "deny" and "guard failed" in verdict["reason"]
+
+    def broken(event):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(hook, "agy_pre_command", broken)
+    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-pre-command"], stdin=payload)
+    verdict = json.loads(out)
+    assert code == 0 and verdict["decision"] == "deny" and "boom" in verdict["reason"]
+
+    code, out, _ = run(monkeypatch, capsys, ["hook", "agy-session-start"], stdin="{bad json")
+    reply = json.loads(out)
+    assert (
+        code == 0 and "lifecycle kit:" in reply["injectSteps"][0]["systemMessage"]["systemMessage"]
+    )
+
+    code, out, _ = run(
+        monkeypatch,
+        capsys,
+        ["hook", "agy-session-start"],
+        stdin=json.dumps({"cwd": str(repo.root)}),
+    )
+    assert code == 0 and json.loads(out) == {}
 
 
 def test_output_is_utf8_whatever_the_console_page(tmp_path):

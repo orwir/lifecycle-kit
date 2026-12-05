@@ -17,8 +17,18 @@ exit /b %ERRORLEVEL%
 
 :missing
 echo lifecycle: needs Python 3.11 or later on PATH 1>&2
+if "%~1 %~2"=="hook agy-pre-command" goto :agy_deny
+if "%~1 %~2"=="hook agy-session-start" goto :agy_empty
 if "%~1 %~2"=="hook pre-bash" goto :claude_guard
 exit /b 127
+
+:agy_deny
+echo {"decision": "deny", "reason": "BLOCKED for the reviewer: needs Python 3.11 or later on PATH"}
+exit /b 0
+
+:agy_empty
+echo {}
+exit /b 0
 
 :claude_guard
 findstr /r "\"agent_type\"[ 	]*:[ 	]*\"lifecycle:reviewer\"" >nul 2>&1

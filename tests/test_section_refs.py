@@ -30,6 +30,7 @@ def sources():
     yield from METHOD.glob("*.md")
     yield from ROOT.glob("skills/*/SKILL.md")
     yield from ROOT.glob("agents/*.md")
+    yield from (ROOT / "antigravity" / "agents").glob("*.md")
     yield from (ROOT / "docs" / "guide.md", ROOT / "README.md", ROOT / "AGENTS.md")
     yield from (ROOT / "UPGRADING.md", ROOT / "CHANGELOG.md")
 

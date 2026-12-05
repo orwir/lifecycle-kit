@@ -23,8 +23,10 @@ UPDATE_KIT = "update-kit"
 REBASE = "rebase"
 TIDY = "tidy"
 UPDATE_COMMAND = (
-    "`claude plugin marketplace update lifecycle-kit` and "
-    "`claude plugin update lifecycle@lifecycle-kit`, then `/reload-plugins` in a running session"
+    "in Claude Code: `claude plugin marketplace update lifecycle-kit` and "
+    "`claude plugin update lifecycle@lifecycle-kit`, then `/reload-plugins` in a running session; "
+    "in Antigravity: `agy plugin install https://github.com/orwir/lifecycle-kit` or "
+    "`git -C <installed-kit> pull --ff-only`"
 )
 
 

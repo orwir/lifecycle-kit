@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "lifecycle",
+  "displayName": "Lifecycle Kit",
+  "version": "1.1.0",
+  "description": "The lifecycle method's task and release as clarify, review, complete and release skills, a read-only reviewer, and the checks every project on the kit shares.",
+  "disabled": false,
+  "author": {
+    "name": "orwir"
+  },
+  "repository": "https://github.com/orwir/lifecycle-kit",
+  "license": "MIT",
+  "suggestedPrompts": [
+    "Run the clarify skill on issue #",
+    "Run the review skill for the current task",
+    "Run the release skill"
+  ]
+}

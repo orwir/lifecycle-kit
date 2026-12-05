@@ -1,8 +1,10 @@
-"""Claude Code hook entry points: a JSON event on stdin, a verdict back.
+"""Agent hook entry points: a JSON event on stdin, a verdict back.
 
-``pre_bash`` and ``session_start`` read ``tool_input.command``, ``agent_type`` and ``cwd``;
-the guard exits 2 to block, and the session start prints plain text. The guard filters by
-``agent_type``, so it binds the kit's reviewer alone.
+Claude Code hooks use ``pre_bash`` and ``session_start`` (``tool_input.command``,
+``agent_type``, ``cwd``; exit 2 to block, plain stdout on session start). Antigravity hooks
+use ``agy_pre_command`` and ``agy_session_start`` (``toolCall.args.CommandLine``, ``cwd``,
+``workspacePaths``; JSON on stdout with exit 0, since non-zero fails open in Antigravity).
+Claude's guard filters by ``agent_type``; Antigravity's attaches only to the reviewer agent.
 """
 
 from __future__ import annotations
@@ -11,7 +13,7 @@ import re
 from pathlib import Path
 
 from . import doctor, readonly
-from .config import ConfigError, load
+from .config import ConfigError, find_root, load
 
 # The plugin-scoped name Claude Code gives a plugin subagent's events, as its docs say;
 # a live session showed it on 2026-11-21, when the guard refused a reviewer's command.
@@ -28,8 +30,8 @@ def pre_bash(event: dict) -> str | None:
     return f"BLOCKED for the reviewer: {reason}" if reason else None
 
 
-def _format_findings(findings: list[doctor.Finding]) -> str:
-    return "lifecycle kit:\n" + "\n".join(f"- {finding.message}" for finding in findings)
+def _format_findings(findings: list[doctor.Finding], header: str = "lifecycle kit:") -> str:
+    return f"{header}\n" + "\n".join(f"- {finding.message}" for finding in findings)
 
 
 def session_start(event: dict) -> str:
@@ -42,3 +44,86 @@ def session_start(event: dict) -> str:
         return ""
     findings = doctor.check(config)
     return _format_findings(findings) if findings else ""
+
+
+def _deny(reason: str) -> dict:
+    return {"decision": "deny", "reason": f"BLOCKED for the reviewer: {reason}"}
+
+
+def agy_pre_command(event: dict) -> dict:
+    """Antigravity PreToolUse verdict for the reviewer's ``run_command`` hook."""
+    if not isinstance(event, dict):
+        return _deny("invalid hook event payload")
+    tool_call = event.get("toolCall")
+    args = tool_call.get("args") if isinstance(tool_call, dict) else None
+    command = args.get("CommandLine") if isinstance(args, dict) else None
+    if not isinstance(command, str):
+        return _deny("missing or invalid toolCall.args.CommandLine")
+    reason = readonly.check(command, pwsh=True)
+    return _deny(reason) if reason else {"decision": "allow"}
+
+
+def _agy_candidates(event: dict) -> list[str]:
+    paths: list[str] = []
+    cwd = event.get("cwd")
+    if isinstance(cwd, str) and cwd:
+        paths.append(cwd)
+    workspaces = event.get("workspacePaths")
+    if isinstance(workspaces, list):
+        paths.extend(path for path in workspaces if isinstance(path, str) and path)
+    return paths
+
+
+def agy_session_start(event: dict) -> dict:
+    """Antigravity SessionStart response: inject doctor findings across mounted roots."""
+    if not isinstance(event, dict):
+        return {}
+    raw_cwd = event.get("cwd")
+    has_cwd = isinstance(raw_cwd, str) and bool(raw_cwd)
+    cwd_root: Path | None = None
+    if has_cwd:
+        found_cwd = find_root(Path(raw_cwd))
+        cwd_root = found_cwd.resolve() if found_cwd is not None else None
+    workspaces = event.get("workspacePaths")
+    distinct_workspaces = {
+        Path(path).resolve()
+        for path in (workspaces if isinstance(workspaces, list) else ())
+        if isinstance(path, str) and path
+    }
+    seen: set[Path] = set()
+    entries: list[tuple[Path, str | list[doctor.Finding]]] = []
+    # Never fall back to Path("."): Antigravity runs plugin hooks inside the plugin folder.
+    for raw in _agy_candidates(event):
+        root = find_root(Path(raw))
+        if root is None:
+            continue
+        resolved = root.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        try:
+            config = load(resolved)
+        except ConfigError as error:
+            entries.append((resolved, str(error)))
+            continue
+        if config is None:
+            continue
+        findings = doctor.check(config)
+        if findings:
+            entries.append((config.root, findings))
+    if not entries:
+        return {}
+    show_root = (
+        len(entries) > 1
+        or len(seen) > 1
+        or len(distinct_workspaces) > 1
+        or (has_cwd and entries[0][0] != cwd_root)
+    )
+    blocks = []
+    for root, item in entries:
+        prefix = f"lifecycle kit ({root.as_posix()})" if show_root else "lifecycle kit"
+        if isinstance(item, str):
+            blocks.append(f"{prefix}: {item}")
+        else:
+            blocks.append(_format_findings(item, header=f"{prefix}:"))
+    return {"injectSteps": [{"systemMessage": {"systemMessage": "\n\n".join(blocks)}}]}
