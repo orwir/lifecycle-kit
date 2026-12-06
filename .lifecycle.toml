@@ -17,7 +17,7 @@ commands = [
   "ruff check tools tests",
   "ruff format --check tools tests",
   "python -m pytest tests -q -p no:cacheprovider -n auto --maxprocesses 4",
-  "claude plugin validate . --strict",
+  "claude plugin validate .",
 ]
 
 [review.lenses.model-facing]

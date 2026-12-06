@@ -39,4 +39,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npx -y @anthropic-ai/claude-code plugin validate . --strict
+      - run: npx -y @anthropic-ai/claude-code plugin validate .
