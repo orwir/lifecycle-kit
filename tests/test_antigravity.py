@@ -147,6 +147,7 @@ def test_agents_json_and_antigravity_reviewer_frontmatter_and_body():
     assert re.search(r"^subagent:\s*true\s*$", header, re.M)
     assert re.search(r"^mainAgent:\s*false\s*$", header, re.M)
     assert re.search(r"^model:\s*inherit\s*$", header, re.M)
+    assert re.search(r"^inheritMcp:\s*false\s*$", header, re.M)
 
     tools_block = header.split("tools:", 1)[1].split("hooks:", 1)[0]
     tools = re.findall(r"^\s+-\s+([A-Za-z0-9_.-]+)\s*$", tools_block, re.M)

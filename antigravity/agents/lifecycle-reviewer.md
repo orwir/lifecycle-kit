@@ -8,6 +8,7 @@ description: >-
 subagent: true
 mainAgent: false
 model: inherit
+inheritMcp: false
 tools:
   - read_file
   - run_command
