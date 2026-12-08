@@ -3,7 +3,7 @@
 Parent issue: #118
 Goal: What does a task cost in each repository on kit 1.x against its baseline, what moved it, and where could it cost less?
 Scope: Claude Code session logs of the task sessions in murmur, kotland and the kit, 2026-11-17 to 2026-12-08, against `docs/reviews/2026-12-economy-review.md` §1 and §4a; the kit at `next` `42377b8` (v1.2.0); murmur's own checkpoints (orwir/murmur#1140, orwir/murmur#1126). Out: gengfu and the ideas home, which have not reached #118's count and wait (§0.2); Antigravity sessions, whose logs are not Claude Code's (one kotland conversation since the move, 2026-12-04, not read); each product's own costs.
-Phases skipped deliberately: none. A study's skeleton: Phase 0, Phase 1 (cost against the baseline), Phase 2 (where the cost goes, and what could cost less), Phase 3 (the implementer trial D2 chose, after it runs), close-out.
+Phases skipped deliberately: none. A study's skeleton: Phase 0, Phase 1 (cost against the baseline), Phase 2 (where the cost goes, and what could cost less), Phase 3 (the implementer trial D2 chose, after it runs), Phase 4 (what passes between a session and its subagents, the maintainer's request of 2026-12-08 with the trial's issues), close-out.
 
 **How to use this file**
 
@@ -15,11 +15,31 @@ Phases skipped deliberately: none. A study's skeleton: Phase 0, Phase 1 (cost ag
 
 ## Conclusion
 
-{Written last, at close-out, from what held; then what it leaves out as unverifiable.}
+1. On kit 1.x murmur's median task fell from $46.73, its rebuilt baseline ($44.51 recorded), to $28.23 (−40%, p 0.05), nearly all of it from dropping `max` effort: like with like at `xhigh` it moved −8% (p 0.79).
+2. Kotland's median shows no detectable change, $18.86 to $23.17 (p 0.66): its process cost held, and the rise sits in implementation.
+3. The kit's −18% (p 0.49) rests on six sessions from the cut's first hours, a reference only.
+4. The text read on every task fell as #118 recorded (murmur 32,176 to 10,070 characters; kotland 17,762 to 7,925, 8,547 now), but neither median separates that cut from effort and task mix.
+5. The main session re-reading its own context is the largest single part of a task on murmur and kotland, about a third, though the reviewers together take more.
+6. #123's cost case on 1.x is about $0.91 a task (3.8%), and cache paid twice about $0.39 a task: neither is worth new machinery for its cost.
+7. Moving implementation into a subagent saved nothing detectable: from go $15.36 against $17.27 (−11%, p 0.78); against task size it cost more, no more detectably (2.06× its clarify against 1.83×, p 0.38; $6.28 per 100 lines against $4.14, p 0.26). The main session's cost from go fell by two-thirds, and the implementer spent most of it again, on its 52.7K-token base, a cold start of $0.84–1.95 and cache rewrites of $0.61–1.49. With the base cut to a reviewer's and the rewrites gone, the cold start kept, it would sit level with one session against task size (1.85× against 1.83×). D4 ended the trial.
+8. What passes between a session and its subagents is small: packets of 0.5–3.3K characters and returns of 4.7–8.5K, $0.02–0.04 each to carry. A subagent's cost is what its fresh context loads, reads and writes; the trial's implementer re-read a median 169K characters the main session had already read.
+9. Compaction pays: against a threshold raised to the 1M-token window, compacting where Claude Code does saves a compacted session $4.90–8.45 net, 17–20% of its cost, so raising the threshold would cost more. What it loses was not measured; the maintainer takes a written record of the task's state as the way across it (#123).
+10. Two loads ride in every context of their kind: the MCP servers' instructions in each Claude Code reviewer, $0.09–0.29 a task, and murmur's `MEMORY.md`, $0.23–0.35 a murmur task in subagents alone.
+
+Left out as unverifiable, with what would settle each:
+
+- Whether a compaction harmed any task: a read of each compacted session's work after its compaction, against its plan: murmur's 13, kotland's 4, the kit's 2, and the trial's #1130, whose main session and implementer both compacted (set aside by the maintainer, 2026-12-08).
+- Whether a Claude Code agent definition can leave out the MCP servers' instructions: Claude Code's agent documentation, then one reviewer launch read for its `mcp_instructions_delta`.
+- Whether the trial changed quality: five tasks settle nothing; the work round's first-pass findings over more tasks would.
+- Gengfu and the ideas home: not measured until they reach #118's count (`remeasure-gengfu-ideas`).
+- Phase 1's four unverified notes, each with its settling read there.
 
 ## Where the request's premise fails
 
-{At close-out.}
+11. #118 asked whether cutting each repository to what its own work needs paid off. The re-measure cannot show it: murmur's fall is effort, at like effort within noise, and kotland moved within noise the other way; neither median separates the text cut from effort and task mix.
+12. Its baseline method had aged out: rebuilt, it reproduces murmur's and kotland's recorded selections exactly, but not the kit's (its n, median or range) or any repository's machine minutes.
+13. "About five tasks" had not come in gengfu (one) or the ideas home (no task, four sessions): both wait.
+14. Two premises raised on the way did not hold: #123's 4–6K tokens a read was about 0.5K; and moving implementation into a subagent, which seemed right, saved nothing measurable.
 
 ## Questions for the maintainer
 
@@ -46,7 +66,7 @@ None.
 
 Murmur, every task session before 1.0 (logs from 2026-11-17): n=26, $46.73, 111 min; `max` n=12 $62.54; `xhigh` n=14 $30.53.
 
-Source: `2026-12-economy-study/phase0.txt`. The kit's 1.x figure is compared against the first set, murmur's and kotland's against the second, which equals the recorded.
+Source: `2026-12-economy-study/phase0.txt`. The kit's 1.x figure is compared against the first set, kotland's against the second, which equals the recorded, and murmur's against every task session before 1.0 (n=26), Phase 1's baseline; corrected at close-out.
 
 ### 0.2 Readiness: #118's "Not before"
 
@@ -78,7 +98,7 @@ Source: `phase0.txt`, *Task sessions on 1.x*; Antigravity's `conversation_summar
 
 #### Action items (Phase 0)
 
-- [ ] **`remeasure-gengfu-ideas`** — Gengfu after about five tasks on 1.x (one so far), the ideas home after five sessions (four so far), and the kit after about five more tasks than its first six (Phase 1 #4), by these scripts. A line on #118's checklist.
+- [x] **`remeasure-gengfu-ideas` [LEFT IN #118]** — Gengfu after about five tasks on 1.x (one so far), the ideas home after five sessions (four so far), and the kit after about five more tasks than its first six (Phase 1 #4), by these scripts. A line on #118's checklist.
 
 #### Claim check (Phase 0)
 
@@ -197,9 +217,9 @@ The last row leaves out the skills the developer runs and the `AGENTS.md` every 
 
 #### Action items (Phase 1)
 
-- [x] **`econ-reads-handback`** — DONE: `econ.py` reads a reviewer's first `SubagentHandback` message, else its last text; takes Required from its `Required:` line, else from its `Real bug` and `Drift` rows (§ Method's fallback); and counts a launch of agent type `lifecycle:reviewer` as a reviewer, its lens from the description. `phase1.py` reads the first return too; `sessions.json`, `phase0.txt` and `phase1.txt` are regenerated. Addresses #6, and Phase 2 #5 (`econ-handback-returns`, merged here).
-- [x] **`murmur-baseline-like-for-like`** — DONE, as a correction: murmur's baseline is the recorded selection by § Method (n=21, $44.51; `xhigh` n=14, $30.53), which the scripts now reproduce exactly; `is_task`'s second arm, which compared unlike sessions, is dropped, and Phase 0 #1 is restated. Addresses #1, #7.
-- [x] **`remeasure-gengfu-ideas`** — merged into Phase 0's item, which now names the kit: its n=6 fall in the 11 hours after the cut, 2 of them not single tasks. Addresses #4.
+- [x] **`econ-reads-handback` [DONE]** — `econ.py` reads a reviewer's first `SubagentHandback` message, else its last text; takes Required from its `Required:` line, else from its `Real bug` and `Drift` rows (§ Method's fallback); and counts a launch of agent type `lifecycle:reviewer` as a reviewer, its lens from the description. `phase1.py` reads the first return too; `sessions.json`, `phase0.txt` and `phase1.txt` are regenerated. Addresses #6, and Phase 2 #5 (`econ-handback-returns`, merged here). (commit `17e0817`)
+- [x] **`murmur-baseline-like-for-like` [DONE]** — As a correction: murmur's baseline is the recorded selection by § Method (n=21, $44.51; `xhigh` n=14, $30.53), which the scripts now reproduce exactly; `is_task`'s second arm, which compared unlike sessions, is dropped, and Phase 0 #1 is restated. Addresses #1, #7. (commit `17e0817`)
+- [x] **`remeasure-gengfu-ideas` [LEFT IN #118]** — Merged into Phase 0's item, which now names the kit: its n=6 fall in the 11 hours after the cut, 2 of them not single tasks. Addresses #4.
 
 Unverified, with what would settle each:
 
@@ -341,7 +361,7 @@ The 31 sessions `agg.is_task`, `agg.on_1x` and `agg.MOVED` select: kit 6, murmur
 
 #### Action items (Phase 2)
 
-- [ ] **`fresh-session-after-go`** (D2, widened by the maintainer and decided A 2026-12-08: an implementer subagent, the main session leading) — E8 again, now with a measured case (#92's closing gave "no measured case asks for one yet"). Addresses #2.
+- [x] **`fresh-session-after-go` [DONE]** (D2, widened by the maintainer and decided A 2026-12-08: an implementer subagent, the main session leading) — E8 again, now with a measured case (#92's closing gave "no measured case asks for one yet"). Addresses #2.
   - The question, widened: what is the main session for? Proposed split: the main session is where the maintainer talks and where decisions are made (*Clarify*, acting on returns, the brief, landing); a subagent is work by a contract, a packet in and a return out, no conversation (the reviewers today, an implementer next). *Clarify* stays in the main session: it is the conversation, and the plan round, still the best buy, rests on the planner's grasp of the code (the orchestration review's O2).
   - History: the orchestration review (2026-12-02) modelled this shape (S2) on 0.20, before the 1.0 cut; #92 and #100 closed unbuilt with 1.0, "no task has met the need". 1.x's numbers are this study's: murmur's main re-read 34% of a task, 13 of 19 sessions compacted.
   - Estimate, an upper bound, for a fresh context from "go": calls from implementation onward × 90K × $0.20/M — murmur 131 calls, about $2.4; kotland 92, about $1.7; the kit 38, about $0.7 — less the new context's cache writes, about $0.5–1.0. Net: murmur at most about $1.4–1.9 (5–7%), kotland at most about $0.7–1.2 (3–5%), the kit about nothing. The 90K offset lasts only until the old session's first compaction, and 13 of 19 murmur sessions and 4 of 6 kotland sessions compacted; what an avoided compaction saves is a separate item, not priced here. A subagent starts from a 15–21K base, not 79K, but writes only the 5-minute cache: each resume after the work round writes its context again (about $0.75 at 150K, the orchestration review §2).
@@ -349,15 +369,16 @@ The 31 sessions `agg.is_task`, `agg.on_1x` and `agg.MOVED` select: kit 6, murmur
   - Risk: reasoning from *Clarify* the issue does not hold is lost; the main session acts on returns without the implementation in its context.
   - **(A)** Trial on murmur only. **(B)** Keep one session a task, auto-compaction the cap. **(C)** Every repository at once. Route: an implementer subagent, or a new session the maintainer opens by hand.
   - **Recommended: (A), by the subagent route.** The subagent is the shape the question asks about, and every assistant on the kit launches one already (the reviewers); a new session tests only a hand-off, and only the desktop app starts one. Decided so, 2026-12-08.
-- [x] **`work-reviewers-high`** (D3, decided B 2026-12-08: keep `xhigh`) — E2's trial, never run. Addresses #7.
+  - Ran 2026-12-08 on five murmur tasks, measured in Phase 3; what follows from it is D4 (`implementer-subagent`).
+- [x] **`work-reviewers-high` [NOT TAKEN]** (D3, decided B 2026-12-08: keep `xhigh`) — E2's trial, never run. Addresses #7.
   - Hypothesis: `high` cuts a work reviewer's output by about a third. Estimate: the work round costs about $4.7–5.9 a task (launches a session × median or mean cost, with or without the four file-packet launches; `phase2.txt:145-151`); a third off its 27–44% output share saves about $0.5–0.8 a task (2–3%). On murmur, where reads are 46% of a reviewer's cost, effort may buy exploration rather than thinking.
   - Trial: ten tasks with work reviewers at `high`; passes if required findings a launch stay within base 2.21 and the lenses' 1.0–1.6, and cost a launch falls.
   - Risk: missed findings; an effort named per launch reopens `7f26d90`'s Watch line.
   - **(A)** Run the trial. **(B)** Keep `xhigh` for both rounds.
   - **Recommended: (B).** At 2–3%, resting on reasoning, it does not pay for a second effort path and its risk. Revisit if the work round's share grows.
-- [ ] **`main-effort-implement`** — The main session at `high` while implementing. Addresses #2. Hypothesis: the whole main output is 13–16% of a session (about $3.2), implementation's part unmeasured (on the kit baseline Clarify alone holds 45K of 126K output tokens); a third off implementation's part is at most about $1 a task. The maintainer's own setting, not the kit's; no measured number supports it, and it carries the highest quality risk, the code being written at that level. **Recommended: not now;** revisit after `fresh-session-after-go` reports.
-- [x] **`123-measure-on-1x`** — DONE, as a comment on #123, 2026-12-08, with the maintainer's order: #123 after the implementer trial, its Clarify reading the trial's result. Relayed #1: on 1.x its cost case is about $0.91 a task (3.8%; by repository $0.86–1.00, 3.3–6.0%), its reads about 0.5K tokens, not 4–6K, and it already patches rather than retypes; it stands on effort and the body's bloat. Addresses #1.
-- [x] **`econ-handback-returns`** — merged into Phase 1's `econ-reads-handback`, DONE. Addresses #5.
+- [x] **`main-effort-implement` [NOT TAKEN]** — The main session at `high` while implementing. Addresses #2. Hypothesis: the whole main output is 13–16% of a session (about $3.2), implementation's part unmeasured (on the kit baseline Clarify alone holds 45K of 126K output tokens); a third off implementation's part is at most about $1 a task. The maintainer's own setting, not the kit's; no measured number supports it, and it carries the highest quality risk, the code being written at that level. **Recommended: not now;** revisit after `fresh-session-after-go` reports. Not taken at close-out: the trial ended (D4, A), and no measured number supports it.
+- [x] **`123-measure-on-1x` [DONE]** — As a comment on #123, 2026-12-08, with the maintainer's order: #123 after the implementer trial, its Clarify reading the trial's result. Relayed #1: on 1.x its cost case is about $0.91 a task (3.8%; by repository $0.86–1.00, 3.3–6.0%), its reads about 0.5K tokens, not 4–6K, and it already patches rather than retypes; it stands on effort and the body's bloat. Addresses #1.
+- [x] **`econ-handback-returns` [DONE]** — Merged into Phase 1's `econ-reads-handback`. Addresses #5.
 
 What can go: nothing new to cut. 1.0's cut of E4, E5 and E9 cost almost nothing on 1.x: reviewer base contexts fell to 15–21K, and plan edits patch rather than retype. Cache paid twice and the app's plan-pane calls (4 a session, $0.20, outside the kit; `phase2.txt:87-90`) need no machinery.
 
@@ -383,15 +404,288 @@ What can go: nothing in Phase 2.
 
 ---
 
-## Phase 3 — The implementer trial (after the trial)
+## Phase 3 — The implementer trial (lead)
 
-Why: D2, decided A 2026-12-08. Runs once at least three murmur tasks have run the trial (`fresh-session-after-go`); its brief is on #118.
+Why: D2, decided A 2026-12-08 (`fresh-session-after-go`). Five murmur tasks ran the trial on 2026-12-08, all on kit 1.2.0: orwir/murmur#1122, #1130, #1131, #1114 and #1092.
+
+### 3.1 Sub-checks
+
+- Cost from "go" on, by who pays (the main session, the implementer, the reviewers), against wave 1's 19 murmur task sessions on 1.x (the control), raw and normalized by task size two ways: the same task's clarify, and the lines its pushed commit changed.
+- The main session from go: calls, mean and peak context, compactions.
+- The implementer: its base context, its calls and cost before its first edit, and what each resume rewrote.
+- Required findings a work launch at the first return, against 2.37.
+- The maintainer's messages from go; the departures and `Taken after go:` lines each issue records; whether the main session edited code from go.
+
+Run by the lead: one question on five sessions. "Go" opens the implement phase as `econ.py` opens it, the maintainer's first message after the clarify skill started. Scripts and output: `econ.py` over murmur from 2026-12-08 into `trial_sessions.json`, then `phase3.py`, `phase3.txt`. Departures and `Taken after go:` lines counted from each issue's body, `gh issue view <N> -R orwir/murmur --json body`, read 2026-12-08 after all five closed.
+
+#### Checks run (Phase 3)
+
+- Cost from go against the control, raw and normalized → finding → #2
+- The implementer's overheads, and the trial with them removed (estimated) → finding → #3
+- The main session from go: calls, context, compactions → finding → #4
+- Work yield at the first return, the maintainer's messages, departures, after-go lines and main-session edits → finding → #1, #5
+- Not run: whether compaction harmed any control task. A read of the 13 compacted sessions' work after the compaction against their plans and hand-backs would settle it.
+
+#### Snapshot (Phase 3)
+
+**A. Each trial task** (`phase3.txt:6-10`, `:47-51`)
+
+| Issue | Session | Lines, files changed | Session | Clarify | From go: main / implementer / reviewers | Main calls from go | Compacted | Maintainer's messages from go | Fixes sent to the implementer |
+|---|---|---|---|---|---|---|---|---|---|
+| orwir/murmur#1122 | 364bca35 | 294, 21 | $26.75 | $8.29 | $3.55 / $7.56 / $7.36 | 46 | no | 2 | 2 |
+| orwir/murmur#1130 | 786918ab | 706, 37 | $48.37 | $9.58 | $5.65 / $22.34 / $10.80 | 66 | once, from go | 5 | 3 |
+| orwir/murmur#1131 | 556051b2 | 195, 20 | $22.81 | $7.45 | $3.81 / $6.04 / $5.51 | 52 | no | 3 | 1 |
+| orwir/murmur#1114 | 29573b73 | 88, 6 | $11.54 | $4.33 | $2.09 / $2.90 / $2.22 | 41 | no | 2 | 1 |
+| orwir/murmur#1092 | afdce8b1 | 204, 10 | $15.62 | $6.52 | $2.69 / $4.03 / $2.38 | 39 | no | 3 | 0 |
+
+**B. The trial against the control**, medians; p is Phase 1's permutation test (`phase3.txt:14-39`)
+
+| Measure | Control, n=19 | Trial, n=5 | Change | p |
+|---|---|---|---|---|
+| Lines changed by the task's commit | 463 (n=16) | 204 | −56% | 0.30 |
+| Clarify, with its plan round | $10.13 | $7.45 | −26% | 0.16 |
+| Session | $28.23 | $22.81 | −19% | 0.51 |
+| **From go: all** | $17.27 | $15.36 | −11% | 0.78 |
+| From go, as a multiple of the same task's clarify | 1.83 | 2.06 | +13% | 0.38 |
+| From go per 100 lines changed | $4.14 (n=16) | $6.28 | +52% | 0.26 |
+| From go: main session | $10.32 | $3.55 | −66% | 0.02 |
+| From go: implementer | — | $6.04 | | |
+| From go: reviewers | $6.90 | $5.51 | −20% | 0.86 |
+| From go: main calls | 153 | 46 | −70% | 0.02 |
+| From go: main mean / peak context | 225K / 366K | 265K / 295K | +18% / −19% | 0.07 / 0.09 |
+| Sessions compacted | 13 of 19 | 1 of 5 | | |
+| The maintainer's messages from go | 4 | 3 | | 0.64 |
+| Work launches | 2 | 2 | | |
+| Machine minutes: session / from go | 71 / 46 | 52 / 38 | −27% / −18% | 0.21 / 0.39 |
+
+**C. The implementer** (`phase3.txt:47-69`): base context, then its calls and cost before its first edit, its resume past 5 minutes, and what its base costs above a reviewer's (21.1K).
+
+| Session | Base / peak | Calls, cost | Before its first edit | Late resume: gap, context rewritten, excess | Extra base |
+|---|---|---|---|---|---|
+| 364bca35 | 52.7K / 252K | 111, $7.56 | 36 calls, $1.95 | 659 s, 233K, $1.12 | $1.01 |
+| 786918ab | 52.7K / 367K | 326, $22.34 | 31 calls, $1.73 | 732 s, 311K, $1.49 | $2.36 |
+| 556051b2 | 52.7K / 221K | 96, $6.04 | 35 calls, $1.65 | 550 s, 202K, $0.97 | $0.91 |
+| 29573b73 | 52.7K / 129K | 53, $2.90 | 15 calls, $0.84 | 474 s, 127K, $0.61 | $0.64 |
+| afdce8b1 | 52.7K / 219K | 62, $4.03 | 23 calls, $1.42 | none | $0.54 |
+
+- Each packet was the trial line's 484 characters; the first return 3.9–4.9K characters; the main session's check of it, by the gate and the diff, 9–14 calls reading 15–51K characters.
+- Both overheads removed, estimated (`phase3.txt:61-69`): the implementer from a reviewer's base until its first resume past 5 minutes, and every call from that resume on made by the main session instead, at its own mean context from go and with the same output. From go, median $13.78, 1.85× its clarify, against the control's $17.27 and 1.83×: $0.54–1.88 a task less than the trial as run, median $1.58.
+
+**D. Yield and the plan's record**
+
+- Work reviewers' required findings at the first return: base 1.60 a launch (n=5, 1 none) against the control's 2.37 (n=19); model-facing 0 (n=1) against 1.60; person-facing 1.33 (n=3) against 0.88 (`phase3.txt:42-43`).
+- Departures on the issue: trial 0, 13, 1, 0, 1 (median 1); the control's 18 issues, median 5 (0–14). `Taken after go:` lines: trial median 2 (1–13), control median 2 (0–9).
+- No trial session's main session edited code from go (`phase3.txt:6-10`).
+
+#### Findings (Phase 3)
+
+| # | Finding | Location | Evidence | Severity |
+|---|---|---|---|---|
+| 1 | The trial ran as #118's line briefed it in 5 of 5 tasks: one general-purpose subagent described "Implement #<N>" launched at go with the 484-character packet, no code edited by the main session from go, and the work round's fixes sent to that subagent in 4 of 5 (one to three each; none in #1092). | the trial's line on #118 | seen — `phase3.txt:6-10`, `:47-51` | **Acceptable** |
+| 2 | The trial shows no detectable change in cost. From go, a task cost $15.36 against the control's $17.27 (−11%, p 0.78); normalized by task size it cost more, 2.06× its clarify against 1.83× (p 0.38) and $6.28 per 100 lines against $4.14 (p 0.26). The session's −19% (p 0.51) rides on smaller tasks: clarify −26%, lines −56% (p 0.30). The main session's cost from go fell by two-thirds ($10.32 → $3.55, p 0.02), and the implementer spent most of it again ($6.04). | the implementer route | seen — `phase3.txt:14-39` | **Decision pending** |
+| 3 | Where the saving went: three overheads of a fresh general-purpose context. Its base is 52.7K tokens against a reviewer's 21.1K, $0.54–2.36 a task; its cold start takes 15–36 calls and $0.84–1.95 before its first edit, and over its run it re-reads a median 169K characters the main session had already read (Phase 4 #3); and the work round takes 474–732 seconds, so in 4 of 5 tasks the fixes resumed it past its 5-minute cache, rewriting 127–311K tokens for $0.61–1.49. Removing the first and the last, estimated, saves $0.54–1.88 a task (median $1.58) and leaves the trial at 1.85× its clarify, level with the control's 1.83×: no saving against the size of the task. | the trial's sessions | seen — `phase3.txt:47-69`, `:76` (the implementer's re-read). inferred — the estimate's model: the main session making the calls from the late resume on, at its own mean context and with the same output | **Acceptable** |
+| 4 | From go the main session made 46 calls against 153 and compacted in 1 of 5 sessions against 13 of 19; its mean context rose from 225K to 265K (p 0.07), since it carries Clarify's context through every call instead of compacting it away. | the main session | seen — `phase3.txt:22-25`, `:33`. inferred — the cause of the higher mean | **Acceptable** |
+| 5 | Quality shows no change at n=5: work-base findings at the first return 1.60 against 2.37, departures a median 1 against 5, `Taken after go:` lines 2 against 2, the maintainer's messages from go 3 against 4. Five tasks settle no quality claim either way. | the trial's issues | seen — `phase3.txt:26`, `:42-43`; the issues' bodies, read 2026-12-08 | **Acceptable** |
+
+#### Action items (Phase 3)
+
+- [x] **`implementer-subagent` [NOT TAKEN]** (D4, decided A 2026-12-08: end the trial; no kit change) — After the trial: does the implementer stay a subagent? Addresses #2, #3.
+  - **(A) End the trial;** one session a task stays, with no kit change. Nothing measured is lost or saved; the main session keeps compacting in about two of three murmur tasks, with no failure from it on record (unverified, Checks run).
+  - **(B) Adopt it in the kit:** an implementer agent definition with a reviewer's tools plus Edit and Write, the work round's fixes made by the main session, and the method's Implement step naming the route; measured again over ten tasks across repositories. Estimated saving against the trial as run $0.54–1.88 a task (median $1.58), which against the task's size is none: 1.85× its clarify against the control's 1.83× (#3); it adds an agent definition, a method step and a second implementation route to every repository on the kit.
+  - **(C) Five more murmur tasks with (B)'s two changes** before deciding: (B)'s agent definition must be released to reach murmur, so (B)'s change without its method text.
+  - **Recommended: (A).** The trial shows the shape works, not that it pays: what the main session saves, a fresh context spends on its base, its cold start and its cache. Reopen it when a task's failure is traced to a compaction, or a task outgrows one context.
+
+- [x] **`123-resume-scope` [DONE]** — The maintainer, 2026-12-08, after D4: a written record of the task's state is the safe way across a compaction, a failed process or a change of model or harness, without measuring what compaction loses. Relayed to #123 as a comment, 2026-12-08: its case is resuming, not cost; compaction and the handoff come into its scope; each trial implementer started from the issue alone and the route ran in 5 of 5 tasks (#1), though five tasks settle no quality claim (#5), so what a resuming session lacks is the state in flight; with A one session writes it; and its Clarify answers where that state lives, when it is written, what makes a compacted session read it again, and how a resume is tested. Addresses #2.
+
+What can go: the trial's line on #118, D4 answered A.
+
+#### Claim check (Phase 3)
+
+Wave 2's, by Claude (Opus 5.5) as the kit's reviewer agent. The reviewer's guard refused a run of `phase3.py`, so it read the script against its output, the session costs in `trial_sessions.json`, the commits' sizes in murmur's history, and the 23 issues' bodies.
+
+- P3 Snapshot A · true → stands.
+- P3 Snapshot B · partly true — the lines row counted the three control tasks with no pushed commit as 0 lines. → corrected: `phase3.py` leaves a missing measure out, 463 (n=16) against 204, −56% (p 0.30); regenerated.
+- P3 Snapshot C · partly true — the estimate kept the implementer's own cost of the calls it moved to the main session, paying their context twice. → corrected: the calls from the late resume on are moved whole; median $13.78, 1.85× its clarify.
+- P3 Snapshot D · true → stands.
+- P3 #1 · true → stands.
+- P3 #2 · partly true, as Snapshot B → corrected; the conclusion stands.
+- P3 #3 · partly true — the 169K re-read spans the implementer's run, not its cold start; and the estimate, as Snapshot C. → corrected: with both overheads gone the trial is level with the control against task size.
+- P3 #4 · true → stands.
+- P3 #5 · true → stands.
+- P3 `implementer-subagent` · partly true — "$1–2" named no baseline. → corrected: $0.54–1.88 a task against the trial as run, median $1.58; (A) unaffected.
+- P3 "go" · true → stands.
+- P2 `fresh-session-after-go`'s added line, and the register row · true → stand.
+
+What can go: nothing in Phase 3.
+
+---
+
+## Phase 4 — What passes between a session and its subagents (lead)
+
+Why: the maintainer's request of 2026-12-08, with the trial's issues: how efficient the exchange between the main session and its subagents is, and what could be optimized.
+
+### 4.1 Sub-checks
+
+- What each kind of subagent receives (its packet) and returns, and what the main session pays to carry the return.
+- What each loads before its packet: its base context by agent type, and what makes it.
+- What it reads of sources the main session had already read, and what a session's launches each read alike: the method, the issue, the diff.
+- What a resume rewrites.
+
+Over the 36 task sessions on 1.x: wave 1's 31 (kit 6, murmur 19, kotland 6) and the trial's 5. Run by the lead in `phase3.py`, its section 5 (`phase3.txt:71-120`). A read counts a `Read` call, or a shell `cat`, `head`, `tail` or `sed -n` of a file, `gh issue view` and `git diff` or `git show`, matched to the main session's earlier reads by the path within the checkout, an issue by its number, and `git diff` and `git show` as one source whatever their arguments, so a subagent's diff counts as a re-read once the main session has run any; a read's carried cost is its tokens written once to the 5-minute cache and read by each later call of the subagent.
+
+#### Checks run (Phase 4)
+
+- Packets and returns, by kind of subagent → finding → #1
+- Base context by agent type, and its parts from each launch's attachments and tool list → finding → #2, #4, #5
+- Re-reads of what the main session had read; the method, the issue and the diff each launch reads → finding → #3, #6
+- Resumes by gap → finding → #7
+- Not run: whether a Claude Code agent definition can leave out the MCP servers' instructions (#4); Claude Code's agent documentation, then one reviewer launch read for its `mcp_instructions_delta`, would settle it.
+
+#### Snapshot (Phase 4)
+
+**A. By kind of subagent**, medians (`phase3.txt:72-77`)
+
+| Kind | Launches | Base context | Packet, characters | Calls | Cost | Re-read of what the main session read: characters, carried | Return: characters, carried by the main session |
+|---|---|---|---|---|---|---|---|
+| plan | 36 | 20.9K | 3,190 | 53 | $3.03 | 152K, $0.51 | 8,540, $0.04 |
+| work: base | 36 | 21.1K | 3,342 | 53 | $2.89 | 166K, $0.52 | 5,536, $0.02 |
+| work: a lens | 37 | 20.6K | 2,938 | 33 | $1.86 | 97K, $0.24 | 5,087, $0.02 |
+| implementer | 5 | 52.7K | 484 | 96 | $6.04 | 169K, $0.93 | 7,785, $0.03 |
+| other (research, documentation fetches) | 17 | 53.3K | 2,979 | 18 | $2.07 | 0 | 4,712, $0.02 |
+
+**B. What makes a base context** (`phase3.txt:79-105`)
+
+| Agent type | Base, less the packet | Tools | Loaded only here, characters |
+|---|---|---|---|
+| general-purpose (n=17) | 52.6K | 49 | skill listing 21,760; deferred-tool list 16,651; agent listing 5,393 |
+| `lifecycle:reviewer` (n=109) | 20.2K | 5 | — |
+
+- Both carry the MCP servers' instructions (general-purpose 12,795 characters, a reviewer 19,646) and the instruction files: the maintainer's two rule files (about 3.5K and 4K), the repository's `AGENTS.md` (8.4–9.7K) and its auto-memory index `MEMORY.md`: murmur 16,389 characters, the kit 976, kotland 509.
+- Carried by a session's subagents, median a task (`phase3.txt:100-104`): the MCP servers' instructions in reviewers $0.27 (murmur control), $0.29 (trial), $0.09 (kit), $0.16 (kotland); `MEMORY.md` $0.23 and $0.35 on murmur, $0.01 on the kit and kotland.
+- 16 of 109 reviewer launches read `AGENTS.md` again (`phase3.txt:105`).
+
+**C. What a session's launches each read alike**, medians over sessions (`phase3.txt:107-111`): murmur's control reads the method 60K characters across its launches, the diff 106K and the issue 64K; the trial 75K, 81K, 62K; the kit 50K, 58K, 69K; kotland 121K, 67K, 87K. Carried: the method $0.13–0.34 a session, the issue and the diff $0.24–0.73.
+
+**D. Resumes, by gap** (`phase3.txt:113-119`): within 5 minutes, 10 ($1.01 excess in all); past 5 minutes, the implementer 4 ($4.19) and reviewers 10 ($6.95, about $0.19 a task over 36), at a median context of 218K and 160K; none past an hour.
+
+#### Findings (Phase 4)
+
+| # | Finding | Location | Evidence | Severity |
+|---|---|---|---|---|
+| 1 | What passes between contexts is small: packets of 2.9–3.3K characters to reviewers and 484 to the implementer, returns of 4.7–8.5K characters a launch, each carried by the main session for $0.02–0.04. Nothing there to cut. | `method/task.md` § The work round; the trial's line | seen — `phase3.txt:73-77` | **Acceptable** |
+| 2 | What sets one kind of subagent above another is what its fresh context loads. A general-purpose agent starts at 52.6K tokens, a reviewer at 20.2K: it carries 49 tools against 5, and a skill listing, a deferred-tool list and an agent listing the reviewer does not. It is the implementer's first overhead (Phase 3 #3), and the kit's study agents' (Phase 2 #6). The base is still the smaller part of a launch: at the medians about $0.32 of a work-base launch's $2.89 and $1.26 of an implementer's $6.04; the rest is what the launch reads and writes. | the agent types | seen — `phase3.txt:73-86`. inferred — the listings are in the base, since the base's difference matches their size with the tools' schemas; the base's share, from the medians | **Acceptable** |
+| 3 | Every subagent re-reads what it needs, by design, with no author context: a reviewer re-reads 97–166K characters of what the main session had read, the implementer 169K; a session's launches read the method 50–121K characters between them ($0.13–0.34), and the issue and the diff for $0.24–0.73. Put in the packet, the same tokens would sit in each context, saving only the calls that fetch them. | `agents/reviewer.md` § Read first; `method/task.md` § Reviewers | seen — `phase3.txt:73-77`, `:107-111`. inferred — the packet alternative | **Acceptable** |
+| 4 | Every Claude Code reviewer carries the MCP servers' instructions, 19.6K characters, though it holds five tools and no MCP tool: $0.09–0.29 a task. The Antigravity reviewer has MCP inheritance off since `fca6717`, for the read-only guard; the Claude Code one has the tool list alone. | `agents/reviewer.md:4` | seen — `phase3.txt:85`, `:100-104`; `git show fca6717`. unverified — whether a Claude Code agent definition can leave them out (Checks run) | **Minor** |
+| 5 | Murmur's auto-memory index, `MEMORY.md`, 16.4K characters against the kit's 1.0K and kotland's 0.5K, rides in every subagent of a murmur task, $0.23–0.35 a task, and in its main session too. It is murmur's own text, not the kit's. | murmur's auto-memory | seen — `phase3.txt:87-104` | **Acceptable** |
+| 6 | 16 of 109 reviewer launches read `AGENTS.md` again, as `agents/reviewer.md:17` asks, though Claude Code had loaded it into their instructions: about 2.2K tokens each, about $0.02–0.035 a launch. | `agents/reviewer.md:17` | seen — `phase3.txt:105`. inferred — the cost | **Acceptable** |
+| 7 | Subagents write only the 5-minute cache, so a resume past 5 minutes rewrites the whole context. For reviewers that is the second pass waiting for fixes and the gate: 10 such, $6.95 over 36 sessions, about $0.19 a task, by every resume (Phase 2 #3 found the mechanism on 31 sessions: 12 second passes, $4.61 over a warm cache in all, about $0.15 a task). For the implementer it is the work round's fixes: 4 of 5 trial tasks, $4.19 (Phase 3 #3). | subagents' cache | seen — `phase3.txt:113-119`; Phase 2 #3 | **Acceptable** |
+
+#### Action items (Phase 4)
+
+- [x] **`reviewer-mcp-instructions` [LEFT IN #118]** — Check whether a Claude Code agent definition can leave out the MCP servers' instructions; where it can, set it in `agents/reviewer.md`, as `fca6717` did for the Antigravity reviewer. About $0.1–0.3 a task. A line on #118's checklist, taken with the next change to the adapter. Addresses #4.
+- [x] **`murmur-memory-index` [NOT TAKEN]** — For the maintainer, not the kit: murmur's `MEMORY.md` at 16.4K characters is read by every call of every context in a murmur task. Murmur's own call. Addresses #5.
+
+What can go: nothing in the exchange itself. Implementer overheads go with D4's (A).
+
+#### Claim check (Phase 4)
+
+Wave 2's, by the same check.
+
+- P4 read rule · partly true — `git diff` and `git show` are one source, whatever their arguments. → corrected: 4.1 says so.
+- P4 Snapshots A–D · true → stand.
+- P4 #1 · true → stands.
+- P4 #2 · partly true — the headline ran past the table: the base is the smaller part of a launch, about $0.32 of a work-base launch's $2.89 and $1.26 of an implementer's $6.04. → corrected.
+- P4 #3 · true → stands.
+- P4 #4 · true → stands.
+- P4 #5 · true → stands.
+- P4 #6 · partly true — "under $0.03" holds only for a lens launch. → corrected: about $0.02–0.035.
+- P4 #7 · partly true — the figures are this phase's own; Phase 2 #3 found 12 second passes, $4.61, about $0.15 a task. → corrected: both given.
+- P4 `reviewer-mcp-instructions` · true → stands.
+- P4 `murmur-memory-index` · true → stands.
+
+What can go: nothing in Phase 4.
 
 ---
 
 ## Close-out
 
-{Delta table, simplification ledger, action items closed, per-phase yield; then the register and the conclusion.}
+### Run at close-out: what a compaction saves
+
+Phase 2's unrun check, after D4 left one session a task and every compaction in it, and the maintainer's question of a later compaction (`compaction.py`, `compaction.txt`). Each session is replayed against one that compacts only when its context would pass the 1M-token window #123 records: each compaction the session made adds the tokens it dropped to what the replay still holds, read again by every later call, until the replay reaches the window and compacts there. Against that saving: the session's compactions' cost (its summary calls, estimated, and the cache written after each) less the replay's own.
+
+| Repository | Task sessions on 1.x | Compacted (compactions) | Context before / at the next call, median | Would reach the window (compactions there) | Reads saved a compacted session, median | Compactions' cost, the session's / the replay's, median | Net; share of the session, median | Seconds a compacted session |
+|---|---|---|---|---|---|---|---|---|
+| kit | 6 | 2 (3) | 368K / 97K | 0 | $9.78 | $1.33 / $0 | $8.45; 20% | 99 |
+| murmur | 19 | 13 (23) | 367K / 94K | 3 (3) | $5.69 | $0.86 / $0 | $4.90; 17% | 75 |
+| kotland | 6 | 4 (5) | 370K / 104K | 0 | $6.39 | $0.98 / $0 | $5.42; 20% | 67 |
+
+- seen — `compaction.txt:3-5`. inferred — the summary call's cost: the log holds no usage for it, so it is priced as its context read from cache plus `postTokens` of output (about 18–25K); and the window, from #123's *Out of scope*.
+- What a compaction loses was not measured: the maintainer, 2026-12-08, takes a written record of the task's state as the safe way across it whatever it loses (`123-resume-scope`).
+
+### Delta table
+
+Against Phase 0's baseline (§0.1) and Phase 1's 1.x figures.
+
+| Metric | Repository | Baseline | Now | Explained |
+|---|---|---|---|---|
+| Median task | murmur | $44.51 recorded; $46.73 rebuilt (n=26) | $28.23 (n=19) | −40% (p 0.05), nearly all effort: no session at `max`; at `xhigh` −8% (p 0.79) (Phase 1 #1) |
+| Median task | kotland | $18.86 (n=6) | $23.17 (n=6) | +23% (p 0.66), no detectable change; the rise in implementation, the process cost held (Phase 1 #3) |
+| Median task | kit | $17.33 recorded; $17.92 rebuilt (n=33) | $14.71 (n=6) | −18% (p 0.49), a reference on six sessions from the cut's first hours (Phase 1 #4) |
+| From go, the implementer as a subagent | murmur | $17.27 (the control, n=19) | $15.36 (n=5) | −11% (p 0.78), more against task size; ended by D4 (Phase 3 #2) |
+| Text read on every task | murmur | 32,176 characters | 10,070 | the move's cut, unchanged since (Phase 1 #5) |
+| Text read on every task | kotland | 17,762 | 8,547 | the move's cut to 7,925, then `AGENTS.md` +622 (Phase 1 #5) |
+| Machine minutes, median | murmur / kotland / kit | 111 / 51 / 57 | 71 / 81 / 52 | not explained: the recorded minutes (78, 47, 44) do not reproduce (Phase 0 #1), and kotland's rise is 66 with each gap capped at 10 minutes (Phase 1 Snapshot A) |
+
+### Simplification ledger
+
+| Slug | What it removes | State |
+|---|---|---|
+| `implementer-subagent` | the trial's line on #118; and avoided, never added: an implementer agent definition and a second implementation route in every repository | not taken: D4, A |
+| `murmur-memory-index` | about 16K characters of murmur's `MEMORY.md` from every context of a murmur task, $0.23–0.35 a task in subagents alone | not taken by the kit: murmur's own |
+| `reviewer-mcp-instructions` | 19.6K characters of MCP server instructions from every Claude Code reviewer, $0.09–0.29 a task | left in #118, unverified that Claude Code allows it |
+| `is_task`'s second arm | six unlike sessions from the rebuilt baseline | done, `17e0817` |
+
+What the study found already gone: 1.0's cut of E4, E5 and E9 cost almost nothing on 1.x (Phase 2, What can go).
+
+### Action items
+
+Every item is closed in its phase: done, `econ-reads-handback`, `murmur-baseline-like-for-like`, `fresh-session-after-go`, `123-measure-on-1x`, `econ-handback-returns`, `123-resume-scope`; left in #118, `remeasure-gengfu-ideas`, `reviewer-mcp-instructions`; not taken, `work-reviewers-high`, `main-effort-implement`, `implementer-subagent`, `murmur-memory-index`. No child issue is filed.
+
+### Per-phase yield
+
+Every claim check by Claude (Opus 5.5) as the kit's reviewer agent.
+
+- **Phase 0:** Drift 1, Acceptable 1; unrun none; claim check 5 claims, 3 corrected, 0 struck, 0 unverifiable.
+- **Phase 1:** Drift 3, Acceptable 5; unrun none, four unverified notes listed; claim check 16 claims, 5 corrected, 0 struck, 0 unverifiable.
+- **Phase 2:** Drift 2, Decision pending 2, Acceptable 3; unrun one, a compaction's own cost, run at close-out; claim check 13 claims, 10 corrected, 0 struck, 0 unverifiable.
+- **Phase 3:** Decision pending 1, Acceptable 4; unrun one, whether compaction harmed a control task, set aside by the maintainer; claim check 13 claims, 5 corrected, 0 struck, 0 unverifiable. The checker's guard refused a run of `phase3.py`, so it read the script against its output.
+- **Phase 4:** Minor 1, Acceptable 6; unrun one, whether a Claude Code agent definition can leave out the MCP servers' instructions; claim check 14 claims, 4 corrected, 0 struck, 0 unverifiable.
+
+The checks corrected 27 of 61 claims and struck none: most corrections were a figure read from the wrong return or set, or a headline wider than its table. Several were script errors that moved numbers: Phase 0's mislabelled window, `phase1.py` reading each reviewer's last return (Phase 1 #2, #8, Snapshot E, `econ-reads-handback`), and Phase 3's zero-padded sizes and double-counted estimate. The check paid.
+
+### Task-time yield
+
+None counted, as a study has none (`review_machinery.md` § The five kinds): no finding is a defect a reviewed change introduced. The Drift rows are the economy review's method ageing out (Phase 0 #1, Phase 1 #8), this study's own scripts (Phase 1 #6, #7, Phase 2 #5) and #123's estimate of a read (Phase 2 #1).
+
+### Claim check (close-out)
+
+By Claude (Opus 5.5) as the kit's reviewer agent, on the conclusion, the premise section and the close-out's own sections.
+
+- C1 · partly true — the −40% is against the rebuilt $46.73, not the recorded $44.51; and Phase 0's Source line named the wrong set for murmur. → corrected, both.
+- C2–C6 · true → stand.
+- C7 · partly true — the estimate removes the base and the rewrites, not the cold start; the size-normalized rises carry p 0.38 and 0.26. → corrected.
+- C8 · partly true — a launch's cost is also what it writes. → corrected.
+- C9 · partly true — "raising its threshold" rested on a never-compacting replay, which two murmur sessions would carry past 1M tokens. → corrected: `compaction.py` replays a threshold raised to the window; the medians hold.
+- C10 · true → stands.
+- Unverifiable U1 · partly true — the read it named was narrower than "any task". → corrected: every compacted session named. U2–U5 · true → stand.
+- P11, P13, P14 · true → stand. P12 · partly true — the kit's n and median do not reproduce either. → corrected.
+- X1 · partly true, as C9 → corrected, regenerated.
+- X2 · partly true — row 7's explanation rested on figures no table holds. → corrected.
+- X3 · partly true — `reviewer-mcp-instructions` is not yet on #118's checklist, #123 holds no comment for `123-resume-scope`, and #118 still carries the trial's line; the ledger counted additions avoided as removals. → the ledger corrected; the three hold once #118's update and #123's comment, drafted with this close-out, are posted, which waits for the maintainer's go-ahead and comes before the commit.
+- X4 · partly true — more than two corrections were script errors. → corrected.
+- X5 · partly true — `123-resume-scope` ran past #1 and #5. → corrected.
+
+What can go: nothing.
 
 ## Decision register
 
@@ -399,3 +693,4 @@ Why: D2, decided A 2026-12-08. Runs once at least three murmur tasks have run th
 | --- | --- | --- | --- | --- | --- |
 | `fresh-session-after-go` | Open a fresh session at "go", to stop re-reading Clarify's context through implementation? Widened by the maintainer, 2026-12-08: what is the main session for, and could it lead, with work in subagents? | (A) a murmur trial / (B) one session a task / (C) every repository → A, by an implementer subagent | Phase 2 #2 | Decided: A, by the subagent route; its trial measured in Phase 3 | wave 1's brief, D2, 2026-12-08 |
 | `work-reviewers-high` | Run work reviewers at `high`, E2's never-run trial? | (A) a ten-task trial / (B) keep `xhigh` for both rounds → B | Phase 2 #7 | Decided: B | wave 1's brief, D3, 2026-12-08 |
+| `implementer-subagent` | After the trial, does the implementer stay a subagent? | (A) end the trial, one session a task / (B) adopt it in the kit, with a lean implementer agent and the fixes in the main session / (C) five more murmur tasks with (B)'s two changes → A | Phase 3 #2, #3 | Decided: A | wave 2's brief, D4, 2026-12-08 |

@@ -1,0 +1,1396 @@
+[
+ {
+  "repo": "murmur",
+  "session": "96393983-2cdb-464c-b7d0-59e4f560d44f",
+  "mtime": "2026-12-08T02:37:55.245087+00:00",
+  "start": "2026-12-06T22:49:51.233000+00:00",
+  "end": "2026-12-07T12:55:05.509000+00:00",
+  "kit_versions": [
+   "1.1.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 10.4357,
+  "main": 7.5116,
+  "reviewers": 2.9241,
+  "other_agents": 0.0,
+  "by_phase": {
+   "before": {
+    "main": 0.266,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 2.4646,
+    "reviewers": 1.653,
+    "other_agents": 0.0,
+    "calls": 24
+   },
+   "implement": {
+    "main": 1.0451,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 19
+   },
+   "review": {
+    "main": 0.4501,
+    "reviewers": 1.2711,
+    "other_agents": 0.0,
+    "calls": 7
+   },
+   "answers": {
+    "main": 1.8512,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 7
+   },
+   "complete": {
+    "main": 1.4347,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 22
+   }
+  },
+  "calls": 80,
+  "base_context": 79251,
+  "peak_context": 248820,
+  "machine_min": 845.2,
+  "human_messages": 6,
+  "launches": {
+   "work:base": 1,
+   "plan": 1
+  },
+  "required": {
+   "work:base": [
+    0
+   ],
+   "plan": [
+    3
+   ]
+  },
+  "out_tokens": 75944
+ },
+ {
+  "repo": "murmur",
+  "session": "8fdf2317-ab83-46df-a40d-af90fd86efd1",
+  "mtime": "2026-12-08T02:37:55.235086+00:00",
+  "start": "2026-12-07T12:45:50.049000+00:00",
+  "end": "2026-12-07T14:02:21.313000+00:00",
+  "kit_versions": [
+   "1.1.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 28.226,
+  "main": 15.0336,
+  "reviewers": 13.1924,
+  "other_agents": 0.0,
+  "by_phase": {
+   "before": {
+    "main": 0.2652,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 5.2618,
+    "reviewers": 4.7441,
+    "other_agents": 0.0,
+    "calls": 61
+   },
+   "implement": {
+    "main": 5.2018,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 54
+   },
+   "review": {
+    "main": 0.3485,
+    "reviewers": 8.4483,
+    "other_agents": 0.0,
+    "calls": 3
+   },
+   "answers": {
+    "main": 2.7598,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 43
+   },
+   "complete": {
+    "main": 1.1966,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 24
+   }
+  },
+  "calls": 186,
+  "base_context": 79265,
+  "peak_context": 364982,
+  "machine_min": 76.5,
+  "human_messages": 5,
+  "launches": {
+   "work:model-facing": 1,
+   "plan": 1,
+   "work:base": 1
+  },
+  "required": {
+   "work:model-facing": [
+    1
+   ],
+   "plan": [
+    3
+   ],
+   "work:base": [
+    4
+   ]
+  },
+  "out_tokens": 185688
+ },
+ {
+  "repo": "murmur",
+  "session": "d09a4374-aec4-4944-93cd-c20d6126b585",
+  "mtime": "2026-12-08T02:37:55.250086+00:00",
+  "start": "2026-12-07T13:55:37.248000+00:00",
+  "end": "2026-12-07T16:15:52.055000+00:00",
+  "kit_versions": [
+   "1.1.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 23.3625,
+  "main": 12.7141,
+  "reviewers": 10.6484,
+  "other_agents": 0.0,
+  "by_phase": {
+   "before": {
+    "main": 0.3376,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 4.6307,
+    "reviewers": 3.751,
+    "other_agents": 0.0,
+    "calls": 62
+   },
+   "implement": {
+    "main": 3.5406,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 42
+   },
+   "review": {
+    "main": 1.1486,
+    "reviewers": 6.8974,
+    "other_agents": 0.0,
+    "calls": 11
+   },
+   "answers": {
+    "main": 2.2903,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "complete": {
+    "main": 0.7663,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 9
+   }
+  },
+  "calls": 126,
+  "base_context": 85787,
+  "peak_context": 340328,
+  "machine_min": 140.2,
+  "human_messages": 3,
+  "launches": {
+   "work:model-facing": 1,
+   "work:base": 1,
+   "plan": 1
+  },
+  "required": {
+   "work:model-facing": [
+    0
+   ],
+   "work:base": [
+    1
+   ],
+   "plan": [
+    2
+   ]
+  },
+  "out_tokens": 118435
+ },
+ {
+  "repo": "murmur",
+  "session": "d670179d-3cdd-46fd-af0a-53bbe4e2c068",
+  "mtime": "2026-12-08T02:37:55.260084+00:00",
+  "start": "2026-12-07T17:22:02.177000+00:00",
+  "end": "2026-12-07T18:30:37.786000+00:00",
+  "kit_versions": [
+   "1.1.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 34.3104,
+  "main": 19.812,
+  "reviewers": 14.4984,
+  "other_agents": 0.0,
+  "by_phase": {
+   "before": {
+    "main": 0.3359,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 7.4921,
+    "reviewers": 3.1842,
+    "other_agents": 0.0,
+    "calls": 81
+   },
+   "implement": {
+    "main": 6.6176,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 94
+   },
+   "review": {
+    "main": 4.1751,
+    "reviewers": 11.3142,
+    "other_agents": 0.0,
+    "calls": 58
+   },
+   "answers": {
+    "main": 0.0594,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "complete": {
+    "main": 1.1319,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 16
+   }
+  },
+  "calls": 251,
+  "base_context": 79315,
+  "peak_context": 366455,
+  "machine_min": 67.7,
+  "human_messages": 5,
+  "launches": {
+   "work:person-facing": 1,
+   "work:model-facing": 1,
+   "plan": 1,
+   "work:base": 1
+  },
+  "required": {
+   "work:person-facing": [
+    3
+   ],
+   "work:model-facing": [
+    0
+   ],
+   "plan": [
+    5
+   ],
+   "work:base": [
+    4
+   ]
+  },
+  "out_tokens": 206619
+ },
+ {
+  "repo": "murmur",
+  "session": "2f19d865-661e-406f-9e77-7ebd88802eaf",
+  "mtime": "2026-12-08T02:37:55.287111+00:00",
+  "start": "2026-12-07T18:30:50.743000+00:00",
+  "end": "2026-12-07T20:37:21.812000+00:00",
+  "kit_versions": [
+   "1.1.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 68.2397,
+  "main": 44.9311,
+  "reviewers": 23.3086,
+  "other_agents": 0.0,
+  "by_phase": {
+   "before": {
+    "main": 0.3394,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 8.438,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 86
+   },
+   "implement": {
+    "main": 22.9163,
+    "reviewers": 7.3469,
+    "other_agents": 0.0,
+    "calls": 302
+   },
+   "review": {
+    "main": 2.5245,
+    "reviewers": 15.9617,
+    "other_agents": 0.0,
+    "calls": 27
+   },
+   "answers": {
+    "main": 8.3763,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 142
+   },
+   "complete": {
+    "main": 2.3366,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 32
+   }
+  },
+  "calls": 590,
+  "base_context": 85684,
+  "peak_context": 366081,
+  "machine_min": 122.5,
+  "human_messages": 9,
+  "launches": {
+   "work:person-facing": 1,
+   "work:base": 1,
+   "work:model-facing": 1,
+   "plan": 1
+  },
+  "required": {
+   "work:person-facing": [
+    1
+   ],
+   "work:base": [
+    5
+   ],
+   "work:model-facing": [
+    5
+   ],
+   "plan": [
+    8
+   ]
+  },
+  "out_tokens": 409810
+ },
+ {
+  "repo": "murmur",
+  "session": "bfd84ee7-a3b4-47fd-b4b9-f8535821dfe2",
+  "mtime": "2026-12-08T02:37:55.248085+00:00",
+  "start": "2026-12-07T21:00:53.392000+00:00",
+  "end": "2026-12-07T21:55:55.509000+00:00",
+  "kit_versions": [
+   "1.1.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 22.648,
+  "main": 14.0516,
+  "reviewers": 8.5965,
+  "other_agents": 0.0,
+  "by_phase": {
+   "before": {
+    "main": 0.3406,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 8.2994,
+    "reviewers": 4.0246,
+    "other_agents": 0.0,
+    "calls": 93
+   },
+   "implement": {
+    "main": 3.3304,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 52
+   },
+   "review": {
+    "main": 1.3331,
+    "reviewers": 4.5719,
+    "other_agents": 0.0,
+    "calls": 23
+   },
+   "answers": {
+    "main": 0.0406,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "complete": {
+    "main": 0.7075,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 14
+   }
+  },
+  "calls": 184,
+  "base_context": 85677,
+  "peak_context": 365796,
+  "machine_min": 54.1,
+  "human_messages": 4,
+  "launches": {
+   "plan": 1,
+   "work:model-facing": 1,
+   "work:base": 1
+  },
+  "required": {
+   "plan": [
+    5
+   ],
+   "work:model-facing": [
+    3
+   ],
+   "work:base": [
+    1
+   ]
+  },
+  "out_tokens": 144276
+ },
+ {
+  "repo": "murmur",
+  "session": "a7251526-feaf-4580-96fc-3a850f6f43eb",
+  "mtime": "2026-12-08T02:37:55.252085+00:00",
+  "start": "2026-12-07T21:56:06.121000+00:00",
+  "end": "2026-12-08T01:04:12.596000+00:00",
+  "kit_versions": [
+   "1.1.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 53.396,
+  "main": 35.9551,
+  "reviewers": 17.4408,
+  "other_agents": 0.0,
+  "by_phase": {
+   "before": {
+    "main": 0.3381,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 7.6758,
+    "reviewers": 5.727,
+    "other_agents": 0.0,
+    "calls": 69
+   },
+   "implement": {
+    "main": 10.2793,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 106
+   },
+   "review": {
+    "main": 0.174,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 2
+   },
+   "answers": {
+    "main": 16.4481,
+    "reviewers": 11.7138,
+    "other_agents": 0.0,
+    "calls": 214
+   },
+   "complete": {
+    "main": 1.0397,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 15
+   }
+  },
+  "calls": 407,
+  "base_context": 79317,
+  "peak_context": 366547,
+  "machine_min": 185.1,
+  "human_messages": 18,
+  "launches": {
+   "work:base": 1,
+   "work:model-facing": 1,
+   "plan": 1
+  },
+  "required": {
+   "work:base": [
+    4
+   ],
+   "work:model-facing": [
+    3
+   ],
+   "plan": [
+    6
+   ]
+  },
+  "out_tokens": 440031
+ },
+ {
+  "repo": "murmur",
+  "session": "34b47dd3-53ad-4ac9-943a-6a4de896cb58",
+  "mtime": "2026-12-08T02:37:55.278601+00:00",
+  "start": "2026-12-08T01:08:23.502000+00:00",
+  "end": "2026-12-08T02:22:20.968000+00:00",
+  "kit_versions": [
+   "1.1.0",
+   "1.2.0"
+  ],
+  "skills": [
+   "lifecycle:complete",
+   "lifecycle:release",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:release": 1,
+   "lifecycle:review": 1,
+   "lifecycle:complete": 1
+  },
+  "task": false,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 14.0948,
+  "main": 10.9213,
+  "reviewers": 3.1735,
+  "other_agents": 0.0,
+  "by_phase": {
+   "before": {
+    "main": 0.2612,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "release": {
+    "main": 8.5588,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 130
+   },
+   "review": {
+    "main": 1.2588,
+    "reviewers": 3.1735,
+    "other_agents": 0.0,
+    "calls": 14
+   },
+   "complete": {
+    "main": 0.8426,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 11
+   }
+  },
+  "calls": 156,
+  "base_context": 79348,
+  "peak_context": 328105,
+  "machine_min": 74.0,
+  "human_messages": 9,
+  "launches": {
+   "work:model-facing": 1,
+   "work:base": 1
+  },
+  "required": {
+   "work:model-facing": [
+    1
+   ],
+   "work:base": [
+    2
+   ]
+  },
+  "out_tokens": 94746
+ },
+ {
+  "repo": "murmur",
+  "session": "71c9a54d-7a71-4388-80ae-2702884b285a",
+  "mtime": "2026-12-08T02:37:55.277595+00:00",
+  "start": "2026-12-08T02:22:52.744000+00:00",
+  "end": "2026-12-08T02:30:22.509000+00:00",
+  "kit_versions": [],
+  "skills": [],
+  "skill_runs": {},
+  "task": false,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 1.9581,
+  "main": 1.9581,
+  "reviewers": 0,
+  "other_agents": 0,
+  "by_phase": {
+   "before": {
+    "main": 1.9581,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 24
+   }
+  },
+  "calls": 24,
+  "base_context": 85750,
+  "peak_context": 166315,
+  "machine_min": 7.5,
+  "human_messages": 2,
+  "launches": {},
+  "required": {},
+  "out_tokens": 18570
+ },
+ {
+  "repo": "murmur",
+  "session": "0d57469d-d8c3-4098-97e8-39469b630476",
+  "mtime": "2026-12-08T11:46:28.678407+00:00",
+  "start": "2026-12-08T10:36:22.216000+00:00",
+  "end": "2026-12-08T11:46:28.675000+00:00",
+  "kit_versions": [
+   "1.2.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 29.2751,
+  "main": 16.1056,
+  "reviewers": 13.1695,
+  "other_agents": 0.0,
+  "by_phase": {
+   "before": {
+    "main": 0.3401,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 5.4451,
+    "reviewers": 6.2213,
+    "other_agents": 0.0,
+    "calls": 60
+   },
+   "implement": {
+    "main": 7.5657,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 103
+   },
+   "review": {
+    "main": 2.0161,
+    "reviewers": 6.9482,
+    "other_agents": 0.0,
+    "calls": 36
+   },
+   "complete": {
+    "main": 0.7386,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 14
+   }
+  },
+  "calls": 214,
+  "base_context": 85920,
+  "peak_context": 366085,
+  "machine_min": 69.0,
+  "human_messages": 4,
+  "launches": {
+   "plan": 1,
+   "work:person-facing": 1,
+   "work:base": 1
+  },
+  "required": {
+   "plan": [
+    3
+   ],
+   "work:person-facing": [
+    1
+   ],
+   "work:base": [
+    1
+   ]
+  },
+  "out_tokens": 159716
+ },
+ {
+  "repo": "murmur",
+  "session": "c3f79d63-af20-4495-8948-60a96cd87a63",
+  "mtime": "2026-12-08T19:37:02.958819+00:00",
+  "start": "2026-12-08T11:46:57.362000+00:00",
+  "end": "2026-12-08T13:09:35.962000+00:00",
+  "kit_versions": [
+   "1.2.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 31.5202,
+  "main": 18.3847,
+  "reviewers": 13.1355,
+  "other_agents": 0.0,
+  "by_phase": {
+   "before": {
+    "main": 0.339,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 5.8253,
+    "reviewers": 4.5047,
+    "other_agents": 0.0,
+    "calls": 78
+   },
+   "implement": {
+    "main": 8.8433,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 123
+   },
+   "review": {
+    "main": 2.5425,
+    "reviewers": 8.6308,
+    "other_agents": 0.0,
+    "calls": 32
+   },
+   "answers": {
+    "main": 0.0679,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "complete": {
+    "main": 0.7667,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 11
+   }
+  },
+  "calls": 246,
+  "base_context": 79547,
+  "peak_context": 366319,
+  "machine_min": 81.3,
+  "human_messages": 5,
+  "launches": {
+   "work:base": 1,
+   "plan": 1,
+   "work:model-facing": 1,
+   "work:person-facing": 1
+  },
+  "required": {
+   "work:base": [
+    3
+   ],
+   "plan": [
+    4
+   ],
+   "work:model-facing": [
+    2
+   ],
+   "work:person-facing": [
+    1
+   ]
+  },
+  "out_tokens": 163292
+ },
+ {
+  "repo": "murmur",
+  "session": "364bca35-f3f2-4f32-b552-5b56b32e2c3a",
+  "mtime": "2026-12-08T15:38:48.031470+00:00",
+  "start": "2026-12-08T14:33:24.497000+00:00",
+  "end": "2026-12-08T15:38:48.029000+00:00",
+  "kit_versions": [
+   "1.2.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 26.7527,
+  "main": 7.4684,
+  "reviewers": 11.7245,
+  "other_agents": 7.5598,
+  "by_phase": {
+   "before": {
+    "main": 0.3389,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 3.5829,
+    "reviewers": 4.3681,
+    "other_agents": 0.0,
+    "calls": 47
+   },
+   "implement": {
+    "main": 1.0449,
+    "reviewers": 0.0,
+    "other_agents": 7.5598,
+    "calls": 15
+   },
+   "review": {
+    "main": 1.8656,
+    "reviewers": 7.3564,
+    "other_agents": 0.0,
+    "calls": 23
+   },
+   "answers": {
+    "main": 0.0644,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "complete": {
+    "main": 0.5717,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 7
+   }
+  },
+  "calls": 94,
+  "base_context": 85948,
+  "peak_context": 301587,
+  "machine_min": 65.4,
+  "human_messages": 3,
+  "launches": {
+   "plan": 1,
+   "other": 1,
+   "work:base": 1,
+   "work:person-facing": 1,
+   "work:model-facing": 1
+  },
+  "required": {
+   "plan": [
+    2
+   ],
+   "work:base": [
+    1
+   ],
+   "work:person-facing": [
+    0
+   ],
+   "work:model-facing": [
+    0
+   ]
+  },
+  "out_tokens": 68937
+ },
+ {
+  "repo": "murmur",
+  "session": "94149a50-e5ec-4fd2-b138-f7cbcbc535fb",
+  "mtime": "2026-12-08T15:41:52.894813+00:00",
+  "start": "2026-12-08T15:39:06.792000+00:00",
+  "end": "2026-12-08T15:41:52.892000+00:00",
+  "kit_versions": [
+   "1.2.0"
+  ],
+  "skills": [
+   "lifecycle:clarify"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1
+  },
+  "task": false,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 1.3631,
+  "main": 1.3631,
+  "reviewers": 0,
+  "other_agents": 0,
+  "by_phase": {
+   "before": {
+    "main": 0.3394,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 0.8608,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 18
+   },
+   "implement": {
+    "main": 0.1628,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 5
+   }
+  },
+  "calls": 24,
+  "base_context": 79562,
+  "peak_context": 121267,
+  "machine_min": 2.8,
+  "human_messages": 2,
+  "launches": {},
+  "required": {},
+  "out_tokens": 10799
+ },
+ {
+  "repo": "murmur",
+  "session": "786918ab-c0be-4076-b74d-d6b99a8bd8c8",
+  "mtime": "2026-12-08T17:35:07.581960+00:00",
+  "start": "2026-12-08T15:42:00.145000+00:00",
+  "end": "2026-12-08T17:35:07.580000+00:00",
+  "kit_versions": [
+   "1.2.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 48.3709,
+  "main": 10.9939,
+  "reviewers": 15.0347,
+  "other_agents": 22.3424,
+  "by_phase": {
+   "before": {
+    "main": 0.3204,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 2
+   },
+   "clarify": {
+    "main": 5.0199,
+    "reviewers": 4.2362,
+    "other_agents": 0.0,
+    "calls": 59
+   },
+   "implement": {
+    "main": 1.3228,
+    "reviewers": 0.0,
+    "other_agents": 22.3424,
+    "calls": 17
+   },
+   "review": {
+    "main": 1.2618,
+    "reviewers": 10.7985,
+    "other_agents": 0.0,
+    "calls": 12
+   },
+   "answers": {
+    "main": 2.1449,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 24
+   },
+   "complete": {
+    "main": 0.9241,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 13
+   }
+  },
+  "calls": 127,
+  "base_context": 79563,
+  "peak_context": 365634,
+  "machine_min": 112.3,
+  "human_messages": 6,
+  "launches": {
+   "plan": 1,
+   "work:person-facing": 1,
+   "work:base": 1,
+   "other": 1
+  },
+  "required": {
+   "plan": [
+    6
+   ],
+   "work:person-facing": [
+    3
+   ],
+   "work:base": [
+    5
+   ]
+  },
+  "out_tokens": 108944
+ },
+ {
+  "repo": "murmur",
+  "session": "556051b2-c910-42df-abfb-85d71452dac6",
+  "mtime": "2026-12-08T18:57:41.308126+00:00",
+  "start": "2026-12-08T18:05:22.476000+00:00",
+  "end": "2026-12-08T18:57:41.305000+00:00",
+  "kit_versions": [
+   "1.2.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 22.8111,
+  "main": 7.6783,
+  "reviewers": 9.0896,
+  "other_agents": 6.0433,
+  "by_phase": {
+   "before": {
+    "main": 0.3194,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 2
+   },
+   "clarify": {
+    "main": 3.5535,
+    "reviewers": 3.5771,
+    "other_agents": 0.0,
+    "calls": 50
+   },
+   "implement": {
+    "main": 0.9219,
+    "reviewers": 0.0,
+    "other_agents": 6.0433,
+    "calls": 14
+   },
+   "review": {
+    "main": 1.6854,
+    "reviewers": 5.5125,
+    "other_agents": 0.0,
+    "calls": 21
+   },
+   "answers": {
+    "main": 0.0611,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "complete": {
+    "main": 1.137,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 16
+   }
+  },
+  "calls": 104,
+  "base_context": 79668,
+  "peak_context": 295284,
+  "machine_min": 52.3,
+  "human_messages": 4,
+  "launches": {
+   "other": 1,
+   "plan": 1,
+   "work:base": 1,
+   "work:person-facing": 1
+  },
+  "required": {
+   "plan": [
+    4
+   ],
+   "work:base": [
+    1
+   ],
+   "work:person-facing": [
+    1
+   ]
+  },
+  "out_tokens": 64899
+ },
+ {
+  "repo": "murmur",
+  "session": "29573b73-458d-460c-a087-076ef2290db1",
+  "mtime": "2026-12-08T19:30:21.837402+00:00",
+  "start": "2026-12-08T18:52:52.857000+00:00",
+  "end": "2026-12-08T19:30:21.835000+00:00",
+  "kit_versions": [
+   "1.2.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 11.5396,
+  "main": 4.1395,
+  "reviewers": 4.5028,
+  "other_agents": 2.8974,
+  "by_phase": {
+   "before": {
+    "main": 0.269,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "clarify": {
+    "main": 1.7781,
+    "reviewers": 2.2834,
+    "other_agents": 0.0,
+    "calls": 29
+   },
+   "implement": {
+    "main": 0.5712,
+    "reviewers": 0.0,
+    "other_agents": 2.8974,
+    "calls": 12
+   },
+   "review": {
+    "main": 1.1515,
+    "reviewers": 2.2194,
+    "other_agents": 0.0,
+    "calls": 22
+   },
+   "answers": {
+    "main": 0.044,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 1
+   },
+   "complete": {
+    "main": 0.3257,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 6
+   }
+  },
+  "calls": 71,
+  "base_context": 79778,
+  "peak_context": 197190,
+  "machine_min": 37.5,
+  "human_messages": 3,
+  "launches": {
+   "other": 1,
+   "work:base": 1,
+   "plan": 1
+  },
+  "required": {
+   "work:base": [
+    1
+   ],
+   "plan": [
+    0
+   ]
+  },
+  "out_tokens": 39783
+ },
+ {
+  "repo": "murmur",
+  "session": "afdce8b1-2108-4e94-8b40-277e236b6e82",
+  "mtime": "2026-12-08T20:15:10.357486+00:00",
+  "start": "2026-12-08T19:28:54.232000+00:00",
+  "end": "2026-12-08T20:15:10.355000+00:00",
+  "kit_versions": [
+   "1.2.0"
+  ],
+  "skills": [
+   "lifecycle:clarify",
+   "lifecycle:complete",
+   "lifecycle:review"
+  ],
+  "skill_runs": {
+   "lifecycle:clarify": 1,
+   "lifecycle:complete": 1,
+   "lifecycle:review": 1
+  },
+  "task": true,
+  "effort": [
+   "xhigh"
+  ],
+  "cost": 15.6224,
+  "main": 6.2354,
+  "reviewers": 5.2711,
+  "other_agents": 4.1159,
+  "by_phase": {
+   "before": {
+    "main": 0.4403,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 4
+   },
+   "clarify": {
+    "main": 3.1008,
+    "reviewers": 2.8958,
+    "other_agents": 0.0864,
+    "calls": 35
+   },
+   "implement": {
+    "main": 1.1004,
+    "reviewers": 0.0,
+    "other_agents": 4.0294,
+    "calls": 16
+   },
+   "review": {
+    "main": 0.51,
+    "reviewers": 2.3753,
+    "other_agents": 0.0,
+    "calls": 7
+   },
+   "answers": {
+    "main": 0.1405,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 2
+   },
+   "complete": {
+    "main": 0.9435,
+    "reviewers": 0.0,
+    "other_agents": 0.0,
+    "calls": 14
+   }
+  },
+  "calls": 78,
+  "base_context": 79783,
+  "peak_context": 273047,
+  "machine_min": 46.3,
+  "human_messages": 4,
+  "launches": {
+   "other": 2,
+   "work:base": 1,
+   "plan": 1
+  },
+  "required": {
+   "work:base": [
+    0
+   ],
+   "plan": [
+    2
+   ]
+  },
+  "out_tokens": 64893
+ }
+]

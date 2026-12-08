@@ -1,0 +1,6 @@
+Compacting at the auto-compact point against compacting only at the window (1000K tokens)
+repo | task sessions | compacted (compactions) | context before / at the next call, median | sessions that would reach the window (its compactions) | reads saved a compacted session, median (sum) | compaction cost: the session's / the counterfactual's, median | net saving, median; share of the session, median | seconds a compacted session, median
+kit | 6 | 2 (3) | 368K / 97K | 0 (0) | $9.78 ($19.55) | $1.33 / $0.00 | $8.45; 20% | 99
+murmur | 19 | 13 (23) | 367K / 94K | 3 (3) | $5.69 ($174.08) | $0.86 / $0.00 | $4.90; 17% | 75
+kotland | 6 | 4 (5) | 370K / 104K | 0 (0) | $6.39 ($34.36) | $0.98 / $0.00 | $5.42; 20% | 67
+counterfactual peak context, max: 1000K

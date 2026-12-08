@@ -1,0 +1,127 @@
+== Phase 3. The implementer trial: murmur, kit 1.2.0
+control: wave 1's murmur task sessions on 1.x, n=19; trial: n=5
+
+== 1. Each trial session
+id | size (lines, files) | total | clarify | from go: main / implementer / reviewers / other | main calls | mean ctx | compactions (from go / all) | maintainer msgs from go | main code edits from go | sends: implementer / reviewer | gate runs: main / implementer
+364bca35 | 294, 21 | $26.75 | $8.29 | $3.55 / $7.56 / $7.36 / $0.00 | 46 | 269K | 0 / 0 | 2 | 0 | 2 / 0 | 3 / 2
+786918ab | 706, 37 | $48.37 | $9.58 | $5.65 / $22.34 / $10.80 / $0.00 | 66 | 281K | 1 / 1 | 5 | 0 | 3 / 2 | 4 / 7
+556051b2 | 195, 20 | $22.81 | $7.45 | $3.81 / $6.04 / $5.51 / $0.00 | 52 | 265K | 0 / 0 | 3 | 0 | 1 / 1 | 2 / 2
+29573b73 | 88, 6 | $11.54 | $4.33 | $2.09 / $2.90 / $2.22 / $0.00 | 41 | 178K | 0 / 0 | 2 | 0 | 1 / 1 | 2 / 3
+afdce8b1 | 204, 10 | $15.62 | $6.52 | $2.69 / $4.03 / $2.38 / $0.00 | 39 | 254K | 0 / 0 | 3 | 0 | 0 / 0 | 1 / 1
+
+== 2. Trial against the control, medians (p: two-sided permutation on the medians, 20,000 shuffles)
+measure | control | trial | change | p
+task size, lines changed | 463 (n=16) | 204 (n=5) | -56% | p 0.30
+session cost | $28.23 (n=19) | $22.81 (n=5) | -19% | p 0.51
+clarify (before go), with its plan round | $10.13 (n=19) | $7.45 (n=5) | -26% | p 0.16
+from go: all | $17.27 (n=19) | $15.36 (n=5) | -11% | p 0.78
+from go, against the same task's clarify (x) | 1.83 (n=19) | 2.06 (n=5) | +13% | p 0.38
+from go: main session | $10.32 (n=19) | $3.55 (n=5) | -66% | p 0.02
+from go: implementer | $0.00 (n=19) | $6.04 (n=5) | +nan% | p 0.01
+from go: reviewers | $6.90 (n=19) | $5.51 (n=5) | -20% | p 0.86
+from go: main calls | 153 (n=19) | 46 (n=5) | -70% | p 0.02
+from go: main mean context (K tokens) | 225 (n=19) | 265 (n=5) | +18% | p 0.07
+from go: main peak context (K tokens) | 366 (n=19) | 295 (n=5) | -19% | p 0.09
+from go: compactions | 1.0 (n=19) | 0.0 (n=5) | -100% | p 0.39
+maintainer's messages from go | 4 (n=19) | 3 (n=5) | -25% | p 0.64
+work launches | 2.0 (n=19) | 2.0 (n=5) | +0% | p 1.00
+main-session gate runs from go | 3.0 (n=19) | 2.0 (n=5) | -33% | p 0.44
+machine minutes, whole session | 71 (n=19) | 52 (n=5) | -27% | p 0.21
+machine minutes from go | 46 (n=19) | 38 (n=5) | -18% | p 0.39
+issues: control #1142, #1133, #1143, #1143, #1138, #1137, #1128, #1149, #1121, #1093, #1123, #1124, #1125, #1115, #1078, #1117, #1077, #1056, #1000; trial #1122, #1130, #1131, #1114, #1092
+control sessions with no pushed commit found: 1dc2e531, 6ae7dc26, 96393983
+sessions compacted from go: control 13 of 19, trial 1 of 5
+sessions compacted at all: control 13 of 19, trial 1 of 5
+
+Per lines changed (a size-normalized cost from go), median $ per 100 lines:
+  control: $4.14 (n=16)
+  trial: $6.28 (n=5)
+  p 0.26
+
+== 3. Work reviewers' required findings at the first return
+control: work:base n=19, 2.37 a launch, 1 none; work:model-facing n=10, 1.60 a launch, 3 none; work:person-facing n=8, 0.88 a launch, 3 none
+trial: work:base n=5, 1.60 a launch, 1 none; work:model-facing n=1, 0.00 a launch, 1 none; work:person-facing n=3, 1.33 a launch, 1 none
+
+== 4. The implementer (trial)
+id | base ctx | peak ctx | calls | cost | calls to its first edit, $ | packet chars | return chars | resumes: gap s, ctx, written tokens, excess $ | the main session's check: calls, chars read
+364bca35 | 52.7K | 252K | 111 | $7.56 | 36, $1.95 | 484 | [4288, 2261, 1236] | 659s, 233K, 233K, $1.12; 19s, 250K, 1K, $0.01 | 11, 46453
+786918ab | 52.7K | 367K | 326 | $22.34 | 31, $1.73 | 484 | [4874, 6754, 3899] | 732s, 311K, 311K, $1.49; 88s, 73K, 45K, $0.22; 280s, 249K, 4K, $0.02 | 14, 50551
+556051b2 | 52.7K | 221K | 96 | $6.04 | 35, $1.65 | 484 | [4523, 3904] | 550s, 202K, 202K, $0.97 | 11, 38271
+29573b73 | 52.7K | 129K | 53 | $2.90 | 15, $0.84 | 484 | [4268, 1565] | 474s, 127K, 127K, $0.61 | 9, 14940
+afdce8b1 | 52.7K | 219K | 62 | $4.03 | 23, $1.42 | 484 | [3920] | none | 10, 38078
+
+An implementer from the reviewer's base (21.1K, the trial's reviewers' median), each session:
+  what the extra base costs: written once, read by each later call, written again at each resume past 5 minutes
+  364bca35: 31.6K extra over 111 calls, 1 late resumes: $1.01
+  786918ab: 31.6K extra over 326 calls, 1 late resumes: $2.36
+  556051b2: 31.6K extra over 96 calls, 1 late resumes: $0.91
+  29573b73: 31.6K extra over 53 calls, 1 late resumes: $0.64
+  afdce8b1: 31.6K extra over 62 calls, 0 late resumes: $0.54
+
+The trial with both changes, estimated: the implementer from the reviewer's base until its
+first resume past 5 minutes, and every call from that resume on made by the main session
+instead, at its mean context from go, with the same output:
+  364bca35: from go $18.46 -> $16.58 (cut $3.02, added in the main session $1.14); 2.00x its clarify
+  786918ab: from go $38.79 -> $37.01 (cut $14.37, added in the main session $12.59); 3.86x its clarify
+  556051b2: from go $15.36 -> $13.78 (cut $2.53, added in the main session $0.95); 1.85x its clarify
+  29573b73: from go $7.21 -> $6.18 (cut $1.24, added in the main session $0.21); 1.43x its clarify
+  afdce8b1: from go $9.10 -> $8.56 (cut $0.54, added in the main session $0.00); 1.31x its clarify
+  median $13.78, 1.85x its clarify; net saving against the trial as run $0.54-$1.88, median $1.58
+
+== 5. What passes between a session and its subagents (1.x task sessions: kit, kotland, murmur control and trial)
+kind | launches | base ctx med | packet chars med | calls med | cost med | reads, chars med: method / issue / diff / code | reads carried $ med (all) | re-read of what the main session had read, chars med, carried $ med | returns: chars med, carried in main $ med | resumes, written tokens med, excess $ sum
+plan | 36 | 20.9K | 3190 | 53 | $3.03 | 16438 / 16692 / 5484 / 155136 | $0.62 | 152491, $0.51 | 8540, $0.04 | 0, 0K, $0.00
+work:base | 36 | 21.1K | 3342 | 53 | $2.89 | 17630 / 19870 / 35790 / 102392 | $0.56 | 166072, $0.52 | 5536, $0.02 | 11, 108K, $5.29
+work:lens | 37 | 20.6K | 2938 | 33 | $1.86 | 26824 / 19428 / 26014 / 72660 | $0.35 | 96690, $0.24 | 5087, $0.02 | 6, 60K, $2.44
+implementer | 5 | 52.7K | 484 | 96 | $6.04 | 16438 / 13117 / 19052 / 174595 | $1.07 | 169388, $0.93 | 7785, $0.03 | 7, 127K, $4.43
+other | 17 | 53.3K | 2979 | 18 | $2.07 | 0 / 0 / 0 / 25645 | $0.27 | 0, $0.00 | 4712, $0.02 | 1, 49K, $0.24
+
+Base context by agent type (the system prompt, tool definitions and the packet), median K tokens:
+  general-purpose: n=17, 52.6K without the packet
+  lifecycle:reviewer: n=109, 20.2K without the packet
+  web-fetch: n=5, 4.4K without the packet
+What the harness loads before the packet, by agent type: tools (median), attachments' chars (median over launches that have one, and in how many)
+  general-purpose: tools 49; agent_listing_delta 5393 (12); auto_mode 163 (17); command_permissions 51 (1); compact_file_reference 1070 (2); credential_org 86 (17); critical_system_reminder 89 (9); date 38 (17); deferred_tools_delta 16651 (17); deferred_tools_record 1727 (8); edited_text_file 614 (7); environment 535 (17); file 22725 (1); hook_additional_context 2661 (3); hook_success 807 (1); instructions 17790 (17); mcp_instructions_delta 12795 (17); model 258 (17); nested_memory 3323 (5); prompt_snapshot 157171 (17); queued_command 15360 (4); remote_session_change 140 (7); session_context 728 (17); skill_listing 21760 (17); thinking_drop 586 (1)
+  lifecycle:reviewer: tools 5; credential_org 86 (109); critical_system_reminder 89 (19); date 38 (109); deferred_tools_record 127 (1); environment 492 (109); hook_additional_context 2661 (47); instructions 32591 (109); mcp_instructions_delta 19646 (109); model 258 (109); nested_memory 3323 (66); prompt_snapshot 24857 (109); read_truncation_notice 650 (1); session_context 955 (109); thinking_drop 590 (1)
+  web-fetch: tools 2; credential_org 86 (5); date 38 (5); environment 478 (5); mcp_instructions_delta 11351 (5); model 262 (5); prompt_snapshot 15910 (5); session_context 716 (5); total_tokens_reminder 94 (5)
+Instruction files every launch carries (median chars, launches):
+  kit AGENTS.md: 9723, 28
+  kit MEMORY.md: 976, 28
+  kit claude-code.md: 3471, 28
+  kit working-with-me.md: 3567, 28
+  kotland AGENTS.md: 8366, 23
+  kotland MEMORY.md: 509, 23
+  kotland claude-code.md: 3471, 23
+  kotland working-with-me.md: 4052, 23
+  murmur AGENTS.md: 8796, 75
+  murmur MEMORY.md: 16389, 75
+  murmur claude-code.md: 3471, 75
+  murmur working-with-me.md: 3950, 75
+What a session's subagents pay to carry it, median $ a task session:
+  control: the MCP servers' instructions in reviewers $0.27; MEMORY.md in every subagent $0.23
+  trial: the MCP servers' instructions in reviewers $0.29; MEMORY.md in every subagent $0.35
+  kit: the MCP servers' instructions in reviewers $0.09; MEMORY.md in every subagent $0.01
+  kotland: the MCP servers' instructions in reviewers $0.16; MEMORY.md in every subagent $0.01
+Reviewer launches that read AGENTS.md again, which their instructions already hold: 16 of 109
+
+Reads every launch makes of the same sources, per session (median over sessions with a work round):
+  control: subagents 3; the method 59597 chars, $0.24; the diff 106407 chars; the issue 64243 chars; issue and diff carried $0.73
+  trial: subagents 4; the method 74843 chars, $0.34; the diff 81144 chars; the issue 62217 chars; issue and diff carried $0.52
+  kit: subagents 3; the method 50468 chars, $0.13; the diff 57984 chars; the issue 69326 chars; issue and diff carried $0.24
+  kotland: subagents 4; the method 121001 chars, $0.28; the diff 67069 chars; the issue 86704 chars; issue and diff carried $0.40
+
+Resumes (a message sent to a subagent after it returned), by gap:
+  0-300s, implementer: 3, written 50K tokens, excess $0.24, context med 249K
+  0-300s, reviewers: 7, written 161K tokens, excess $0.77, context med 135K
+  300-3600s, implementer: 4, written 873K tokens, excess $4.19, context med 218K
+  300-3600s, reviewers: 10, written 1448K tokens, excess $6.95, context med 160K
+  3600-infs, implementer: 0, written 0K tokens, excess $0.00, context med 0K
+  3600-infs, reviewers: 0, written 0K tokens, excess $0.00, context med 0K
+  sessions read: 36
+
+Gate runs from go, trial: main session and implementer, each session:
+  364bca35: main 3, implementer 2
+  786918ab: main 4, implementer 7
+  556051b2: main 2, implementer 2
+  29573b73: main 2, implementer 3
+  afdce8b1: main 1, implementer 1
