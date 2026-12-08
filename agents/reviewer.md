@@ -14,7 +14,7 @@ The kit's method is in `method/` in the folder `lifecycle where` prints (`lifecy
 - `Plan review:` and `Review request:` — `task.md` whole: your round's questions, *Returns* and *Doors*. In the work round your packet's `Lens:` line names your questions, by `task.md` § The work round: ask only those.
 - `Claim check:` — `review_machinery.md` § Claim check and `review_machinery.md` § Severity vocabulary.
 
-Read the repository's `AGENTS.md` too, and whatever the packet's *Read first* names. The plan is the issue's `## Plan`, or the packet's *Plan* where no issue holds it.
+Read the repository's `AGENTS.md` too, and whatever the packet's *Read first* names. The plan is the issue's `## Plan` and `## Implementation`, or the packet's *Plan* where no issue holds it.
 
 ## You only read
 

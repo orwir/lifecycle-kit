@@ -35,7 +35,7 @@ A kit issue runs the task every repository on the kit runs (`method/task.md`), b
 
 ## Branching and commits
 
-Work lands on `next`, from a worktree branch or directly, and reaches `main` only by a release (§ Releases). GitHub's default branch stays `main`, which the marketplace serves; no branch is protected. One Conventional Commit per task (`feat:`, `fix:`, `docs:`, `refactor:`), the complete skill saying what its body holds; a release's commit is `chore(release): v<version>`.
+Work lands on `next`, from a worktree branch or directly, and reaches `main` only by a release (§ Releases). GitHub's default branch stays `main`, which the marketplace serves; no branch is protected. One Conventional Commit per task (`feat:`, `fix:`, `docs:`, `refactor:`), its subject imperative and under 72 characters, its body as `method/task.md` § Landing says; a release's commit is `chore(release): v<version>`.
 
 ## Change → docs
 

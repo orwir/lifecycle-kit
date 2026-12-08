@@ -139,10 +139,24 @@ def test_a_plan_opens_with_the_status_board_setup_reads():
         assert "commands to run" not in verification
 
 
+def test_the_plan_keeps_what_lasts_and_implementation_ends_the_issue():
+    """Landing deletes `## Implementation` to the body's end, and the issue keeps `## Plan`:
+    so the working sections sit in the last section, and the plan holds none of them."""
+    for path in TEMPLATES:
+        text = body(path)
+        assert re.findall(r"^## .+", text, re.M)[-1] == "## Implementation", path.name
+        plan, implementation = section(text, "## Plan"), section(text, "## Implementation")
+        for heading in ("### Behaviour", "### Decisions", "### Departures"):
+            assert f"\n{heading}\n" in plan, (path.name, heading)
+        for heading in ("### Simplicity", "### Steps", "### Verification", "### Notes"):
+            assert f"\n{heading}\n" in implementation, (path.name, heading)
+        assert "- [ ]" not in plan and "**Seams:**" not in plan and "Watch:" not in plan
+
+
 def test_both_templates_share_their_plan_hints_and_point_at_the_rule():
-    bug, task = (hint(section(body(p), "### Technical details")) for p in TEMPLATES)
+    bug, task = (hint(section(body(p), "### Steps").split("\n\n", 1)[1]) for p in TEMPLATES)
     assert bug == task
-    for heading in ("### Decisions", "### Departures"):
+    for heading in ("### Decisions", "### Departures", "### Notes"):
         bug, task = (section(body(p), heading) for p in TEMPLATES)
         assert bug == task, heading
     decisions = flat(hint(section(body(BUG), "### Decisions")))

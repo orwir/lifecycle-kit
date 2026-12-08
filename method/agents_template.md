@@ -77,7 +77,7 @@ Beyond `task.md` § The flow's green gate and review, a task is done when these 
 
 1. **It serves the ticket's goal at real scale, not only its named mechanism.** If what the ticket names serves the goal badly with real data — the whole list, the longest locale, the smallest screen — raise it at *Clarify* or take it through the design loop ([design_workflow.md](https://github.com/orwir/lifecycle-kit/blob/main/method/design_workflow.md)); never ship it because it was named.
 2. **It was used the way its user uses it.** A UI change is looked at running, with real data: at the smallest and the largest supported width, in every shipped locale, by keyboard alone, and without scripts where the surface promises to work without them. A CLI, API or library change is called the way its caller calls it. Not having looked is a task not done, not a *Not run* line.
-3. **The docs are in sync** (*Keep documentation in sync with code*): every doc the change touches, a `CHANGELOG.md` entry for any user-visible change, new env vars, commands, config options, labels or workflows documented where an operator looks, and an ADR for a non-obvious decision (a box in the plan) referenced where it surfaces.
+3. **The docs are in sync** (*Keep documentation in sync with code*): every doc the change touches, a `CHANGELOG.md` entry for any user-visible change, new env vars, commands, config options, labels or workflows documented where an operator looks, and an ADR for a non-obvious decision (a box in the plan's `## Implementation`) referenced where it surfaces.
 
 The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfinished work, and its fix is never declined on cost or on the demand not being there yet.
 
@@ -116,7 +116,7 @@ The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfini
   * `docs/architecture/` — the "how": components, data flow, config reference
   * `docs/guides/` — the project's own task-oriented howtos (deploy / publish / package, extend). The lifecycle kit's guides (kickstart, the task, the comprehensive reviews) are not copied here
   * `docs/adr/` — architecture decision records, one per significant choice
-- **A new documentation file is written only where the accepted plan has a box for it, or, outside a tracked task, where the user asks for it.** An ADR for a non-obvious decision is proposed as a box; a file a mapping row names that the project lacks is surfaced (*Change → required doc mapping*). A file a kit flow writes (a review's report) is that flow's.
+- **A new documentation file is written only where the accepted plan's `## Implementation` has a box for it, or, outside a tracked task, where the user asks for it.** An ADR for a non-obvious decision is proposed as a box; a file a mapping row names that the project lacks is surfaced (*Change → required doc mapping*). A file a kit flow writes (a review's report) is that flow's.
 - **Do not recreate `roadmap.md`** or any equivalent tracking file. Tracked work lives on GitHub: the issues, and the project board where `.lifecycle.toml` names one.
 - Cite code as `file.{{EXT}}:123`. Markdown links in docs use **file-relative paths**, which resolve in every renderer: from a doc under `docs/adr/`, `[{{LOGIC_DIR}}/foo.{{EXT}}](../../{{LOGIC_DIR}}/foo.{{EXT}})`, never a workspace-root path, which 404s outside workspace-aware IDE tooling.
 - Avoid `#L123` line anchors in long-lived docs (ADRs especially): keep the file ref, drop the line.

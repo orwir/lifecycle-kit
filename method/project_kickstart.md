@@ -523,7 +523,7 @@ The kit's skills make the moves an assistant is placed to make: **Backlog** when
 
 Two markdown templates, a bug and a task: the kit's `issue_template_bug.md` and `issue_template_task.md`, which it reads where a repository has none, and which a repository copies by hand to `.github/ISSUE_TEMPLATE/` as `bug.md` and `task.md` where it wants them on GitHub's new-issue page. Each holds its own sections.
 
-An issue is captured without a plan: one written at capture is stale by the time the work starts, and was written without the code in front of it. The plan is written when the issue is picked up and stays in the issue, so the task survives the end of any one session, and the work round reads the tree against what the maintainer accepted.
+An issue is captured without a plan: one written at capture is stale by the time the work starts, and was written without the code in front of it. The plan is written when the issue is picked up and stays in the issue, so the task survives the end of any one session, and the work round reads the tree against what the maintainer accepted; its `## Implementation`, the how, leaves the issue when the task lands, and what stays is what was decided and why.
 
 Markdown templates (rather than YAML issue forms) preserve the freeform prose + file-path markers that make issues actually readable. Forms over-constrain technical details.
 

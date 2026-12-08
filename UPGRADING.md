@@ -10,6 +10,10 @@ and frozen records as written whatever files it lists: a step need not repeat it
 step's own exception holds beside it. A task's steps wait under `## Unreleased` at the
 top until a release dates them.
 
+## Unreleased
+
+- in `.github/ISSUE_TEMPLATE/task.md` and `bug.md`, where the repository copied the kit's issue templates, the capture comment and the plan take the kit's new text: `## Plan` keeps Status, Behaviour, Decisions and Departures, and a last `## Implementation`, which the complete skill deletes when the task lands, holds Simplicity, Steps (formerly *Technical details*, with the **Seams:** line), Verification and Notes (the minor `Taken:` lines and the `Watch:` lines); issues already open keep their bodies (`git grep -n "### Technical details" .github/ISSUE_TEMPLATE` lists the copies).
+
 ## [1.0.0] — 2026-12-02
 
 - in `AGENTS.md`, `.github/ISSUE_TEMPLATE/*.md` and any tracked permission settings such as `.claude/settings.json`, each link to the kit's `task_review.md` points at `task.md`, its section by what the link is about (§ Terms becomes § Doors; § Developer rules becomes § The plan, or § Acting on a return for a gap or a follow-up; § Work questions becomes § Simplicity first; § Brief rules becomes § The brief; § Return packet becomes § Returns), each mention of the `handback` skill names the review skill, and a rule that lets `lifecycle check` run goes: `git grep -n "task_review\|handback\|lifecycle check"` lists them

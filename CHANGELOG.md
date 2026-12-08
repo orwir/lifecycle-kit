@@ -4,6 +4,10 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
+## Unreleased
+
+- A task's issue keeps only what lasts: the how moves to a last `## Implementation` that landing deletes, titles stay under 60 characters, a capture holds no proposal, landing writes no comment, and a commit says why in a paragraph (#123)
+
 ## [1.2.0] — 2026-12-08
 
 - A thin Google Antigravity plugin adapter wires `SessionStart` doctor checks, a read-only `lifecycle-reviewer` subagent with a strict PowerShell command guard, and `clarify`/`review`/`release` skill support alongside Claude Code
