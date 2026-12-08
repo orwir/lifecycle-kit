@@ -1,0 +1,163 @@
+Sessions selected 96, logs re-read 96, missing 0.
+Largest gap between the components re-read and sessions.json's cost: $0.0000
+Largest gap between machine minutes re-read and sessions.json's: 0.0 min
+
+== 0. The recorded selection, tried: task sessions started before 2026-12-02 whose log
+   was modified on or after 2026-11-23 (the economy review's § Method), by today's mtime
+kit skills named: n=43, $18.41, $6.66-208.76, 57 min; xhigh n=43 $18.41; max n=0 $0.00
+kit is_task: n=43, $18.41, $6.66-208.76, 57 min; xhigh n=43 $18.41; max n=0 $0.00
+murmur skills named: n=21, $44.51, $11.26-93.20, 105 min; xhigh n=14 $30.53; max n=7 $63.13
+murmur is_task: n=21, $44.51, $11.26-93.20, 105 min; xhigh n=14 $30.53; max n=7 $63.13
+kotland skills named: n=6, $18.86, $13.16-43.48, 51 min; xhigh n=6 $18.86; max n=0 $0.00
+kotland is_task: n=6, $18.86, $13.16-43.48, 51 min; xhigh n=6 $18.86; max n=0 $0.00
+
+== 1. A task session's cost: median, quartiles, range, machine minutes
+set | n | median | quartiles | range | machine min median | 1.x vs set: change, permutation p
+kit base | 33 | $17.92 | $12.73-22.98 | $6.66-47.92 | 57 | -18%, p=0.49
+kit 1.x | 6 | $14.71 | $10.39-44.54 | $10.34-65.58 | 52
+murmur base | 26 | $46.73 | $26.03-67.54 | $11.26-152.78 | 111 | -40%, p=0.05
+murmur base max | 12 | $62.54 | $35.72-76.63 | $25.58-152.78 | 246 | -55%, p=0.01
+murmur base xhigh | 14 | $30.53 | $18.85-51.83 | $11.26-93.20 | 86 | -8%, p=0.79
+murmur base skills | 26 | $46.73 | $26.03-67.54 | $11.26-152.78 | 111 | -40%, p=0.05
+murmur base skills max | 12 | $62.54 | $35.72-76.63 | $25.58-152.78 | 246 | -55%, p=0.01
+murmur base skills xhigh | 14 | $30.53 | $18.85-51.83 | $11.26-93.20 | 86 | -8%, p=0.79
+murmur 1.x | 19 | $28.23 | $19.39-34.31 | $10.44-69.89 | 71
+kotland base | 6 | $18.86 | $14.52-37.73 | $13.16-43.48 | 51 | +23%, p=0.66
+kotland base skills | 6 | $18.86 | $14.52-37.73 | $13.16-43.48 | 51 | +23%, p=0.66
+kotland 1.x | 6 | $23.17 | $17.49-32.48 | $15.86-39.49 | 81
+kit recorded | n=35, $17.33, $6.66-28.36, 44 min
+murmur recorded | n=21, $44.51, $11.26-93.20, 78 min; max n=7 $63.13, xhigh n=14 $30.53
+kotland recorded | n=6, $18.86, $13.16-43.48, 47 min
+
+== 1a. The same from the first skill on (the 'before' phase left out), and machine minutes with each gap capped
+set | median from the first skill | 1.x vs set | machine min: uncapped, gaps capped at 30 min, at 10 min
+kit base | $17.61 | -39%, p=0.13 | 57, 57, 56
+kit 1.x | $10.70 | - | 53, 53, 53
+murmur base | $39.48 | -29%, p=0.07 | 111, 106, 90
+murmur base max | $61.19 | -54%, p=0.01 | 246, 150, 117
+murmur base xhigh | $29.83 | -6%, p=0.86 | 86, 86, 78
+murmur base skills | $39.48 | -29%, p=0.07 | 111, 106, 90
+murmur base skills max | $61.19 | -54%, p=0.01 | 246, 150, 117
+murmur base skills xhigh | $29.83 | -6%, p=0.86 | 86, 86, 78
+murmur 1.x | $27.96 | - | 71, 69, 68
+kotland base | $18.58 | +10%, p=0.80 | 51, 51, 51
+kotland base skills | $18.58 | +10%, p=0.80 | 51, 51, 51
+kotland 1.x | $20.48 | - | 81, 80, 66
+
+== 1c. 1.x task sessions whose 'before' phase or other subagents passed $5
+kit 2026-12-02 ac965783 | $17.22 | before $6.01 | other subagents $1.45 | machine 61 min
+kit 2026-12-03 b2a49179 | $65.58 | before $57.07 | other subagents $43.78 | machine 512 min
+kit 2026-12-03 1de81ca8 | $37.53 | before $2.66 | other subagents $5.30 | machine 191 min
+
+== 1b. Session shape: medians of main calls, base and peak context, main output tokens, maintainer messages
+kit base | calls 106 | base 80K | peak 336K | out 128K | human 4 | effort ['xhigh']
+kit 1.x | calls 91 | base 78K | peak 308K | out 103K | human 6 | effort ['xhigh']
+murmur base | calls 236 | base 93K | peak 627K | out 227K | human 6 | effort ['max', 'xhigh']
+murmur base max | calls 290 | base 92K | peak 746K | out 346K | human 8 | effort ['max']
+murmur base xhigh | calls 194 | base 93K | peak 504K | out 161K | human 4 | effort ['xhigh']
+murmur base skills | calls 236 | base 93K | peak 627K | out 227K | human 6 | effort ['max', 'xhigh']
+murmur base skills max | calls 290 | base 92K | peak 746K | out 346K | human 8 | effort ['max']
+murmur base skills xhigh | calls 194 | base 93K | peak 504K | out 161K | human 4 | effort ['xhigh']
+murmur 1.x | calls 214 | base 79K | peak 366K | out 163K | human 5 | effort ['xhigh']
+kotland base | calls 100 | base 81K | peak 334K | out 141K | human 4 | effort ['xhigh']
+kotland base skills | calls 100 | base 81K | peak 334K | out 141K | human 4 | effort ['xhigh']
+kotland 1.x | calls 172 | base 78K | peak 365K | out 185K | human 8 | effort ['xhigh']
+
+== 2. By phase: share of the set's summed cost; medians over every session (0 where absent) of main $, reviewers $, main calls
+   reviewers by this script's kinds (a file packet a reviewer); largest gap against sessions.json's phase agents $0.0001
+kit base: before 1% (main $0.23, rev $0.00, calls 1); clarify 27% (main $2.68, rev $1.97, calls 31); implement 15% (main $2.16, rev $0.00, calls 26); review 47% (main $2.26, rev $5.82, calls 23); answers 1% (main $0.06, rev $0.00, calls 1); complete 9% (main $0.81, rev $0.00, calls 12); release 0% (main $0.00, rev $0.00, calls 0)
+kit 1.x: before 43% (main $1.44, rev $0.00, calls 17); clarify 18% (main $2.33, rev $2.55, calls 26); implement 15% (main $1.13, rev $0.00, calls 13); review 17% (main $1.04, rev $3.37, calls 12); answers 2% (main $0.05, rev $0.00, calls 1); complete 4% (main $0.83, rev $0.00, calls 12)
+murmur base: before 6% (main $0.79, rev $0.00, calls 8); clarify 23% (main $5.41, rev $4.47, calls 62); implement 37% (main $10.39, rev $0.00, calls 90); review 18% (main $2.18, rev $4.24, calls 17); answers 13% (main $3.12, rev $0.00, calls 22); complete 4% (main $0.00, rev $0.00, calls 0); upgrade 0% (main $0.00, rev $0.00, calls 0)
+murmur base max: before 7% (main $1.15, rev $0.00, calls 10); clarify 22% (main $6.00, rev $6.91, calls 64); implement 40% (main $15.41, rev $0.00, calls 120); review 19% (main $3.67, rev $8.07, calls 18); answers 12% (main $4.71, rev $0.00, calls 26)
+murmur base xhigh: before 5% (main $0.60, rev $0.00, calls 6); clarify 24% (main $5.41, rev $3.55, calls 62); implement 31% (main $8.08, rev $0.00, calls 74); review 16% (main $1.96, rev $3.33, calls 16); answers 14% (main $2.52, rev $0.00, calls 22); complete 9% (main $0.00, rev $0.00, calls 0); upgrade 0% (main $0.00, rev $0.00, calls 0)
+murmur base skills: before 6% (main $0.79, rev $0.00, calls 8); clarify 23% (main $5.41, rev $4.47, calls 62); implement 37% (main $10.39, rev $0.00, calls 90); review 18% (main $2.18, rev $4.24, calls 17); answers 13% (main $3.12, rev $0.00, calls 22); complete 4% (main $0.00, rev $0.00, calls 0); upgrade 0% (main $0.00, rev $0.00, calls 0)
+murmur base skills max: before 7% (main $1.15, rev $0.00, calls 10); clarify 22% (main $6.00, rev $6.91, calls 64); implement 40% (main $15.41, rev $0.00, calls 120); review 19% (main $3.67, rev $8.07, calls 18); answers 12% (main $4.71, rev $0.00, calls 26)
+murmur base skills xhigh: before 5% (main $0.60, rev $0.00, calls 6); clarify 24% (main $5.41, rev $3.55, calls 62); implement 31% (main $8.08, rev $0.00, calls 74); review 16% (main $1.96, rev $3.33, calls 16); answers 14% (main $2.52, rev $0.00, calls 22); complete 9% (main $0.00, rev $0.00, calls 0); upgrade 0% (main $0.00, rev $0.00, calls 0)
+murmur 1.x: before 1% (main $0.34, rev $0.00, calls 1); clarify 29% (main $5.00, rev $4.02, calls 61); implement 31% (main $6.25, rev $0.00, calls 90); review 24% (main $1.36, rev $4.57, calls 23); answers 10% (main $0.35, rev $0.00, calls 1); complete 3% (main $0.91, rev $0.00, calls 14); release 1% (main $0.00, rev $0.00, calls 0)
+kotland base: before 2% (main $0.29, rev $0.00, calls 2); clarify 21% (main $2.45, rev $2.19, calls 22); implement 28% (main $2.95, rev $0.00, calls 37); review 42% (main $3.64, rev $6.19, calls 31); answers 1% (main $0.08, rev $0.00, calls 1); complete 6% (main $0.81, rev $0.00, calls 9)
+kotland base skills: before 2% (main $0.29, rev $0.00, calls 2); clarify 21% (main $2.45, rev $2.19, calls 22); implement 28% (main $2.95, rev $0.00, calls 37); review 42% (main $3.64, rev $6.19, calls 31); answers 1% (main $0.08, rev $0.00, calls 1); complete 6% (main $0.81, rev $0.00, calls 9)
+kotland 1.x: before 5% (main $0.29, rev $0.00, calls 2); clarify 22% (main $3.39, rev $2.39, calls 34); implement 19% (main $4.30, rev $0.00, calls 50); review 34% (main $2.75, rev $6.11, calls 29); answers 3% (main $0.09, rev $0.00, calls 1); complete 8% (main $0.81, rev $0.00, calls 12); release 8% (main $0.00, rev $0.00, calls 0)
+
+   The process (clarify + review + complete, main and agents) against implement + answers, medians $
+kit base: process $13.78, implement + answers $2.32
+kit 1.x: process $9.66, implement + answers $1.16
+murmur base: process $19.91, implement + answers $15.36
+murmur base max: process $24.29, implement + answers $28.23
+murmur base xhigh: process $15.63, implement + answers $9.51
+murmur base skills: process $19.91, implement + answers $15.36
+murmur base skills max: process $24.29, implement + answers $28.23
+murmur base skills xhigh: process $15.63, implement + answers $9.51
+murmur 1.x: process $17.19, implement + answers $7.57
+kotland base: process $16.03, implement + answers $2.98
+kotland base skills: process $16.03, implement + answers $2.98
+kotland 1.x: process $15.92, implement + answers $6.36
+
+== 3. By what is paid for: share of the set's summed cost (median $ a session)
+kit base: main output 13% ($2.56); main cache_write 12% ($2.12); main cache_read 29% ($4.96); reviewers output 18% ($3.45); reviewers cache_write 15% ($2.50); reviewers cache_read 12% ($1.81); other cache_write 1% ($0.00)
+kit 1.x: main output 11% ($2.06); main cache_write 13% ($2.00); main cache_read 21% ($3.92); reviewers output 9% ($2.47); reviewers cache_write 7% ($1.70); reviewers cache_read 6% ($1.33); other output 10% ($0.27); other cache_write 11% ($0.26); other cache_read 12% ($0.20)
+murmur base: main output 10% ($4.54); main cache_write 11% ($4.62); main cache_read 40% ($19.18); reviewers output 7% ($3.01); reviewers cache_write 6% ($2.59); reviewers cache_read 11% ($4.99); other output 5% ($0.00); other cache_write 5% ($0.00); other cache_read 6% ($0.00)
+murmur base max: main output 10% ($6.92); main cache_write 10% ($6.09); main cache_read 37% ($27.93); reviewers output 7% ($4.48); reviewers cache_write 6% ($3.69); reviewers cache_read 12% ($7.25); other output 6% ($0.00); other cache_write 5% ($0.00); other cache_read 7% ($0.00)
+murmur base xhigh: main output 10% ($3.22); main cache_write 12% ($3.58); main cache_read 45% ($12.73); reviewers output 5% ($1.97); reviewers cache_write 6% ($1.90); reviewers cache_read 10% ($3.50); other output 3% ($0.00); other cache_write 4% ($0.00); other cache_read 4% ($0.00)
+murmur base skills: main output 10% ($4.54); main cache_write 11% ($4.62); main cache_read 40% ($19.18); reviewers output 7% ($3.01); reviewers cache_write 6% ($2.59); reviewers cache_read 11% ($4.99); other output 5% ($0.00); other cache_write 5% ($0.00); other cache_read 6% ($0.00)
+murmur base skills max: main output 10% ($6.92); main cache_write 10% ($6.09); main cache_read 37% ($27.93); reviewers output 7% ($4.48); reviewers cache_write 6% ($3.69); reviewers cache_read 12% ($7.25); other output 6% ($0.00); other cache_write 5% ($0.00); other cache_read 7% ($0.00)
+murmur base skills xhigh: main output 10% ($3.22); main cache_write 12% ($3.58); main cache_read 45% ($12.73); reviewers output 5% ($1.97); reviewers cache_write 6% ($1.90); reviewers cache_read 10% ($3.50); other output 3% ($0.00); other cache_write 4% ($0.00); other cache_read 4% ($0.00)
+murmur 1.x: main output 13% ($3.27); main cache_write 16% ($3.91); main cache_read 35% ($9.00); reviewers output 10% ($2.73); reviewers cache_write 10% ($2.68); reviewers cache_read 16% ($5.01)
+kotland base: main output 14% ($2.81); main cache_write 14% ($2.72); main cache_read 34% ($4.39); reviewers output 15% ($3.89); reviewers cache_write 12% ($2.81); reviewers cache_read 8% ($1.78); other output 1% ($0.00); other cache_write 2% ($0.00)
+kotland base skills: main output 14% ($2.81); main cache_write 14% ($2.72); main cache_read 34% ($4.39); reviewers output 15% ($3.89); reviewers cache_write 12% ($2.81); reviewers cache_read 8% ($1.78); other output 1% ($0.00); other cache_write 2% ($0.00)
+kotland 1.x: main output 16% ($3.70); main cache_write 16% ($3.86); main cache_read 34% ($7.29); reviewers output 15% ($3.63); reviewers cache_write 11% ($2.73); reviewers cache_read 8% ($1.76)
+
+== 4. Reviewer launches: a task's mean launches; Required per launch (mean, over the launches whose return gives it)
+   Required: the return's `Required:` line, else its Real bug and Drift rows (older murmur returns); parsed = line + rows / launches
+   A launch econ.py calls other whose agent type is lifecycle:reviewer (its packet in a file) counts by its description, as phase2.py
+set | group | launches a task | pasted, file | Required a launch | parsed (line+rows) | none | median $ a launch | median calls | efforts
+kit base | plan | 1.00 | 0, 0 | 3.76 | 33+0/33 | 2 | $2.00 | 29 | {'xhigh': 33}
+kit base | work:base | 1.06 | 0, 3 | 1.15 | 34+0/35 | 11 | $2.18 | 35 | {'xhigh': 34, 'high': 1}
+kit base | work:model-facing | 1.03 | 0, 2 | 1.71 | 34+0/34 | 10 | $2.12 | 26 | {'xhigh': 34}
+kit base | work:person-facing | 0.73 | 0, 2 | 0.67 | 24+0/24 | 13 | $1.92 | 28 | {'xhigh': 24}
+kit base | other subagents | 0.36 | - | - | - | - | $0.32 | - | -
+kit 1.x | plan | 1.00 | 0, 0 | 4.83 | 6+0/6 | 0 | $2.55 | 48 | {'xhigh': 6}
+kit 1.x | work:base | 1.00 | 0, 0 | 2.17 | 6+0/6 | 0 | $2.00 | 37 | {'xhigh': 6}
+kit 1.x | work:model-facing | 0.67 | 0, 0 | 2.50 | 4+0/4 | 0 | $1.37 | 16 | {'xhigh': 4}
+kit 1.x | other subagents | 2.00 | - | - | - | - | $2.88 | - | -
+murmur base | plan | 0.88 | 0, 0 | 5.17 | 23+0/23 | 0 | $4.95 | 74 | {'max': 12, 'xhigh': 11}
+murmur base | work:base | 1.15 | 0, 0 | 1.83 | 30+0/30 | 6 | $4.24 | 65 | {'max': 14, 'xhigh': 16}
+murmur base | work:person-facing | 0.08 | 0, 0 | 2.50 | 2+0/2 | 1 | $3.33 | 46 | {'xhigh': 2}
+murmur base | other subagents | 1.58 | - | - | - | - | $4.38 | - | -
+murmur base max | plan | 1.00 | 0, 0 | 4.92 | 12+0/12 | 0 | $6.91 | 84 | {'max': 12}
+murmur base max | work:base | 1.17 | 0, 0 | 2.29 | 14+0/14 | 2 | $7.63 | 91 | {'max': 14}
+murmur base max | other subagents | 2.25 | - | - | - | - | $4.38 | - | -
+murmur base xhigh | plan | 0.79 | 0, 0 | 5.45 | 11+0/11 | 0 | $3.70 | 63 | {'xhigh': 11}
+murmur base xhigh | work:base | 1.14 | 0, 0 | 1.44 | 16+0/16 | 4 | $3.33 | 62 | {'xhigh': 16}
+murmur base xhigh | work:person-facing | 0.14 | 0, 0 | 2.50 | 2+0/2 | 1 | $3.33 | 46 | {'xhigh': 2}
+murmur base xhigh | other subagents | 1.00 | - | - | - | - | $4.42 | - | -
+murmur base skills | plan | 0.88 | 0, 0 | 5.17 | 23+0/23 | 0 | $4.95 | 74 | {'max': 12, 'xhigh': 11}
+murmur base skills | work:base | 1.15 | 0, 0 | 1.83 | 30+0/30 | 6 | $4.24 | 65 | {'max': 14, 'xhigh': 16}
+murmur base skills | work:person-facing | 0.08 | 0, 0 | 2.50 | 2+0/2 | 1 | $3.33 | 46 | {'xhigh': 2}
+murmur base skills | other subagents | 1.58 | - | - | - | - | $4.38 | - | -
+murmur base skills max | plan | 1.00 | 0, 0 | 4.92 | 12+0/12 | 0 | $6.91 | 84 | {'max': 12}
+murmur base skills max | work:base | 1.17 | 0, 0 | 2.29 | 14+0/14 | 2 | $7.63 | 91 | {'max': 14}
+murmur base skills max | other subagents | 2.25 | - | - | - | - | $4.38 | - | -
+murmur base skills xhigh | plan | 0.79 | 0, 0 | 5.45 | 11+0/11 | 0 | $3.70 | 63 | {'xhigh': 11}
+murmur base skills xhigh | work:base | 1.14 | 0, 0 | 1.44 | 16+0/16 | 4 | $3.33 | 62 | {'xhigh': 16}
+murmur base skills xhigh | work:person-facing | 0.14 | 0, 0 | 2.50 | 2+0/2 | 1 | $3.33 | 46 | {'xhigh': 2}
+murmur base skills xhigh | other subagents | 1.00 | - | - | - | - | $4.42 | - | -
+murmur 1.x | plan | 1.00 | 0, 0 | 3.95 | 19+0/19 | 1 | $4.08 | 69 | {'xhigh': 19}
+murmur 1.x | work:base | 1.00 | 0, 1 | 2.37 | 19+0/19 | 1 | $3.71 | 73 | {'xhigh': 19}
+murmur 1.x | work:model-facing | 0.53 | 0, 0 | 1.60 | 10+0/10 | 3 | $3.21 | 63 | {'xhigh': 10}
+murmur 1.x | work:person-facing | 0.42 | 0, 0 | 0.88 | 8+0/8 | 3 | $1.72 | 38 | {'xhigh': 8}
+murmur 1.x | other subagents | 0.00 | - | - | - | - | $0.00 | - | -
+kotland base | plan | 1.00 | 0, 0 | 3.67 | 6+0/6 | 0 | $2.19 | 27 | {'xhigh': 6}
+kotland base | work:base | 1.00 | 0, 0 | 1.33 | 6+0/6 | 1 | $2.30 | 32 | {'xhigh': 6}
+kotland base | work:model-facing | 0.83 | 0, 0 | 1.40 | 5+0/5 | 1 | $1.68 | 21 | {'xhigh': 5}
+kotland base | work:person-facing | 1.00 | 0, 0 | 1.17 | 6+0/6 | 3 | $2.36 | 32 | {'xhigh': 6}
+kotland base | other subagents | 0.67 | - | - | - | - | $0.82 | - | -
+kotland base skills | plan | 1.00 | 0, 0 | 3.67 | 6+0/6 | 0 | $2.19 | 27 | {'xhigh': 6}
+kotland base skills | work:base | 1.00 | 0, 0 | 1.33 | 6+0/6 | 1 | $2.30 | 32 | {'xhigh': 6}
+kotland base skills | work:model-facing | 0.83 | 0, 0 | 1.40 | 5+0/5 | 1 | $1.68 | 21 | {'xhigh': 5}
+kotland base skills | work:person-facing | 1.00 | 0, 0 | 1.17 | 6+0/6 | 3 | $2.36 | 32 | {'xhigh': 6}
+kotland base skills | other subagents | 0.67 | - | - | - | - | $0.82 | - | -
+kotland 1.x | plan | 1.00 | 0, 0 | 4.50 | 6+0/6 | 0 | $2.39 | 34 | {'xhigh': 6}
+kotland 1.x | work:base | 1.00 | 0, 1 | 2.17 | 6+0/6 | 1 | $2.57 | 32 | {'xhigh': 6}
+kotland 1.x | work:model-facing | 0.83 | 0, 1 | 1.20 | 5+0/5 | 2 | $1.62 | 27 | {'xhigh': 5}
+kotland 1.x | work:person-facing | 1.00 | 0, 1 | 1.33 | 6+0/6 | 1 | $1.77 | 30 | {'xhigh': 6}
+kotland 1.x | other subagents | 0.67 | - | - | - | - | $0.24 | - | -

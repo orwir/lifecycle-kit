@@ -1,0 +1,20 @@
+== The text read on every task, by repository (characters, CRLF as one; bytes)
+
+murmur: recorded 32,179 -> 10,097 (#1139: AGENTS.md 8,512, rules 1,436, /design 149)
+  before: df6c2198, read by #1139: 32176 chars, 32268 bytes | .claude/rules/comments.md 2546, .claude/rules/docs.md 2776, .claude/rules/multilingual.md 1436, AGENTS.md 25117, .claude/commands/design-close.md 155 (fm), .claude/commands/design.md 146 (fm)
+  the move: 0e2108d1, #1139 landed: 10070 chars, 10096 bytes | .claude/rules/multilingual.md 1436, AGENTS.md 8488, .claude/commands/design.md 146 (fm)
+  now: origin/main: 10070 chars, 10096 bytes | .claude/rules/multilingual.md 1436, AGENTS.md 8488, .claude/commands/design.md 146 (fm)
+
+kotland: recorded 17,762 -> 7,925 (#30: AGENTS.md 7,595, the card skill 330)
+  before: 7cb5adc^: 17762 chars, 17892 bytes | AGENTS.md 17432, .claude/skills/card/SKILL.md 330 (fm)
+  the move: 7cb5adc, #30 landed: 7925 chars, 8011 bytes | AGENTS.md 7595, .claude/skills/card/SKILL.md 330 (fm)
+  now: origin/main: 8547 chars, 8636 bytes | AGENTS.md 8217, .claude/skills/card/SKILL.md 330 (fm)
+
+== The kit: what a task reads every time (bytes, as §3; characters beside)
+   §3 recorded at c7fce05: task_review.md 44.8K, four skills 41.5K, reviewer 5.1K, AGENTS.md 10.5K
+  baseline: c7fce05 (economy review §3): method 44.8K, skills 41.5K, reviewer 5.1K, AGENTS.md 10.5K; total 101.9K bytes, 101.5K chars; all of method/ 414K
+    one read each: developer method+AGENTS.md 55.3K, a reviewer method+reviewer 49.9K
+  1.0.0: v1.0.0: method 15.2K, skills 9.5K, reviewer 2.7K, AGENTS.md 9.3K; total 36.7K bytes, 36.6K chars; all of method/ 363K
+    one read each: developer method+AGENTS.md 24.5K, a reviewer method+reviewer 18.0K
+  now: v1.2.0: method 15.9K, skills 11.2K, reviewer 2.7K, AGENTS.md 10.3K; total 40.1K bytes, 40.0K chars; all of method/ 363K
+    one read each: developer method+AGENTS.md 26.2K, a reviewer method+reviewer 18.6K

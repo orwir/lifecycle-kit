@@ -1,0 +1,189 @@
+== 1. #123's measure: whole-body issue writes and reads a task session (1.x task sessions)
+repo | n | writes/session med (max) | routes | body chars written med | out tok of the writing call med | reads/session med (max) | redirected reads | body chars read med (max) | creates/session
+kit | 6 | 6.5 (9) | {'heredoc patch': 23, 'script': 7, 'heredoc text': 4, 'Write': 1} | 1098 | 833 | 8.5 (12) | 25 | 3837 (19926) | 0.0
+  kit: reads into context piped through a filter 23; reads of >=4000 chars 22, /session 3.7, their chars med 6845; text-heredoc chars med 8110
+murmur | 19 | 7 (11) | {'script': 44, 'heredoc patch': 82, 'heredoc text': 2, 'Edit': 7} | 809 | 735 | 6 (20) | 103 | 1615 (20089) | 0
+  murmur: reads into context piped through a filter 53; reads of >=4000 chars 35, /session 1.8, their chars med 8091; text-heredoc chars med 6049
+kotland | 6 | 8.0 (16) | {'script': 12, 'heredoc patch': 34, 'Write': 1} | 1170 | 876 | 7.0 (11) | 42 | 2188 (18924) | 0.5
+  kotland: reads into context piped through a filter 19; reads of >=4000 chars 11, /session 1.8, their chars med 6585; text-heredoc chars med 0
+all | 31 | 7 (16) | {'heredoc patch': 139, 'script': 63, 'heredoc text': 6, 'Write': 2, 'Edit': 7} | 942 | 809 | 7 (20) | 170 | 1834 (20089) | 0
+  all: reads into context piped through a filter 95; reads of >=4000 chars 68, /session 2.2, their chars med 7139; text-heredoc chars med 7664
+
+What they cost a session (median; carried = chars/4 tokens written once to the 1-hour cache, then read by every later call until compaction or the end):
+repo | write output $ (all output tokens of the writing calls) | writes carried $ | reads carried $ | sum $ | sum as share of session cost (med) | later calls a read is carried med
+kit | 0.12 | 0.03 | 0.13 | 0.36 | 2.3% | 45
+murmur | 0.14 | 0.02 | 0.13 | 0.34 | 1.1% | 61
+kotland | 0.21 | 0.02 | 0.15 | 0.38 | 1.9% | 81
+all | 0.14 | 0.02 | 0.13 | 0.35 | 1.5% | 61
+
+Calls holding a body read or write, and the cache read of the call after each (the context read again because of it):
+kit | calls med 14 | next-call reads $ med 0.50 | as share of session med 3.7%
+murmur | calls med 14 | next-call reads $ med 0.54 | as share of session med 2.2%
+kotland | calls med 14 | next-call reads $ med 0.62 | as share of session med 2.9%
+all | calls med 14 | next-call reads $ med 0.56 | as share of session med 2.3%
+
+== 2. The main session's context (1.x task sessions, medians)
+repo | n | base ctx | peak ctx | mean ctx | calls | main $ | cache reads $ | reads share of main | reads share of session | output share of main | 1h writes share of main | sessions compacted | compactions | preTokens range
+kit | 6 | 78321 | 307759 | 206779 | 91 | 7.88 | 3.92 | 45% | 22% | 27% | 27% | 2 | 3 | 366677-369734 | triggers {'auto': 3}
+murmur | 19 | 79317 | 365832 | 220474 | 214 | 16.11 | 9.00 | 56% | 34% | 20% | 24% | 13 | 23 | 363941-369936 | triggers {'auto': 23}
+kotland | 6 | 77752 | 364514 | 221721 | 172 | 14.85 | 7.29 | 52% | 31% | 25% | 24% | 4 | 5 | 366792-369864 | triggers {'auto': 5}
+all | 31 | 79241 | 364982 | 214589 | 185 | 15.03 | 7.74 | 53% | 33% | 21% | 24% | 19 | 31 | 363941-369936 | triggers {'auto': 31}
+
+By phase (medians over sessions that had the phase): main calls, mean context, cache reads $
+repo | phase | sessions | calls med | mean ctx med | cache reads $ med
+kit | before | 6 | 17 | 110502 | 0.46
+kit | clarify | 6 | 26 | 189993 | 0.84
+kit | implement | 6 | 13 | 234374 | 0.64
+kit | review | 6 | 12 | 255390 | 0.59
+kit | answers | 4 | 1 | 240565 | 0.06
+kit | complete | 6 | 12 | 250323 | 0.60
+murmur | before | 19 | 1 | 81720 | 0.01
+murmur | clarify | 19 | 61 | 179729 | 2.16
+murmur | implement | 19 | 90 | 234821 | 4.33
+murmur | review | 19 | 23 | 261957 | 0.89
+murmur | answers | 16 | 4 | 206052 | 0.17
+murmur | complete | 19 | 14 | 235748 | 0.69
+kotland | before | 6 | 2 | 79218 | 0.03
+kotland | clarify | 6 | 34 | 164791 | 1.11
+kotland | implement | 6 | 50 | 234405 | 2.27
+kotland | review | 6 | 29 | 241982 | 1.49
+kotland | answers | 5 | 1 | 241465 | 0.06
+kotland | complete | 6 | 12 | 265515 | 0.62
+all | before | 31 | 1 | 81372 | 0.01
+all | clarify | 31 | 46 | 178321 | 1.54
+all | implement | 31 | 56 | 234821 | 3.29
+all | review | 31 | 19 | 257657 | 0.89
+all | answers | 25 | 1 | 223489 | 0.06
+all | complete | 31 | 14 | 245690 | 0.68
+
+Tool output carried in the main context, by source (sum over sessions; carried $ as above):
+repo | source | chars med/session | carried $ med/session
+kit | shell reads | 120203 | 0.65
+kit | Read | 75319 | 0.33
+kit | gh issue view | 35134 | 0.13
+kit | other shell | 12604 | 0.07
+kit | git diff/show/log | 11679 | 0.05
+kit | gate/test runs | 1082 | 0.00
+murmur | shell reads | 293877 | 1.69
+murmur | Read | 103926 | 0.57
+murmur | gh issue view | 20992 | 0.14
+murmur | git diff/show/log | 17162 | 0.11
+murmur | gate/test runs | 13496 | 0.07
+murmur | other shell | 4441 | 0.03
+kotland | shell reads | 124357 | 0.73
+kotland | other tools | 122114 | 0.68
+kotland | Read | 81054 | 0.47
+kotland | browser | 33816 | 0.12
+kotland | gh issue view | 26164 | 0.15
+kotland | Grep/Glob | 15224 | 0.11
+all | shell reads | 174035 | 0.99
+all | Read | 88190 | 0.46
+all | gh issue view | 25224 | 0.14
+all | other tools | 9537 | 0.04
+all | git diff/show/log | 15159 | 0.08
+all | other shell | 4840 | 0.03
+
+The app's plan pane (mcp__ccd_turn__*): calls that held only it, and the reads of the call each one adds:
+kit | pane-only calls med 6 | the next call's cache read $ med 0.27
+murmur | pane-only calls med 4 | the next call's cache read $ med 0.19
+kotland | pane-only calls med 6 | the next call's cache read $ med 0.31
+all | pane-only calls med 4 | the next call's cache read $ med 0.20
+
+== 3. Cache paid twice
+Main session: calls after an idle gap (not after a compaction), by gap; a rewrite is a call writing >50% of its context
+repo | gap | calls | rewrites | rewrite tokens med | excess $ total (write - what a read would cost) | excess $ med/session | sessions with one
+kit | <=5m | 740 | 0 | 0 | 0.00 | 0.00 | 0
+kit | 5-60m | 23 | 0 | 0 | 0.00 | 0.00 | 0
+kit | >60m | 1 | 1 | 311109 | 2.43 | 0.00 | 1
+murmur | <=5m | 4473 | 0 | 0 | 0.00 | 0.00 | 0
+murmur | 5-60m | 57 | 0 | 0 | 0.00 | 0.00 | 0
+murmur | >60m | 2 | 2 | 232385 | 3.63 | 0.00 | 2
+kotland | <=5m | 1126 | 0 | 0 | 0.00 | 0.00 | 0
+kotland | 5-60m | 20 | 0 | 0 | 0.00 | 0.00 | 0
+kotland | >60m | 1 | 1 | 178661 | 1.39 | 0.00 | 1
+all | <=5m | 6339 | 0 | 0 | 0.00 | 0.00 | 0
+all | 5-60m | 100 | 0 | 0 | 0.00 | 0.00 | 0
+all | >60m | 4 | 4 | 232385 | 7.45 | 0.00 | 4
+
+Cache lifetime written, main session and subagents (tokens):
+kit | main 1h 2471319 5m 0 | subagents 1h 0 5m 5554677
+murmur | main 1h 11459767 5m 0 | subagents 1h 0 5m 11339311
+kotland | main 1h 2823927 5m 216185 | subagents 1h 0 5m 3438224
+all | main 1h 16755013 5m 216185 | subagents 1h 0 5m 20332212
+
+Reviewers' second passes: the first call after the resume
+repo | second passes | gap med s (range) | past 5 min | rewrite tokens med | excess $ each med | excess $ total | second pass cost $ med
+  kit: required in second returns [2, 1, 0]
+kit | 3 | 103 (83-174) | 0 | 16968 | 0.08 | 0.20 | 0.32
+  murmur: required in second returns [0, 0, 0, 1, 0]
+murmur | 5 | 403 (290-811) | 4 | 187406 | 0.90 | 3.23 | 1.17
+  kotland: required in second returns [0, 0, 0, 0]
+kotland | 4 | 382 (272-617) | 2 | 54261 | 0.26 | 1.18 | 0.60
+  all: required in second returns [2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+all | 12 | 342 (83-811) | 6 | 23028 | 0.11 | 4.61 | 0.60
+
+== 4. Reviewer launches by kind (1.x task sessions)
+repo | kind | launches | /session | cost $ med | cost $ mean | calls med | base ctx med | Required/launch (n with a line) | none | effort | agent type
+kit | other | 12 | 2.00 | 2.88 | 4.21 | 24 | 55350 | 0.00 (0) | 0 | {'xhigh': 10, 'medium': 2} | {'general-purpose': 12}
+kit | plan | 6 | 1.00 | 2.55 | 2.38 | 48 | 14691 | 4.83 (6) | 0 | {'xhigh': 6} | {'lifecycle:reviewer': 6}
+kit | work:base | 6 | 1.00 | 2.00 | 2.22 | 37 | 14782 | 2.17 (6) | 0 | {'xhigh': 6} | {'lifecycle:reviewer': 6}
+kit | work:model-facing | 4 | 0.67 | 1.37 | 1.43 | 16 | 14544 | 2.50 (4) | 0 | {'xhigh': 4} | {'lifecycle:reviewer': 4}
+murmur | plan | 19 | 1.00 | 4.08 | 4.18 | 69 | 21178 | 3.95 (19) | 1 | {'xhigh': 19} | {'lifecycle:reviewer': 19}
+murmur | work:base | 18 | 0.95 | 3.68 | 3.81 | 72 | 21756 | 2.28 (18) | 1 | {'xhigh': 18} | {'lifecycle:reviewer': 18}
+murmur | work:base(file) | 1 | 0.05 | 8.85 | 8.85 | 118 | 19745 | 4.00 (1) | 0 | {'xhigh': 1} | {'lifecycle:reviewer': 1}
+murmur | work:model-facing | 10 | 0.53 | 3.21 | 3.28 | 63 | 21278 | 1.60 (10) | 3 | {'xhigh': 10} | {'lifecycle:reviewer': 10}
+murmur | work:person-facing | 8 | 0.42 | 1.72 | 2.01 | 38 | 21204 | 0.88 (8) | 3 | {'xhigh': 8} | {'lifecycle:reviewer': 8}
+kotland | other | 4 | 0.67 | 0.24 | 0.24 | 2 | 4626 | 0.00 (0) | 0 | {'medium': 4} | {'web-fetch': 4}
+kotland | plan | 6 | 1.00 | 2.39 | 2.36 | 34 | 14274 | 4.50 (6) | 0 | {'xhigh': 6} | {'lifecycle:reviewer': 6}
+kotland | work:base | 5 | 0.83 | 2.47 | 2.55 | 31 | 14796 | 2.00 (5) | 1 | {'xhigh': 5} | {'lifecycle:reviewer': 5}
+kotland | work:base(file) | 1 | 0.17 | 2.66 | 2.66 | 56 | 13945 | 3.00 (1) | 0 | {'xhigh': 1} | {'lifecycle:reviewer': 1}
+kotland | work:model-facing | 4 | 0.67 | 1.84 | 1.78 | 26 | 14285 | 0.75 (4) | 2 | {'xhigh': 4} | {'lifecycle:reviewer': 4}
+kotland | work:model-facing(file) | 1 | 0.17 | 1.50 | 1.50 | 27 | 13948 | 3.00 (1) | 0 | {'xhigh': 1} | {'lifecycle:reviewer': 1}
+kotland | work:person-facing | 5 | 0.83 | 1.77 | 1.90 | 29 | 14751 | 1.20 (5) | 1 | {'xhigh': 5} | {'lifecycle:reviewer': 5}
+kotland | work:person-facing(file) | 1 | 0.17 | 2.57 | 2.57 | 54 | 13948 | 2.00 (1) | 0 | {'xhigh': 1} | {'lifecycle:reviewer': 1}
+all | other | 16 | 0.52 | 2.25 | 3.22 | 20 | 53914 | 0.00 (0) | 0 | {'xhigh': 10, 'medium': 6} | {'general-purpose': 12, 'web-fetch': 4}
+all | plan | 31 | 1.00 | 2.95 | 3.48 | 51 | 20846 | 4.23 (31) | 1 | {'xhigh': 31} | {'lifecycle:reviewer': 31}
+all | work:base | 29 | 0.94 | 2.85 | 3.26 | 49 | 21115 | 2.21 (29) | 2 | {'xhigh': 29} | {'lifecycle:reviewer': 29}
+all | work:base(file) | 2 | 0.06 | 5.76 | 5.76 | 87 | 16845 | 3.50 (2) | 0 | {'xhigh': 2} | {'lifecycle:reviewer': 2}
+all | work:model-facing | 18 | 0.58 | 2.13 | 2.54 | 34 | 20780 | 1.61 (18) | 5 | {'xhigh': 18} | {'lifecycle:reviewer': 18}
+all | work:model-facing(file) | 1 | 0.03 | 1.50 | 1.50 | 27 | 13948 | 3.00 (1) | 0 | {'xhigh': 1} | {'lifecycle:reviewer': 1}
+all | work:person-facing | 13 | 0.42 | 1.77 | 1.97 | 30 | 20587 | 1.00 (13) | 4 | {'xhigh': 13} | {'lifecycle:reviewer': 13}
+all | work:person-facing(file) | 1 | 0.03 | 2.57 | 2.57 | 54 | 13948 | 2.00 (1) | 0 | {'xhigh': 1} | {'lifecycle:reviewer': 1}
+
+Reviewer output vs reads in a reviewer's cost (all reviewer kinds, sums):
+kit | in 0%, out 43%, read 27%, w1h 0%, w5m 31%
+murmur | in 0%, out 27%, read 46%, w1h 0%, w5m 28%
+kotland | in 0%, out 44%, read 23%, w1h 0%, w5m 33%
+
+Fallback launches (a reviewer packet in a non-reviewer agent):
+repo | session | kind | agent type | lifecycle:reviewer launches tried in the session | of them errored
+none
+
+What econ.py's rows miss on 1.x (sessions.json against this script):
+sessions with any Required count in sessions.json: 31 of 31
+reviewer launches returning by SubagentHandback: 95 of 95
+kit: reviewer launches econ.py counts as other (packet in a file): 0, $0.00
+murmur: reviewer launches econ.py counts as other (packet in a file): 1, $8.85
+kotland: reviewer launches econ.py counts as other (packet in a file): 3, $6.73
+
+== 5. Other subagents (kind other)
+repo | agent type | what (by its description) | launches | cost $ sum | cost $ mean
+kit | general-purpose | another repository's history or logs studied | 5 | 33.36 | 6.67
+kit | general-purpose | repeat tests searched | 2 | 5.30 | 2.65
+kit | general-purpose | review records counted | 5 | 11.87 | 2.37
+kotland | web-fetch | a doc page fetched | 4 | 0.94 | 0.24
+kit: sessions with an other subagent 3 of 6
+murmur: sessions with an other subagent 0 of 19
+kotland: sessions with an other subagent 3 of 6
+
+== 6. Effort on 1.x task sessions
+kit | main session effort {('xhigh',): 6}
+murmur | main session effort {('xhigh',): 19}
+kotland | main session effort {('xhigh',): 6}
+
+== 7. Where a 1.x task's cost goes (medians of per-session shares)
+repo | main cache reads | main output | main cache writes | main input | reviewers | other agents | median session $
+kit | 22% | 15% | 14% | 0% | 39% | 4% | 14.71
+murmur | 34% | 13% | 14% | 0% | 38% | 0% | 28.23
+kotland | 31% | 16% | 15% | 0% | 36% | 0% | 23.17
+all | 33% | 13% | 14% | 0% | 38% | 0% | 24.82
