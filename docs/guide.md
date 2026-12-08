@@ -54,7 +54,7 @@ Agent instructions. Commit nothing: the maintainer reads the diff and gives the 
 
 `lifecycle doctor` runs at every session start through the plugin, and at the clarify skill's first step. A release reaches every repository at once: the Claude plugin by the marketplace's `autoUpdate` that step 3 turns on, Antigravity by re-running `agy plugin install https://github.com/orwir/lifecycle-kit` or `git -C ~/.gemini/config/plugins/lifecycle pull --ff-only` (Antigravity auto-updates only Marketplace plugins), and a clone by the pull step 2 writes into the maintainer's global agent instructions, run before a task. Nothing checks the kit's remote for you, so an unpulled clone or GitHub install stays on its release. A release that breaks what a repository holds, such as a settings key, a command or a path its files name, or fixes a recipe it copied from `project_kickstart.md`, carries a step in the kit's `UPGRADING.md`, which the repository's own task makes, and is major: a patch or a minor release asks nothing.
 
-Where a clone has linked worktrees, a task that lands from one moves the integration branch on `origin` past the primary checkout's: a session opened there would read an older `AGENTS.md`, and a worktree whose hooks point there would run older hooks. The complete skill fast-forwards it after each landing, and `doctor` notes one left behind by any other push, which the clarify skill then fast-forwards.
+Where a clone has linked worktrees, a task that lands from one moves the integration branch on `origin` past the primary checkout's: a session opened there would read an older `AGENTS.md`, and a worktree whose hooks point there would run older hooks. The complete skill fast-forwards it after each landing, and `doctor` notes one left behind by any other push, which the clarify skill then fast-forwards. A clone with no remote lands a task by `lifecycle land`, which moves the integration branch where it is checked out, so no checkout falls behind it.
 
 The commands behind it, each with its `--help`:
 
@@ -64,8 +64,9 @@ The commands behind it, each with its `--help`:
 - `lifecycle lenses` names the reviewers a task's diff calls.
 - `lifecycle ci` waits on the CI a push started, or a pull request's checks, and says how it ended.
 - `lifecycle merge` squash-merges a feature branch's pull request for the complete skill, and deletes its branch wherever nothing on it is lost, a linked worktree's branch staying with its worktree.
+- `lifecycle land` lands a task in a clone with no remote for the complete skill: it fast-forwards the integration branch to HEAD where it is checked out, and changes nothing where the branch holds a commit HEAD lacks, saying to rebase.
 - `lifecycle release <commit>` dispatches the release workflow on a reviewed commit and watches the run.
-- `lifecycle tidy` fast-forwards the primary checkout's integration branch to `origin`'s, and lists the landed worktrees and branches, saying why it keeps each other one; `--remove` removes them, their git-ignored files with them, on the maintainer's word. Tidy keeps a squash-merged worktree for good, its commits being off the integration branch: it goes by `git worktree remove` and `git branch -D`, on the maintainer's word.
+- `lifecycle tidy` fast-forwards the primary checkout's integration branch to `origin`'s, and lists the landed worktrees and branches, judged against `origin`'s integration branch or, in a clone with none, the local one, saying why it keeps each other one; `--remove` removes them, their git-ignored files with them, on the maintainer's word. Tidy keeps a squash-merged worktree for good, its commits being off the integration branch: it goes by `git worktree remove` and `git branch -D`, on the maintainer's word.
 
 A gap a task finds in one of the kit's guides is filed on the kit by `task.md` § Acting on a return, and the kit's own task changes the guide. A vulnerability in the kit is reported privately instead, by the kit's [security policy](../.github/SECURITY.md), never in a public issue.
 
@@ -104,7 +105,7 @@ Any other key is an error, so a typo fails loudly.
 | Layer | Holds | Run by |
 |---|---|---|
 | `method/` | the guides: kickstart, the task, the review kinds, the templates | anyone who reads |
-| `tools/lifecycle/` | the `lifecycle` command: settings, doctor, board, base, lenses, ci, merge, release, tidy, hooks | any agent, a git hook, CI, a person |
+| `tools/lifecycle/` | the `lifecycle` command: settings, doctor, board, base, lenses, ci, merge, land, release, tidy, hooks | any agent, a git hook, CI, a person |
 | `skills/`, `agents/` | clarify, review, complete, release; the read-only reviewer, which also runs a comprehensive review's claim check | any agent that loads Agent Skills |
 | `.claude-plugin/`, `hooks/`, `bin/` | the Claude Code adapter: marketplace, plugin manifest, hook wiring, the command on PATH | Claude Code |
 | `.antigravity-plugin/`, `hooks.json`, `hooks-reviewer.json`, `agents.json`, `antigravity/agents/`, `bin/` | the Antigravity adapter: plugin manifest, `SessionStart` and per-agent reviewer hooks, `lifecycle-reviewer`, the command on PATH | Antigravity |

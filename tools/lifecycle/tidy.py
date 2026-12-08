@@ -16,6 +16,10 @@ held: it goes on its HEAD's own reflog, read from the clone, which also holds an
 made on that HEAD and left behind. The branch it held is then checked out nowhere, so the
 branches no checkout holds take the branch test too, whatever left them; a branch nothing
 was made on goes once its head has landed, as no session works on it.
+
+A clone with no ``origin/<integration>``, as one with no remote, has nothing to follow, and
+the work is judged landed against its local integration branch, which ``lifecycle land``
+moves in the checkout that holds it.
 """
 
 from __future__ import annotations
@@ -45,7 +49,7 @@ UNDER_WAY = (
 #: Where a rebase names the branch it rewrites, and a bisect the one it started on.
 REBASING = ("rebase-merge/head-name", "rebase-apply/head-name")
 BISECTING = "BISECT_START"
-AWAY = "reset away, not pushed, or squash-merged"
+AWAY = "reset away, not landed, or squash-merged"
 
 
 class TidyError(Exception):
@@ -202,6 +206,14 @@ def _upstream(integration: str) -> str:
     return f"refs/remotes/origin/{integration}"
 
 
+def _landing(root: Path, integration: str) -> str | None:
+    """The ref tasks land on: ``origin``'s integration branch, else the local one."""
+    for ref in (_upstream(integration), f"refs/heads/{integration}"):
+        if _git(root, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}") is not None:
+            return ref
+    return None
+
+
 def _count(root: Path, revisions: str) -> int:
     counted = _git(root, "rev-list", "--count", revisions)
     return int(counted) if counted and counted.isdigit() else 0
@@ -247,6 +259,11 @@ def fast_forward(root: Path, integration: str) -> tuple[bool, str]:
     if where.path is None:
         return True, "primary checkout: none found, this is not a git checkout"
     at = f"primary checkout {where.path.as_posix()}"
+    if where.state == "no-origin" and _tip(root, integration) is not None:
+        return True, (
+            f"{at}: no {upstream} in this clone, nothing to follow: what landed is judged "
+            f"against the local {integration}"
+        )
     left = {
         "bare": "a bare repository, nothing to fast-forward",
         "no-origin": f"no {upstream} in this clone to follow, nothing fast-forwarded",
@@ -304,7 +321,7 @@ def _on(root: Path, commit: str, upstream: str) -> bool:
 def _off(root: Path, made: list[str], head: str | None, integration: str, off: str) -> str | None:
     """Why the work ``made`` up to ``head`` is not all on the integration branch, or None;
     ``off`` is the reason where ``head`` is not on it."""
-    upstream = _upstream(integration)
+    upstream = _landing(root, integration) or _upstream(integration)
     if any(not _on(root, commit, upstream) for commit in made):
         return f"a commit of its own not on {integration} ({AWAY})"
     if not head or _run(root, "merge-base", "--is-ancestor", head, upstream).returncode != 0:
@@ -324,7 +341,7 @@ def _unlanded(root: Path, tree: Worktree, integration: str) -> str | None:
     if not made:
         return "no commit of its own (a fresh session's)"
     tip = _tip(root, tree.branch)
-    off = f"its HEAD not on {integration} (not pushed, or squash-merged)"
+    off = f"its HEAD not on {integration} (not landed, or squash-merged)"
     return _off(root, made, tip, integration, off)
 
 
@@ -506,7 +523,7 @@ def tidy(root: Path, integration: str, remove: bool = False) -> Report:
     ok, line = fast_forward(root, integration)
     lines = [line]
     refused = not ok
-    if lag(root, integration).state in ("none", "no-origin"):
+    if lag(root, integration).state == "none" or _landing(root, integration) is None:
         return Report(tuple(lines), refused)
     # The branches first, then the checkouts, both before anything goes: a branch made
     # since is never judged, and one checked out since is held.

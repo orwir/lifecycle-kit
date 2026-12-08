@@ -66,21 +66,26 @@ def test_the_agents_template_gives_no_floor_number_and_no_mirror_as_every_reposi
 
 def test_the_landing_gate_names_the_commands_the_complete_skill_lands_with():
     """A repository keys its guards on the gate's commands, so one the complete skill no
-    longer runs, or a spelling of the kit's command left out, lets a landing through
-    unasked."""
+    longer runs, one it lands with that the gate leaves out, or a spelling of the kit's
+    command left out, lets a landing through unasked."""
     phase = next(line for line in read(AGENTS).splitlines() if line.startswith("- Never commit"))
     gate = phase.split("the commands a landing runs", 1)[1].split(", and catches", 1)[0]
     commands = re.findall(r"`([^`]+)`", gate)
     land = read(SKILLS / "complete" / "SKILL.md")
     assert commands and [command for command in commands if f"`{command}" not in land] == []
+    # Step 3's own commands of the kit, but the CI read, which lands nothing.
+    step = land.split("3. **Land", 1)[1].split("4. **Close", 1)[0]
+    landing = set(re.findall(r"`(lifecycle [a-z]+)", step)) - {"lifecycle ci"}
+    assert landing and landing <= set(commands)
     assert "gh pr merge" not in read(AGENTS)
     # gh's exit code misread a merge from a linked worktree (#69): only `lifecycle merge`.
     assert "gh pr merge" not in land and "--delete-branch" not in land
     # The kit's command, read as its own guard reads it (readonly._command_name).
     by_name = "by the command's name, `lifecycle` or `lifecycle.cmd` in any case, whatever path"
-    for command in commands:
-        if command.startswith("lifecycle "):
-            assert f"catches `{command}` {by_name}" in phase
+    caught = phase.split(", and catches ", 1)[1].split(f" {by_name}", 1)
+    assert len(caught) == 2
+    kits = [command for command in commands if command.startswith("lifecycle ")]
+    assert re.findall(r"`([^`]+)`", caught[0]) == kits
 
 
 # The issue templates: a slot per fact, and a rule kept once, in task.md, for the templates

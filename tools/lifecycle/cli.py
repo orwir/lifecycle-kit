@@ -17,6 +17,7 @@ from . import (
     doctor,
     hook,
     kit_version,
+    land,
     lenses,
     merge,
     ship,
@@ -156,6 +157,13 @@ def _base(args: argparse.Namespace) -> int:
     config = _config()
     print(base.base(config.root, config.integration))
     return 0
+
+
+def _land(args: argparse.Namespace) -> int:
+    config = _config()
+    landing = land.land(config.root, config.integration)
+    print(landing.line)
+    return 1 if landing.refused else 0
 
 
 def _tidy(args: argparse.Namespace) -> int:
@@ -312,6 +320,12 @@ def parser() -> argparse.ArgumentParser:
     )
     p.add_argument("pr", type=int, help="the pull request's number")
     sub.add_parser(
+        "land",
+        help="land a task in a clone with no remote: fast-forward the integration branch to "
+        "HEAD where it is checked out, or where no checkout holds it; nothing moves where the "
+        "branch has a commit HEAD lacks",
+    )
+    sub.add_parser(
         "base",
         help="the commit a task's work is measured from: where HEAD forked from the integration "
         "branch, here or on origin, as a full SHA",
@@ -325,7 +339,8 @@ def parser() -> argparse.ArgumentParser:
     summary = (
         "fast-forward the primary checkout's integration branch to origin's, and list "
         "the linked worktrees whose own work has landed, detached ones included, and the "
-        "landed branches no checkout holds; offline"
+        "landed branches no checkout holds, judged against origin's integration branch, or "
+        "the local one where the clone has none; offline"
     )
     p = sub.add_parser("tidy", help=summary, description=summary[0].upper() + summary[1:] + ".")
     p.add_argument(
@@ -371,6 +386,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "release": _release,
             "ci": _ci,
             "merge": _merge,
+            "land": _land,
             "base": _base,
             "lenses": _lenses,
             "tidy": _tidy,

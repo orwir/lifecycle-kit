@@ -122,13 +122,35 @@ def test_a_bare_first_entry_is_named_and_nothing_is_fast_forwarded(clone):
     assert report.lines[0].endswith("a bare repository, nothing to fast-forward")
 
 
-def test_no_origin_branch_does_nothing_and_says_why(clone):
+def test_with_no_origin_the_work_is_judged_against_the_local_branch(clone):
+    """A clone with no remote lands its tasks on its local integration branch, by
+    `lifecycle land`: tidy follows nothing, and removes what landed there."""
+    tree, other = clone.task("task-1"), clone.task("task-2")
+    commit(tree, "task-1")
+    commit(other, "task-2")
+    git(clone.primary, "remote", "remove", "origin")
+    git(clone.primary, "merge", "-q", "--ff-only", "task-1")
+    report = tidy.tidy(clone.primary, "next")
+    assert report.lines[0] == (
+        f"primary checkout {clone.primary.as_posix()}: no origin/next in this clone, nothing "
+        "to follow: what landed is judged against the local next"
+    )
+    assert f"landed {tree.as_posix()}, branch task-1" in report.lines
+    kept = f"kept {other.as_posix()}: a commit of its own not on next ({AWAY})"
+    assert kept in report.lines
+    report = tidy.tidy(clone.primary, "next", remove=True)
+    assert f"{tree.as_posix()}: removed, its branch task-1 deleted" in report.lines
+    assert kept in report.lines and not report.refused
+    assert not tree.exists() and "task-1" not in branches(clone.primary)
+    assert other.exists() and "task-2" in branches(clone.primary)
+
+
+def test_no_integration_branch_here_or_on_origin_does_nothing_and_says_why(clone):
     tree = clone.task("task-1")
     clone.land(tree)
-    git(clone.primary, "update-ref", "-d", "refs/remotes/origin/next")
-    report = tidy.tidy(clone.primary, "next", remove=True)
+    report = tidy.tidy(clone.primary, "main", remove=True)
     assert report.lines == (
-        f"primary checkout {clone.primary.as_posix()}: no origin/next in this clone to follow, "
+        f"primary checkout {clone.primary.as_posix()}: no origin/main in this clone to follow, "
         "nothing fast-forwarded",
     )
     assert tree.exists() and "task-1" in branches(clone.primary)
@@ -196,7 +218,7 @@ def _locked(clone, tree):
     git(clone.primary, "worktree", "lock", str(tree))
 
 
-AWAY = "reset away, not pushed, or squash-merged"
+AWAY = "reset away, not landed, or squash-merged"
 KEPT = [
     (_edited, "edits or untracked files"),
     (_untracked, "edits or untracked files"),

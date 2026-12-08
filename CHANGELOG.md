@@ -7,6 +7,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 ## Unreleased
 
 - A task's issue keeps only what lasts: the how moves to a last `## Implementation` that landing deletes, titles stay under 60 characters, a capture holds no proposal, landing writes no comment, and a commit says why in a paragraph (#123)
+- A repository with no remote lands a task: the complete skill runs the new `lifecycle land`, which fast-forwards the integration branch where it is checked out, and `lifecycle tidy` judges what landed against that local branch (#122)
 
 ## [1.2.0] — 2026-12-08
 
