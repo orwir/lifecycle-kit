@@ -68,7 +68,7 @@ These are the canonical invocations — the same ones the gate, the hooks and CI
 Tasks run by the lifecycle kit, as the line at the top says. What its skills read here:
 - **Parts a decision can touch:** {{PARTS}}.
 - **Labels:** {{LABELS}}.
-- **The board,** where `.lifecycle.toml` names one: the skills move its cards with `lifecycle board`, and moving a card from Backlog to Ready, and the order within Ready, are the maintainer's triage call; on that call, `lifecycle board <N>... Ready [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it.
+- **The board,** where `.lifecycle.toml` names one: the skills move its cards with `lifecycle board`, and moving a card from Backlog to Todo, and the order within Todo, are the maintainer's triage call; on that call, `lifecycle board <N>... Todo [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it.
 - **Steps this repository adds to a task:** {{TASK_STEPS}}.
 
 ### Definition of Done

@@ -74,6 +74,12 @@ def _board_setup(args: argparse.Namespace) -> int:
             f"left with no Status: {done.left} card(s) the board tracks no column for "
             "(a pull request, a draft, another repository's)"
         )
+    if done.undone:
+        closed = ", ".join(f"#{number}" for number in sorted(done.undone))
+        print(
+            f"left with no Status: {closed}, closed as not planned or as duplicate, "
+            "which Done would close as completed"
+        )
     elsewhere = not named or bool(config and config.board_number != done.number)
     if elsewhere:
         print("in .lifecycle.toml:")
@@ -87,7 +93,10 @@ def _board_setup(args: argparse.Namespace) -> int:
         )
         for number in sorted(done.parked):
             print(f'  lifecycle board {number} "In Progress"')
-    print(f"in the web UI, {done.url}/workflows (no API turns a workflow on or reads its value):")
+    print(
+        f"in the web UI, {done.url}/workflows "
+        "(no API turns a workflow or the sync on, or reads a workflow's value or the sync):"
+    )
     for line in done.workflows:
         print(f"  {line}")
     if done.rename:
@@ -272,7 +281,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true", help="the findings as JSON, each with its fix")
     summary = (
         "put issues' cards in a board column in the order given, at its top or after "
-        "--after's card (Ready only on the maintainer's triage call); setup creates a board "
+        "--after's card (Todo only on the maintainer's triage call); setup creates a board "
         "or fixes one in place"
     )
     p = sub.add_parser(

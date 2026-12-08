@@ -25,9 +25,16 @@ FRESH = [
 ]
 FOUR = [
     choice("b", "Backlog"),
-    choice("r", "Ready"),
+    choice("t", "Todo"),
     choice("p", "In Progress"),
     choice("d", "Done"),
+]
+# A board an older kit set up, whose Todo was named Ready.
+OLDER = [FOUR[0], choice("r", "Ready", "BLUE"), *FOUR[2:]]
+# The statuses a repository's issues take, spelled as GitHub spells them.
+PLANNING = [
+    {"id": f"S-{name}", "name": name}
+    for name in ("Backlog", "Todo", "In progress", "In review", "Done", "Not planned", "Duplicate")
 ]
 
 
@@ -73,13 +80,17 @@ SET_UP = [view(1, "Table", "TABLE_LAYOUT", ()), view(2, "Board")]
 STATUS_ID = 42
 
 
-def card(id_, number, status=None, kind="Issue", repo="o/r", archived=False):
-    """A card as the board's items query returns it."""
+def card(
+    id_, number, status=None, kind="Issue", repo="o/r", archived=False, reason=None, held="Backlog"
+):
+    """A card as the board's items query returns it; ``held`` is its issue's status."""
     content = {
         "__typename": kind,
         "number": number,
         "url": issue(number, repo),
         "repository": {"nameWithOwner": repo},
+        "stateReason": reason,
+        "status": {"name": held} if held else None,
     }
     value = {"name": status} if status else None
     return {"id": id_, "isArchived": archived, "fieldValueByName": value, "content": content}
@@ -100,10 +111,13 @@ class FakeGh:
         archived=None,
         views=SET_UP,
         kind="User",
+        planning=PLANNING,
+        held=None,
     ):
-        """``archived`` maps an issue's number to the Status its archived card holds."""
+        """``archived`` maps an issue's number to the Status its archived card holds, and
+        ``held`` to the status an issue holds as its card is added (default Backlog)."""
         self.options, self.items, self.issues = options, list(items), list(issues)
-        self.archived = archived or {}
+        self.archived, self.planning, self.held = archived or {}, planning, held or {}
         self.workflows, self.linked, self.public, self.fail = workflows, linked, public, fail
         self.views, self.kind = list(views), kind
         self.calls = []
@@ -126,8 +140,16 @@ class FakeGh:
         if "addProjectV2ItemById" in query:
             number = int(sent["variables"]["c"].removeprefix("I"))
             had = self.archived.get(number)
-            item = {"id": f"ADDED-{number}", "fieldValueByName": {"name": had} if had else None}
+            held = self.held.get(number, "Backlog")
+            item = {
+                "id": f"ADDED-{number}",
+                "fieldValueByName": {"name": had} if had else None,
+                "content": {"status": {"name": held} if held else None},
+            }
             return json.dumps({"data": {"addProjectV2ItemById": {"item": item}}})
+        if "planningStatuses" in query:
+            listed = {"planningStatuses": {"nodes": self.planning}}
+            return json.dumps({"data": {"repository": listed}})
         if "items(first:100" in query:
             start = int(sent["variables"]["after"] or 0)
             more = start + 100 < len(self.items)
@@ -159,6 +181,11 @@ class FakeGh:
 
     def mutations(self, needle):
         return [sent for _, sent in self.calls if sent and needle in sent.get("query", "")]
+
+    def set_statuses(self):
+        """Each issue's status set, as (issue id, status id)."""
+        sets = self.mutations("setIssueStatus")
+        return [(sent["variables"]["i"], sent["variables"]["s"]) for sent in sets]
 
     def commands(self, *head):
         return [args for args, _ in self.calls if args[: len(head)] == head]
@@ -252,20 +279,20 @@ def test_one_card_goes_to_the_top_brought_back_from_the_archive(monkeypatch):
 
 def test_after_places_the_first_card_right_after_the_one_named(monkeypatch):
     # #4 has a card on another board too, listed first: only this board's counts.
-    fake = MoveGh(cards={4: [board_card("Q4", "Backlog", project="Q"), board_card("C4", "Ready")]})
-    _, lines = run_move(monkeypatch, fake, [12, 7], "Ready", after=4)
+    fake = MoveGh(cards={4: [board_card("Q4", "Backlog", project="Q"), board_card("C4", "Todo")]})
+    _, lines = run_move(monkeypatch, fake, [12, 7], "Todo", after=4)
     assert fake.places() == [("ITEM-12", "C4"), ("ITEM-7", "ITEM-12")]
-    assert lines == ["#12: Ready, after #4 (ITEM-12)", "#7: Ready, after #12 (ITEM-7)"]
+    assert lines == ["#12: Todo, after #4 (ITEM-12)", "#7: Todo, after #12 (ITEM-7)"]
 
 
 @pytest.mark.parametrize(
     ("cards", "says"),
     [
-        ([board_card("C4", "Backlog")], "--after 4: its card is in Backlog, not Ready"),
-        ([board_card("C4", None)], "--after 4: its card is in no column, not Ready"),
+        ([board_card("C4", "Backlog")], "--after 4: its card is in Backlog, not Todo"),
+        ([board_card("C4", None)], "--after 4: its card is in no column, not Todo"),
         (
-            [board_card("C4", "Ready", archived=True)],
-            "--after 4: its card is archived, not in Ready",
+            [board_card("C4", "Todo", archived=True)],
+            "--after 4: its card is archived, not in Todo",
         ),
         ([], "--after 4: #4 has no card on the board"),
     ],
@@ -274,22 +301,22 @@ def test_after_places_the_first_card_right_after_the_one_named(monkeypatch):
 def test_a_card_to_follow_outside_the_column_writes_nothing(monkeypatch, cards, says):
     fake = MoveGh(cards={4: cards})
     with pytest.raises(board.BoardError) as refused:
-        run_move(monkeypatch, fake, [12, 7], "Ready", after=4)
+        run_move(monkeypatch, fake, [12, 7], "Todo", after=4)
     assert str(refused.value) == says and fake.writes() == []
 
 
 def test_a_number_naming_no_issue_writes_nothing(monkeypatch):
     fake = MoveGh(missing={8})
     with pytest.raises(board.BoardError) as refused:
-        run_move(monkeypatch, fake, [12, 8, 9], "Ready")
+        run_move(monkeypatch, fake, [12, 8, 9], "Todo")
     assert str(refused.value) == "reading #8: gh issue view failed: no issue"
     assert fake.writes() == []
 
 
 def test_a_board_with_no_such_column_writes_nothing(monkeypatch):
     fake = MoveGh(options=[choice("b", "Backlog"), choice("d", "Done")])
-    with pytest.raises(board.BoardError, match="no 'Ready' option"):
-        run_move(monkeypatch, fake, [12], "Ready")
+    with pytest.raises(board.BoardError, match="no 'Todo' option"):
+        run_move(monkeypatch, fake, [12], "Todo")
     assert fake.writes() == []
 
 
@@ -300,7 +327,7 @@ AGAIN = "; the cards before it are placed, and the same command again makes the 
 @pytest.mark.parametrize(
     ("fail", "says"),
     [
-        ("ITEM-7", f"moving #7 to Ready: gh project item-edit failed: boom{AGAIN}"),
+        ("ITEM-7", f"moving #7 to Todo: gh project item-edit failed: boom{AGAIN}"),
     ],
 )
 def test_a_failure_partway_keeps_the_cards_before_it_and_a_run_again_makes_the_order(
@@ -310,22 +337,22 @@ def test_a_failure_partway_keeps_the_cards_before_it_and_a_run_again_makes_the_o
     lines = []
     monkeypatch.setattr(board, "gh", fake)
     with pytest.raises(board.BoardError) as failed:
-        board.move([12, 7, 9], "Ready", "o", 9, None, lines.append)
+        board.move([12, 7, 9], "Todo", "o", 9, None, lines.append)
     assert str(failed.value) == says
     assert fake.places() == [("ITEM-12", None)] and lines == [
-        "#12: Ready, top of the column (ITEM-12)"
+        "#12: Todo, top of the column (ITEM-12)"
     ]
     fake.fail, fake.calls = None, []
-    run_move(monkeypatch, fake, [12, 7, 9], "Ready")
+    run_move(monkeypatch, fake, [12, 7, 9], "Todo")
     assert fake.places() == [("ITEM-12", None), ("ITEM-7", "ITEM-12"), ("ITEM-9", "ITEM-7")]
 
 
 def test_a_failed_place_names_its_card_and_step(monkeypatch):
     fake = MoveGh(fail="updateProjectV2ItemPosition")
     with pytest.raises(board.BoardError) as failed:
-        run_move(monkeypatch, fake, [12], "Ready")
+        run_move(monkeypatch, fake, [12], "Todo")
     assert str(failed.value) == (
-        f"moving #12 to Ready: placing the card: gh api graphql failed: boom{AGAIN}"
+        f"moving #12 to Todo: placing the card: gh api graphql failed: boom{AGAIN}"
     )
 
 
@@ -335,25 +362,33 @@ def test_a_fresh_board_keeps_every_id_and_takes_the_four_in_order(monkeypatch):
     assert fake.commands("project", "create")[0][-4:] == ("--title", "r", "--format", "json")
     assert lines[0].startswith("created board o/7: ") and "--number 7" in lines[0]
     (sent,) = fake.mutations("updateProjectV2Field(")
-    todo, progress, done_ = FRESH
-    assert sent["variables"]["o"] == [
-        {**todo, "name": "Backlog"},
-        {"name": "Ready", "color": "BLUE", "description": ""},
-        progress,
-        done_,
-    ]
+    backlog = {"name": "Backlog", "color": "GRAY", "description": ""}
+    assert sent["variables"]["o"] == [backlog, *FRESH]
     assert done.created and done.number == 7
-    assert done.options == ["Backlog (was Todo)", "Ready (added)"]
+    assert done.options == ["Backlog (added)"]
+
+
+def test_an_older_kit_s_ready_becomes_todo_with_its_id_so_its_cards_stay(monkeypatch):
+    fake = FakeGh(OLDER)
+    done, lines = run_setup(monkeypatch, fake)
+    (sent,) = fake.mutations("updateProjectV2Field(")
+    assert [(o["id"], o["name"]) for o in sent["variables"]["o"]] == [
+        ("b", "Backlog"),
+        ("r", "Todo"),
+        ("p", "In Progress"),
+        ("d", "Done"),
+    ]
+    assert done.options == ["Todo (was Ready)"] and lines == ["Status: Todo (was Ready)"]
 
 
 def test_an_extra_option_goes_back_after_done_with_its_id(monkeypatch):
     fake = FakeGh([choice("b", "Backlog"), choice("x", "In Review", "PINK"), choice("d", "Done")])
     done, lines = run_setup(monkeypatch, fake)
-    assert lines == ["Status: Ready (added), In Progress (added); kept after Done: In Review"]
+    assert lines == ["Status: Todo (added), In Progress (added); kept after Done: In Review"]
     (sent,) = fake.mutations("updateProjectV2Field(")
     assert [(o.get("id"), o["name"]) for o in sent["variables"]["o"]] == [
         ("b", "Backlog"),
-        (None, "Ready"),
+        (None, "Todo"),
         (None, "In Progress"),
         ("d", "Done"),
         ("x", "In Review"),
@@ -361,15 +396,16 @@ def test_an_extra_option_goes_back_after_done_with_its_id(monkeypatch):
     assert done.extras == ["In Review"]
 
 
-def test_a_board_with_the_four_and_an_extra_gets_no_field_write(monkeypatch):
-    fake = FakeGh([FOUR[0], choice("t", "Todo"), *FOUR[1:]])
+def test_a_board_holding_todo_and_ready_gets_no_field_write_and_names_ready(monkeypatch):
+    # An older board with a Todo added by hand, or rewritten by an older kit's setup.
+    fake = FakeGh([FOUR[0], choice("r", "Ready"), *FOUR[2:], FOUR[1]])
     done, lines = run_setup(monkeypatch, fake)
-    assert not fake.mutations("updateProjectV2Field(") and done.extras == ["Todo"]
-    assert lines == ["Status keeps options beyond the four, where they are: Todo"]
+    assert not fake.mutations("updateProjectV2Field(") and done.extras == ["Ready"]
+    assert lines == ["Status keeps options beyond the four, where they are: Ready"]
 
 
 def test_a_board_set_up_already_is_written_to_nowhere(monkeypatch):
-    items = [card("A", 1, "Ready"), card("B", 2, "Done")]
+    items = [card("A", 1, "Todo", held="Todo"), card("B", 2, "Done", held="Done")]
     fake = FakeGh(FOUR, items=items, issues=[open_issue(1)])
     done, lines = run_setup(monkeypatch, fake)
     mutations = [sent for _, sent in fake.calls if sent and sent["query"].startswith("mutation")]
@@ -392,7 +428,7 @@ def test_each_card_takes_the_column_its_issue_state_gives(monkeypatch):
         card("B", 2),  # closed, no Status
         card("C", 6, kind="PullRequest"),
         card("D", 7, repo="o/other"),
-        card("E", 3, "Ready"),
+        card("E", 3, "Todo", held="Todo"),
         card("K", 9, archived=True),  # closed, archived and still listed: left there
     ]
     issues = [
@@ -400,9 +436,11 @@ def test_each_card_takes_the_column_its_issue_state_gives(monkeypatch):
         open_issue(3),
         open_issue(4),  # no card yet
         open_issue(8),  # reopened: its card was archived in Done
-        open_issue(11),  # its card was archived by hand from Ready
+        open_issue(11),  # its card was archived by hand from Todo
     ]
-    fake = FakeGh(FOUR, items=items, issues=issues, archived={8: "Done", 11: "Ready"})
+    fake = FakeGh(
+        FOUR, items=items, issues=issues, archived={8: "Done", 11: "Todo"}, held={11: "Todo"}
+    )
     done, lines = run_setup(monkeypatch, fake)
     added = [sent["variables"]["c"] for sent in fake.mutations("addProjectV2ItemById")]
     assert added == ["I4", "I8", "I11"]
@@ -412,7 +450,7 @@ def test_each_card_takes_the_column_its_issue_state_gives(monkeypatch):
         "cards to write: 5",
         "#4: Backlog, added",
         "#8: Backlog, brought back from the archive",
-        "#11: Ready, brought back from the archive",
+        "#11: Todo, brought back from the archive",
         "#1: Backlog",
         "#2: Done",
     ]
@@ -474,12 +512,18 @@ def test_an_issue_past_clarify_takes_in_progress_wherever_setup_writes_its_card(
         "#8: In Progress, brought back from the archive (its plan has a status)",
         "#1: In Progress (its plan has a status)",
         "#2: Done",
+        # Written while the sync may be off, each issue still says Backlog: setup moves it.
+        "issue statuses to set: 3",
+        "#1: issue status In progress (was Backlog)",
+        "#3: issue status In progress (was Backlog)",
+        "#8: issue status In progress (was Backlog)",
     ]
     assert done.written == 5
+    assert fake.set_statuses() == [(f"I{n}", "S-In progress") for n in (1, 3, 8)]
 
 
 def test_a_card_held_in_backlog_under_a_plan_is_collected_and_left_there(monkeypatch):
-    items = [card("A", 1, "Backlog"), card("C", 3, "Ready"), card("D", 4, "Backlog")]
+    items = [card("A", 1, "Backlog"), card("C", 3, "Todo", held="Todo"), card("D", 4, "Backlog")]
     issues = [
         open_issue(1, body=PLANNED),
         open_issue(3, body=PLANNED),
@@ -492,6 +536,62 @@ def test_a_card_held_in_backlog_under_a_plan_is_collected_and_left_there(monkeyp
     # The header counts the lines below it: a card left in Backlog is collected, not written.
     assert lines == ["cards to write: 1", "#5: Backlog, brought back from the archive"]
     assert (done.written, done.parked) == (1, [1, 5])
+
+
+def test_a_card_closed_as_not_planned_or_duplicate_is_left_with_no_status(monkeypatch):
+    # Done written onto such a card closes its issue as completed where the sync is on.
+    items = [
+        card("B", 2, reason="NOT_PLANNED", held="Not planned"),
+        card("C", 3, reason="DUPLICATE", held="Duplicate"),
+        card("D", 4, reason="COMPLETED", held="Done"),
+    ]
+    fake = FakeGh(FOUR, items=items)
+    done, lines = run_setup(monkeypatch, fake)
+    sets = [(sent["variables"]["i"], sent["variables"]["v"]) for sent in fake.mutations("Value(")]
+    assert sets == [("D", "d")] and lines == ["cards to write: 1", "#4: Done"]
+    assert done.undone == [2, 3] and fake.set_statuses() == []
+
+
+def test_each_open_issue_takes_its_card_s_open_column_as_its_status(monkeypatch):
+    items = [
+        card("A", 1, "Todo"),  # its issue says Backlog
+        card("B", 2, "In Progress", held=None),
+        card("C", 3, "In Progress", held="In progress"),  # matches as the sync matches
+        card("D", 4, "Done"),  # open, in Done: a status there would close it
+        card("E", 5, "Todo", repo="o/other"),  # another repository's
+        card("F", 6, "Todo", held="Done"),  # closed
+    ]
+    issues = [open_issue(n) for n in (1, 2, 3, 4)]
+    fake = FakeGh(FOUR, items=items, issues=issues)
+    _, lines = run_setup(monkeypatch, fake)
+    assert fake.set_statuses() == [("I1", "S-Todo"), ("I2", "S-In progress")]
+    assert lines == [
+        "issue statuses to set: 2",
+        "#1: issue status Todo (was Backlog)",
+        "#2: issue status In progress (was none)",
+    ]
+
+
+def test_a_repository_with_no_issue_statuses_gets_none_set(monkeypatch):
+    fake = FakeGh(FOUR, items=[card("A", 1, "Todo")], issues=[open_issue(1)], planning=[])
+    _, lines = run_setup(monkeypatch, fake)
+    assert fake.set_statuses() == []
+    assert lines == ["o/r has no issue statuses: no issue's status set"]
+
+
+def test_a_column_with_no_status_of_its_name_is_named_and_the_rest_go_on(monkeypatch):
+    planning = [status for status in PLANNING if status["name"] != "Todo"]
+    items = [card("A", 1, "Todo"), card("B", 2, "In Progress")]
+    issues = [open_issue(1), open_issue(2)]
+    fake = FakeGh(FOUR, items=items, issues=issues, planning=planning)
+    done, lines = run_setup(monkeypatch, fake)
+    assert fake.set_statuses() == [("I2", "S-In progress")]
+    assert lines == [
+        "issue statuses to set: 2",
+        "#1: no issue status named Todo, left at Backlog",
+        "#2: issue status In progress (was Backlog)",
+    ]
+    assert done.workflows[0] == 'turn on "Sync with issue status", or confirm it is on'
 
 
 def test_the_board_and_the_issues_are_each_read_once_whatever_their_size(monkeypatch):
@@ -513,6 +613,7 @@ def test_each_workflow_is_turned_on_or_confirmed_with_its_value(monkeypatch):
     ]
     done, _ = run_setup(monkeypatch, FakeGh(FOUR, workflows=workflows))
     assert done.workflows == [
+        'turn on "Sync with issue status", or confirm it is on',
         'turn on "Item closed" with Status: Done',
         'turn on "Item added to project" with Status: Backlog',
         'confirm "Auto-add to project" is set to repository o/r and filter is:issue is:open',
@@ -597,6 +698,7 @@ def test_a_failed_view_names_its_path_and_the_view_by_hand_after_the_cards(monke
 
 def test_the_kickstart_names_each_workflow_setup_prints_with_its_value():
     guide = (METHOD / "project_kickstart.md").read_text(encoding="utf-8")
+    assert f"**{board.SYNC}**" in guide
     for name, value in board.WORKFLOWS:
         named = (
             f"{name} → {value.removeprefix('Status: ')}" if value.startswith("Status: ") else name
@@ -624,7 +726,7 @@ def test_a_failed_graphql_step_is_named_after_what_it_already_wrote(monkeypatch)
     with pytest.raises(board.BoardError) as failed:
         board.setup(REPO, "o", 9, lines.append)
     assert str(failed.value) == "linking the repository: gh api graphql failed: boom"
-    assert lines == ["Status: Backlog (was Todo), Ready (added)"]
+    assert lines == ["Status: Backlog (added)"]
 
 
 def test_a_board_the_login_cannot_read_is_named(monkeypatch):

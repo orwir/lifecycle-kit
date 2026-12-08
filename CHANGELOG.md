@@ -8,6 +8,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 - A task's issue keeps only what lasts: the how moves to a last `## Implementation` that landing deletes, titles stay under 60 characters, a capture holds no proposal, landing writes no comment, and a commit says why in a paragraph (#123)
 - A repository with no remote lands a task: the complete skill runs the new `lifecycle land`, which fast-forwards the integration branch where it is checked out, and `lifecycle tidy` judges what landed against that local branch (#122)
+- The board's Ready column is Todo, named as GitHub's issue status, and setup names turning on "Sync with issue status", so an issue's page and its `status:` filter say what its card's column says; setup renames Ready to Todo keeping its cards, gives each open issue its card's column as its status once, and leaves a card closed as not planned or as duplicate out of Done, which would close it as completed ([#120](https://github.com/orwir/lifecycle-kit/issues/120))
 
 ## [1.2.0] — 2026-12-08
 

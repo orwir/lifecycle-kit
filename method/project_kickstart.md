@@ -217,7 +217,7 @@ Codify release as steps anyone on the team could execute, not "the maintainer kn
 
 Use [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`, picked by what landed since the last tag. Why the release runs as it does:
 
-- **Plan by Ready's order, ship what has landed.** On a board, triage moves an issue from `Backlog` to `Ready`, in order, and the top card is next; without one, the open issues are the plan (*Project board*). A release ships whatever has landed since the last one, with no list of its own to keep. Where a release's scope is fixed outside the project, a milestone holds it (*GitHub tracking setup*, *Milestones*).
+- **Plan by Todo's order, ship what has landed.** On a board, triage moves an issue from `Backlog` to `Todo`, in order, and the top card is next; without one, the open issues are the plan (*Project board*). A release ships whatever has landed since the last one, with no list of its own to keep. Where a release's scope is fixed outside the project, a milestone holds it (*GitHub tracking setup*, *Milestones*).
 - **The release is a reviewed commit.** The version bump and the dated CHANGELOG land on `main` like any other commit, and the review reads the compare link from the last tag to that commit. A correction lands on `main`, and the review reads the new head, its CHANGELOG entries moved into the release's section by one more commit, so none ships still saying it waits.
 - **A dispatch ships, and only the reviewed commit,** so nothing ships that the review did not read, and a failed release leaves no tag (*CI/CD recipe*, `release.yml`).
 - **What the dispatch's CI will read is read before the bump.** `release.yml` calls `ci.yml` under the dispatch's event, so a job keyed to the event can read more there than on a push: gitleaks-action reads a push's commits, and the whole history under a dispatch. The release section's check before the bump runs that job's check at the dispatch's reach, with the version and config the job uses, before the bump, and what it finds lands before the review: a secret is rotated and allowlisted (*Secret rotation*). Found at the dispatch instead, its fix moves the branch past the reviewed commit.
@@ -499,25 +499,26 @@ Avoid `good-first-issue`, `help-wanted`, `wontfix` noise until you have contribu
 
 ### Milestones
 
-None by default. The plan is Ready's order where the repository keeps a board, and its open issues where it keeps none (*Project board*); a release ships what has landed, and the record of what shipped where is the CHANGELOG, whose entries cite their issues, and the tags. A milestone kept beside the board is a second plan, and the two drift apart: scope gets moved out of it at every release.
+None by default. The plan is Todo's order where the repository keeps a board, and its open issues where it keeps none (*Project board*); a release ships what has landed, and the record of what shipped where is the CHANGELOG, whose entries cite their issues, and the tags. A milestone kept beside the board is a second plan, and the two drift apart: scope gets moved out of it at every release.
 
 A milestone earns its place where something outside the project fixes a release's scope, and the maintainer chooses one: a store submission, an event's demo, a v0.1 whose date someone else set. It then adds two checks to `CONTRIBUTING.md` § Releasing, the repository's release specifics, each for a release a milestone names and no other: before the bump, confirm it is clean (`gh issue list --milestone v<X.Y> --state open` returns nothing; close or move out the rest), and after the ship, close it. A hotfix skips both, since the milestone holds the unreleased work, and the section says so beside them.
 
 ### Project board
 
-A board earns its cost where the open issues outnumber what the maintainer holds in mind, or more than one person works on the repository. Otherwise leave it out, and `[board]` in `.lifecycle.toml` with it: the open issues are the plan, and nothing in the kit needs a board. A board whose Ready stays empty mirrors issue state and earns nothing.
+A board earns its cost where the open issues outnumber what the maintainer holds in mind, or more than one person works on the repository. Otherwise leave it out, and `[board]` in `.lifecycle.toml` with it: the open issues are the plan, and nothing in the kit needs a board. A board whose Todo stays empty mirrors issue state and earns nothing.
 
-Use GitHub Projects v2 with a Status field, standardized at four columns: `Backlog → Ready → In Progress → Done`. Backlog = captured, not triaged; Ready = triaged and ordered, the top card next, so its order is the plan; In Progress = actively worked; Done = closed, landed or not planned. Review state lives on the PR itself, not the board — a separate `In Review` column just goes stale. No custom fields by default: a field nobody sets is noise on every card.
+Use GitHub Projects v2 with a Status field, standardized at four columns named as GitHub's issue statuses: `Backlog → Todo → In Progress → Done`. Backlog = captured, not triaged; Todo = triaged and ordered, the top card next, so its order is the plan; In Progress = actively worked; Done = closed, landed or not planned. Review state lives on the PR itself, not the board: GitHub sets an issue In review only from a linked pull request that is ready for review, and with no `In Review` column the sync leaves that issue's card in In Progress. No custom fields by default: a field nobody sets is noise on every card.
 
-`lifecycle board setup` makes a board in one pass, or fixes one in place, its columns, its Board view and its open issues included, and names each built-in workflow to turn on in the web UI, since no API turns one on. Keep these on:
+`lifecycle board setup` makes a board in one pass, or fixes one in place, its columns, its Board view and its open issues included, and names each built-in workflow, and the sync, to turn on in the web UI, since no API turns one on. Keep these on:
 
-- **Item closed → Done**, so an issue closed outside a task (as not planned, by a hotfix's `Closes #N`) leaves Backlog too.
+- **Sync with issue status**, so the issue's page, its list's `status:` filter and an agent reading it through GitHub's MCP server say what the board says: a card's move sets its issue's status, and a status set on the issue moves its card. Turning it on moves nothing already on the board, so setup gives each open issue its card's column once.
+- **Item closed → Done**, so an issue closed outside a task (as not planned, by a hotfix's `Closes #N`) leaves Backlog too, its close reason kept. Under the sync, a card moved into Done by hand or by `lifecycle board` closes its issue as completed, so a close as not planned or as duplicate is left to this workflow.
 - **Item added to project → Backlog**, and **Auto-add to project** with `is:issue is:open`, so no card sits in "No Status", which hides it from board views. Auto-add is not retroactive: setup adds the open issues once.
 - **Auto-archive items** with `is:closed updated:<@today-14d`, so Done holds two weeks of closed work. `lifecycle board` brings an archived card back when it moves one.
 
 Status options replaced without their ids, in the UI or through the API, clear every card's Status and empty each workflow that set one; setup never does that. A public repository's board goes public once it has been triaged.
 
-The kit's skills make the moves an assistant is placed to make: **Backlog** when it files an issue, **In Progress** when it picks one up, before any code, and **Done**, at the top, when it closes one. Moving `Backlog → Ready`, and the order within Ready, stay the maintainer's triage call, which `AGENTS.md` § Task workflow states with the command that keeps the order. The board lies if the assistant writes code while the issue still says Backlog.
+The kit's skills make the moves an assistant is placed to make: **Backlog** when it files an issue, **In Progress** when it picks one up, before any code, and **Done**, at the top, when it closes one. Moving `Backlog → Todo`, and the order within Todo, stay the maintainer's triage call, which `AGENTS.md` § Task workflow states with the command that keeps the order. The board lies if the assistant writes code while the issue still says Backlog.
 
 ### Issue templates
 

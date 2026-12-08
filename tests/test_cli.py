@@ -156,7 +156,7 @@ SETUP_REPO = {
 }
 
 
-def fake_setup(monkeypatch, public=False, parked=(), rename=None):
+def fake_setup(monkeypatch, public=False, parked=(), rename=None, undone=()):
     from lifecycle import board
 
     seen = {}
@@ -167,7 +167,7 @@ def fake_setup(monkeypatch, public=False, parked=(), rename=None):
         report("cards to write: 1")
         done = board.Setup(owner or "o", number or 7, "https://github.com/users/o/projects/7")
         done.workflows, done.public = ['turn on "Item closed" with Status: Done'], public
-        done.parked, done.rename = list(parked), rename
+        done.parked, done.rename, done.undone = list(parked), rename, list(undone)
         return done
 
     monkeypatch.setattr(board, "setup", setup)
@@ -225,10 +225,24 @@ def test_the_moves_for_another_board_wait_for_its_board_lines(monkeypatch, capsy
     assert code == 0 and out.index("number = 4") < out.index(tail)
 
 
+def test_board_setup_names_the_cards_it_kept_out_of_done(monkeypatch, capsys, tmp_path):
+    fake_setup(monkeypatch, undone=[12, 3])
+    code, out, _ = run(monkeypatch, capsys, ["board", "setup"], cwd=tmp_path)
+    assert (
+        code == 0
+        and (
+            "left with no Status: #3, #12, closed as not planned or as duplicate, "
+            "which Done would close as completed\n"
+        )
+        in out
+    )
+
+
 def test_board_setup_with_nothing_left_in_backlog_lists_nothing(monkeypatch, capsys, tmp_path):
     fake_setup(monkeypatch)
     code, out, _ = run(monkeypatch, capsys, ["board", "setup"], cwd=tmp_path)
     assert code == 0 and "left in Backlog" not in out and "rename" not in out
+    assert "left with no Status" not in out
 
 
 def test_board_setup_names_the_rename_of_a_fresh_table_view(monkeypatch, capsys, tmp_path):
@@ -244,15 +258,15 @@ def test_board_setup_names_the_rename_of_a_fresh_table_view(monkeypatch, capsys,
     )
 
 
-def test_board_help_gives_both_shapes_and_ready_s_rule(capsys):
+def test_board_help_gives_both_shapes_and_todo_s_rule(capsys):
     with pytest.raises(SystemExit):
         cli.main(["board", "-h"])
     out = " ".join(capsys.readouterr().out.split())
     assert out.startswith(
         "usage: lifecycle board N... COLUMN [--after M] lifecycle board setup [--number NUMBER]"
     )
-    assert "(Ready only on the maintainer's triage call)" in out
-    assert '(Backlog, Ready, "In Progress", Done)' in out
+    assert "(Todo only on the maintainer's triage call)" in out
+    assert '(Backlog, Todo, "In Progress", Done)' in out
 
 
 @pytest.mark.parametrize(
@@ -261,14 +275,15 @@ def test_board_help_gives_both_shapes_and_ready_s_rule(capsys):
         (["board", "setup", "Done"], "takes no column"),
         (["board", "setup", "--after", "4"], "--after is a move's"),
         (["board", "12", "7"], "#7 needs a column"),
-        (["board", "Ready"], "Ready needs the issues' numbers"),
+        (["board", "Todo"], "Todo needs the issues' numbers"),
+        (["board", "12", "Ready"], "'Ready' is not a column: Backlog, Todo, \"In Progress\", Done"),
         (
             ["board", "12", "In", "Progress"],
-            "'Progress' is not a column: Backlog, Ready, \"In Progress\", Done",
+            "'Progress' is not a column: Backlog, Todo, \"In Progress\", Done",
         ),
         (["board", "four", "Done"], "not an issue number or setup"),
-        (["board", "12", "7", "12", "Ready"], "#12 is listed twice"),
-        (["board", "12", "7", "Ready", "--after", "7"], "--after 7 is a card this move places"),
+        (["board", "12", "7", "12", "Todo"], "#12 is listed twice"),
+        (["board", "12", "7", "Todo", "--after", "7"], "--after 7 is a card this move places"),
         (["board", "4", "Done", "--number", "3"], "--number is setup's"),
     ],
 )

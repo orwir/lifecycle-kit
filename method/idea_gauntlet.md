@@ -361,7 +361,7 @@ learned, or KILL with reason "disproved: ____".
       weeks out.
 - [ ] Run the kit's project_kickstart.md (an agent can drive it); its day zero
       puts the repo on the kit. Seed it from the artifacts: done statement ->
-      v0.1's scope, its issues first (at the top of Ready where the project
+      v0.1's scope, its issues first (at the top of Todo where the project
       keeps a board); IN list -> first issues; the stack choice (the spike's,
       where there was one) and the decisions recorded here -> first ADRs.
       [game] It has no game variant yet: take what fits; a gap the project's

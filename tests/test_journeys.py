@@ -174,20 +174,20 @@ def test_triage_places_the_cards_in_order_and_a_failure_partway_is_run_again(git
     """The maintainer's call: cards after #4, each line out as its card is placed."""
     clone = github.clone
     github.issues.update({4, 7, 12})
-    assert lifecycle(clone.primary, "board", "4", "Ready")[0] == 0
+    assert lifecycle(clone.primary, "board", "4", "Todo")[0] == 0
     github.refuse("project", "item-add", "9", "--url", f"{SITE}/issues/7")
-    code, out, err = lifecycle(clone.primary, "board", "12", "7", "Ready", "--after", "4")
+    code, out, err = lifecycle(clone.primary, "board", "12", "7", "Todo", "--after", "4")
     assert code == 1
-    assert out == "#12: Ready, after #4 (ITEM-12)\n"
+    assert out == "#12: Todo, after #4 (ITEM-12)\n"
     assert err == (
-        "lifecycle: moving #7 to Ready: gh project item-add failed: HTTP 502: Bad Gateway; "
+        "lifecycle: moving #7 to Todo: gh project item-add failed: HTTP 502: Bad Gateway; "
         "the cards before it are placed, and the same command again makes the whole order\n"
     )
     github.refused.clear()
-    code, out, _ = lifecycle(clone.primary, "board", "12", "7", "Ready", "--after", "4")
+    code, out, _ = lifecycle(clone.primary, "board", "12", "7", "Todo", "--after", "4")
     assert code == 0
-    assert out == "#12: Ready, after #4 (ITEM-12)\n#7: Ready, after #12 (ITEM-7)\n"
-    assert github.column("Ready") == [4, 12, 7]
+    assert out == "#12: Todo, after #4 (ITEM-12)\n#7: Todo, after #12 (ITEM-7)\n"
+    assert github.column("Todo") == [4, 12, 7]
 
 
 def test_a_pull_request_lands_by_squash_and_tidy_follows_it(github, lifecycle):

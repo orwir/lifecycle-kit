@@ -4,9 +4,18 @@ Projects v2 has no created-date sort, so a column's order is the raw position th
 API last set: a move places its first card at the column's top, or right after the
 card it names, and each next card after the one before it. A card is added first
 when its issue is not on the board yet, so the same command files a new issue into
-Backlog, and brought back where it was archived. Ready takes a move like any column,
+Backlog, and brought back where it was archived. Todo takes a move like any column,
 but moving a card there, and its place, are the maintainer's triage call, since
-Ready's order is the plan: an assistant moves one there on that call alone.
+Todo's order is the plan: an assistant moves one there on that call alone.
+
+The four columns bear the names of GitHub's issue statuses, so a board whose "Sync with
+issue status" is on keeps each issue's status in step with its card's column, both
+ways, matching a column to a status by name, case and spaces aside. A card moved into
+Done closes its issue as completed, and one moved out of it reopens the issue, while a
+card already in Done that takes Done again changes nothing. So setup writes Done onto no
+card of an issue closed as not planned or as duplicate, and such a close is left to the
+Item closed workflow, which puts its card in Done with the reason kept; a move to Done
+still writes it where asked.
 
 A move reads everything before its first write, so a number that names no issue, or
 a card to follow that sits outside the column, writes nothing. A write that fails
@@ -16,14 +25,20 @@ same arguments makes the same order.
 Setup writes the Status options in one call that replaces the whole list: an option
 sent without its id is a new option, and every card that held the old one loses its
 Status, which also empties each built-in workflow that set it. So every existing
-option goes back with its id. No API creates or turns on a workflow, or reads its
-value, so setup names the ones to make or confirm in the web UI.
+option goes back with its id; Ready, the name an older kit gave Todo, is renamed
+Todo with its id, so its cards keep their order. No API creates or turns on a workflow
+or the sync, or reads a workflow's value or whether the sync is on, so setup names the
+ones to make or confirm in the web UI.
 
 Setup gives an open issue's card the column its plan says: In Progress once the plan
 has a status, since the clarify skill moves the card there before it writes one, and
-Backlog otherwise. A card that already holds a Status was someone's call and keeps it,
-save one archived in Done whose issue is open again, which takes that issue's column;
-one left in Backlog under a plan with a status is collected for the maintainer to move.
+Backlog otherwise; a closed issue's card takes Done, save one closed as not planned or
+as duplicate, which it leaves with no Status. A card that already holds a Status was
+someone's call and keeps it, save one archived in Done whose issue is open again, which
+takes that issue's column; one left in Backlog under a plan with a status is collected
+for the maintainer to move. Turning the sync on moves nothing already on the board, so
+setup then gives each of the repository's open issues whose card sits in Backlog, Todo
+or In Progress that column's status, where its own differs.
 
 `gh project create` leaves a board one table view, "View 1", so the four columns show
 nowhere: setup makes a board-layout view where none takes its columns from Status. Only
@@ -44,12 +59,18 @@ _FENCE = re.compile(r"^(```|~~~)")
 _STATUS = re.compile(r"^\*\*Status:\*\*\s*(.*?)\s*$")
 
 FIELD = "Status"
-STATUSES = ("Backlog", "Ready", "In Progress", "Done")
+STATUSES = ("Backlog", "Todo", "In Progress", "Done")
 #: The columns a move takes: every Status option setup writes.
 COLUMNS = STATUSES
-COLORS = {"Backlog": "GRAY", "Ready": "BLUE", "In Progress": "YELLOW", "Done": "GREEN"}
-#: A fresh board's first option, which setup renames to Backlog, keeping its id.
-FRESH = "Todo"
+COLORS = {"Backlog": "GRAY", "Todo": "BLUE", "In Progress": "YELLOW", "Done": "GREEN"}
+#: The option an older kit's board holds for Todo, which setup renames, keeping its id.
+OLD, NEW = "Ready", "Todo"
+#: The columns an open issue's card sits in, each the name of the status it gives the issue.
+OPEN = STATUSES[:-1]
+#: The close reasons Done would turn into completed.
+UNDONE = ("NOT_PLANNED", "DUPLICATE")
+#: The project setting that keeps issue and card in step, which no API reads or turns on.
+SYNC = "Sync with issue status"
 #: The built-in workflows a board keeps on, each with the value or filter it holds.
 WORKFLOWS = (
     ("Item closed", "Status: Done"),
@@ -89,7 +110,7 @@ pageInfo{hasNextPage endCursor}
 nodes{id isArchived
 fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}
 content{__typename
-... on Issue{number url repository{nameWithOwner}}
+... on Issue{number url repository{nameWithOwner} stateReason status{name}}
 ... on PullRequest{number url repository{nameWithOwner}}}}}}}}}"""
 _OPTIONS = """mutation($f:ID!,$o:[ProjectV2SingleSelectFieldOptionInput!]!){
 updateProjectV2Field(input:{fieldId:$f,singleSelectOptions:$o}){
@@ -101,7 +122,13 @@ value:{singleSelectOptionId:$v}}){clientMutationId}"""
 _SET = f"mutation($p:ID!,$i:ID!,$f:ID!,$v:String!){{{_VALUE}}}"
 # Adding an issue whose card is archived brings that card back, with its Status kept.
 _ADD = """mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){
-item{id fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}"""
+item{id fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}
+content{... on Issue{status{name}}}}}}"""
+# The statuses an issue in the repository can take; none where it has no issue statuses.
+_PLANNING = """query($o:String!,$n:String!){repository(owner:$o,name:$n){
+planningStatuses(first:20){nodes{id name}}}}"""
+_STATUS_SET = """mutation($i:ID!,$s:ID!){
+setIssueStatus(input:{issueId:$i,statusId:$s}){clientMutationId}}"""
 
 
 class BoardError(Exception):
@@ -243,14 +270,14 @@ def _sent(choice: dict, name: str | None = None) -> dict:
 def statuses(existing: list[dict]) -> tuple[list[dict] | None, list[str]]:
     """The option list to write, or None where all four are there; the options kept beyond them.
 
-    The four come first, in the board's order, each with its id where it has one, and a
-    fresh board's Todo becomes Backlog wherever Backlog is missing. Every other option
-    goes back after Done, as it is.
+    The four come first, in the board's order, each with its id where it has one, and an
+    older kit's Ready becomes Todo wherever Todo is missing. Every other option goes back
+    after Done, as it is.
     """
     by_name = {choice["name"]: choice for choice in existing}
-    renamed = FRESH in by_name and "Backlog" not in by_name
+    renamed = OLD in by_name and NEW not in by_name
     if renamed:
-        by_name["Backlog"] = by_name.pop(FRESH)
+        by_name[NEW] = by_name.pop(OLD)
     kept = {by_name[name]["id"] for name in STATUSES if name in by_name}
     extras = [choice for choice in existing if choice["id"] not in kept]
     if not renamed and all(name in by_name for name in STATUSES):
@@ -279,6 +306,9 @@ class Setup:
     public: bool = True
     #: Issues whose card setup left in Backlog though their plan has a status.
     parked: list[int] = field(default_factory=list)
+    #: Closed issues whose card setup left with no Status, since Done would close them as
+    #: completed: closed as not planned or as duplicate.
+    undone: list[int] = field(default_factory=list)
     #: The link of the board-layout view setup made, where it made one.
     view: str | None = None
     #: The link of a "View 1" table view to rename to Table in the web UI.
@@ -352,11 +382,56 @@ def _items(owner: str, number: int) -> list[dict]:
                     "url": content.get("url"),
                     "number": content.get("number"),
                     "repository": (content.get("repository") or {}).get("nameWithOwner"),
+                    "reason": content.get("stateReason"),
+                    "issue_status": (content.get("status") or {}).get("name"),
                 }
             )
         if not page["pageInfo"]["hasNextPage"]:
             return found
         after = page["pageInfo"]["endCursor"]
+
+
+def _key(name: str | None) -> str:
+    """A column's or a status's name as the sync matches them: case and spaces aside."""
+    return "".join((name or "").split()).lower()
+
+
+def _align(
+    repo: dict,
+    issues: list[dict],
+    columns: dict[str, str],
+    held: dict[str, str | None],
+    report: Callable[[str], None],
+) -> None:
+    """Give each open issue whose card sits in an open column that column's status.
+
+    ``columns`` maps an issue's link to its card's column once setup's writes are done,
+    and ``held`` to the status the issue held when its card was read.
+    """
+    behind = [
+        (issue, columns[issue["url"]])
+        for issue in issues
+        if columns.get(issue["url"]) in OPEN
+        and _key(columns[issue["url"]]) != _key(held.get(issue["url"]))
+    ]
+    if not behind:
+        return
+    owner, name = repo["owner"]["login"], repo["name"]
+    data = graphql("reading the issue statuses", _PLANNING, o=owner, n=name)
+    nodes = ((data.get("repository") or {}).get("planningStatuses") or {}).get("nodes") or []
+    named = {_key(node["name"]): node for node in nodes}
+    if not named:
+        report(f"{repo['nameWithOwner']} has no issue statuses: no issue's status set")
+        return
+    report(f"issue statuses to set: {len(behind)}")
+    for issue, column in behind:
+        status, was = named.get(_key(column)), held.get(issue["url"]) or "none"
+        if not status:
+            report(f"#{issue['number']}: no issue status named {column}, left at {was}")
+            continue
+        step = f"setting #{issue['number']}'s status"
+        graphql(step, _STATUS_SET, i=issue["id"], s=status["id"])
+        report(f"#{issue['number']}: issue status {status['name']} (was {was})")
 
 
 def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) -> Setup:
@@ -403,6 +478,9 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
     open_urls = {i["url"] for i in issues}
     under_way = {i["url"] for i in issues if planned(i.get("body"))}
     on_board = {item["url"] for item in items}
+    # Each card's column once the writes below are done, and its issue's status as read.
+    columns = {item["url"]: item["status"] for item in items if item["status"]}
+    held = {item["url"]: item["issue_status"] for item in items}
 
     def column(url: str) -> str:
         """The column an issue with no Status takes; In Progress says why on its line."""
@@ -416,7 +494,7 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
     # An open issue with no card listed is added: a card archived after its close comes
     # back in the column its plan gives, a card archived from another column where it was.
     missing = [i for i in issues if i["url"] not in on_board]
-    unset: list[tuple[str, str, int]] = []  # (column, card, issue) for a card with no Status
+    unset: list[dict] = []  # this repository's issues' cards with no Status
     for item in items:
         ours = item["type"] == "Issue" and item["repository"] == repo["nameWithOwner"]
         if item["status"]:
@@ -425,8 +503,10 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
             continue
         if not ours:
             done.left += 1
+        elif item["url"] not in open_urls and item["reason"] in UNDONE:
+            done.undone.append(item["number"])
         else:
-            unset.append((column(item["url"]), item["id"], item["number"]))
+            unset.append(item)
 
     if missing or unset:
         report(f"cards to write: {len(missing) + len(unset)}")
@@ -434,22 +514,26 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
         step = f"adding #{issue['number']}"
         added = graphql(step, _ADD, p=project["id"], c=issue["id"])["addProjectV2ItemById"]["item"]
         had = (added.get("fieldValueByName") or {}).get("name")
+        held[issue["url"]] = ((added.get("content") or {}).get("status") or {}).get("name")
         done.written += 1
         if had and had != "Done":
             if had == "Backlog" and issue["url"] in under_way:
                 done.parked.append(issue["number"])
+            columns[issue["url"]] = had
             report(f"#{issue['number']}: {had}, brought back from the archive")
             continue
-        target = column(issue["url"])
+        target = columns[issue["url"]] = column(issue["url"])
         step = f"putting #{issue['number']} in {target}"
         graphql(step, _SET, p=project["id"], i=added["id"], f=status["id"], v=ids[target])
         verb = "brought back from the archive" if had else "added"
         report(f"#{issue['number']}: {target}, {verb}{why(target)}")
-    for target, card, issue_number in unset:
-        step = f"putting #{issue_number} in {target}"
-        graphql(step, _SET, p=project["id"], i=card, f=status["id"], v=ids[target])
+    for item in unset:
+        target = columns[item["url"]] = column(item["url"])
+        step = f"putting #{item['number']} in {target}"
+        graphql(step, _SET, p=project["id"], i=item["id"], f=status["id"], v=ids[target])
         done.written += 1
-        report(f"#{issue_number}: {target}{why(target)}")
+        report(f"#{item['number']}: {target}{why(target)}")
+    _align(repo, issues, columns, held, report)
 
     # Last of the writes, so a failure here leaves the rest done and a run again makes only it.
     views = project["views"]["nodes"]
@@ -468,6 +552,7 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
         done.rename = f"{project['url']}/views/{fresh[0]['number']}"
 
     enabled = {node["name"]: node["enabled"] for node in project["workflows"]["nodes"]}
+    done.workflows.append(f'turn on "{SYNC}", or confirm it is on')
     for name, value in WORKFLOWS:
         if name == "Auto-add to project":
             value = f"repository {repo['nameWithOwner']} and filter {value}"
