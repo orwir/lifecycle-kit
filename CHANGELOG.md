@@ -4,7 +4,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
-## Unreleased
+## [2.0.0] — 2026-12-09
 
 - `lifecycle tidy` counts a commit by the rebase that rewrote it: a task that rebased over another's changelog line before it landed was kept for good as "a commit of its own not on next", its worktree never offered to `--remove` and its branch never deleted
 - A finished task's session cleans up after it: a fresh Claude Code session's start fast-forwards the primary checkout and deletes the landed branches no checkout holds, as plain `lifecycle tidy` now does too, each line naming the commit the branch was at; `--remove` stays the maintainer's word for worktrees, and the complete skill's report ends on ending the session ([#119](https://github.com/orwir/lifecycle-kit/issues/119))

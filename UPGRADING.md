@@ -10,7 +10,7 @@ and frozen records as written whatever files it lists: a step need not repeat it
 step's own exception holds beside it. A task's steps wait under `## Unreleased` at the
 top until a release dates them.
 
-## Unreleased
+## [2.0.0] — 2026-12-09
 
 - in `.github/ISSUE_TEMPLATE/task.md` and `bug.md`, where the repository copied the kit's issue templates, the capture comment and the plan take the kit's new text: `## Plan` keeps Status, Behaviour, Decisions and Departures, and a last `## Implementation`, which the complete skill deletes when the task lands, holds Simplicity, Steps (formerly *Technical details*, with the **Seams:** line), Verification and Notes (the minor `Taken:` lines and the `Watch:` lines); issues already open keep their bodies (`git grep -n "### Technical details" .github/ISSUE_TEMPLATE` lists the copies).
 - in `AGENTS.md` and any other tracked doc that names the board's Ready column (`git grep -n -w Ready` lists the candidates), Ready becomes Todo, `lifecycle board <N>... Ready` among them, since the kit's `lifecycle board` refuses Ready as no column; then, on GitHub, where `.lifecycle.toml` names a `[board]`, on the maintainer's go-ahead: run `lifecycle board setup`, which renames the board's Ready to Todo keeping its cards and their order, and sets each open issue's status to its card's column; then the maintainer turns on "Sync with issue status" and makes each other workflow step it prints in the board's web UI, since no API turns either on, or reads a workflow's value or the sync: the upgrade's hand-back carries those lines for the maintainer, and counts only the setup run as made.
