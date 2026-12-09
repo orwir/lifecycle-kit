@@ -5,10 +5,11 @@ branch, once its work is on the integration branch.
 The primary checkout follows by fast-forward alone, wherever git allows it, edits or not:
 a long-lived local edit would otherwise hold it back for good. A worktree goes only once
 every commit made on its branch is on the integration branch, or a patch-equivalent of it
-is (a rebase before the push makes one), and its tree holds nothing: a fresh session's
-worktree, cut from the integration branch with nothing of its own, has its HEAD there
-too, and a branch reset after its commit may have dropped that commit. Nothing is
-fetched: a push from any worktree moves the remote-tracking ref they all share.
+is, the commits a rebase rewrote counting by its result, and its tree holds nothing: a
+fresh session's worktree, cut from the integration branch with nothing of its own, has
+its HEAD there too, and a branch reset after its commit may have dropped that commit.
+Nothing is fetched: a push from any worktree moves the remote-tracking ref they all
+share.
 
 A worktree on a detached HEAD, which an assistant's archive leaves to reuse it and
 ``git worktree add --detach`` makes, names no branch, and no git record names the one it
@@ -37,6 +38,9 @@ from pathlib import Path
 #: The reflog subjects of a commit made on the branch, ``commit (amend)`` among them.
 MADE = ("commit", "cherry-pick:", "revert:", "am:")
 AMEND = "commit (amend):"
+#: How a rebase's own reflog entries end their action, the subject before its first ": ",
+#: as ``rebase (start)``, ``rebase -i (finish)`` or ``pull --rebase (finish)``.
+STARTED, FINISHED = "(start)", "(finish)"
 #: The most names a line gives before it counts the rest.
 NAMED = 5
 #: Only Windows refuses to rename a folder a process holds; elsewhere nothing shows it.
@@ -301,26 +305,42 @@ def fast_forward(root: Path, integration: str) -> tuple[bool, str]:
 
 def _made(root: Path, ref: str) -> list[str] | None:
     """The commits the ref's reflog records as made on it, oldest first; an amended one
-    gives way to its amend. None where git could not read the reflog: a ref with no reflog
-    reads as one with nothing made on it, never a failed read."""
+    gives way to its amend, and the ones a rebase rewrote to its result. None where git
+    could not read the reflog: a ref with no reflog reads as one with nothing made on it,
+    never a failed read."""
     log = _git(root, "reflog", "show", "--format=%H%x00%gs", ref, "--")
     if log is None:
         return None
     entries = [line.split("\0", 1) for line in reversed(log.splitlines()) if "\0" in line]
     made: list[str] = []
-    before = None
+    before = began = None
     for sha, subject in entries:
+        action = subject.split(": ", 1)[0]
         if subject.startswith(AMEND) and before in made:
             made.remove(before)
         if subject.startswith(MADE):
             made.append(sha)
+        elif action.endswith(STARTED):
+            began = before
+        elif action.endswith(FINISHED):
+            # The rebase rewrote the commits made that the ref held as it began: HEAD before
+            # the rebase's start, or a branch's entry before its finish, the only one it has.
+            began = began or before
+            held = [c for c in made if began and _ancestor(root, c, began)]
+            if held:
+                made = [c for c in made if c not in held] + [sha]
+            began = None
         before = sha
     return made
 
 
+def _ancestor(root: Path, commit: str, of: str) -> bool:
+    return _run(root, "merge-base", "--is-ancestor", commit, of).returncode == 0
+
+
 def _on(root: Path, commit: str, upstream: str) -> bool:
     """``commit`` is on ``upstream``, or a patch-equivalent of it is."""
-    if _run(root, "merge-base", "--is-ancestor", commit, upstream).returncode == 0:
+    if _ancestor(root, commit, upstream):
         return True
     cherry = _git(root, "cherry", upstream, commit, f"{commit}^")
     return bool(cherry) and all(line.startswith("-") for line in cherry.splitlines())
@@ -332,7 +352,7 @@ def _off(root: Path, made: list[str], head: str | None, integration: str, off: s
     upstream = _landing(root, integration) or _upstream(integration)
     if any(not _on(root, commit, upstream) for commit in made):
         return f"a commit of its own not on {integration} ({AWAY})"
-    if not head or _run(root, "merge-base", "--is-ancestor", head, upstream).returncode != 0:
+    if not head or not _ancestor(root, head, upstream):
         return off
     return None
 

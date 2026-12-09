@@ -189,20 +189,41 @@ def test_no_integration_branch_here_or_on_origin_does_nothing_and_says_why(clone
     assert tree.exists() and "task-1" in branches(clone.primary)
 
 
-def test_a_commit_rebased_before_it_landed_counts_as_landed(clone):
-    """A push refused because the branch moved rebases first: the commit made on the branch
-    is not on origin's, but its rebase, a patch-equivalent, is."""
-    tree = clone.task("task-1")
-    made = commit(tree, "task-1")
+def _changelog_line(tree, at, line):
+    """A task's line under ``## Unreleased``, committed as every task adds one."""
+    path = tree / "CHANGELOG.md"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    lines.insert(at, line)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    git(tree, "commit", "-q", "-am", line)
+    return head(tree)
+
+
+@pytest.mark.parametrize("parked", [False, True], ids=["on-its-branch", "archived"])
+def test_a_commit_whose_rebase_changed_its_patch_counts_by_the_rebase(clone_of, parked):
+    """Parallel tasks, each rebased onto origin's next as a session starts, each add a
+    changelog line: the later one rebases again, over the first's, which lands in its
+    hunk's context, so no patch-equivalent of the commit made is on origin's; the
+    rebase's result stands for it."""
+    clone = clone_of({"CHANGELOG.md": "## Unreleased\n\n- one\n- two\n"})
+    first, later = clone.task("task-1"), clone.task("task-2")
     clone.elsewhere("meanwhile")
-    git(tree, "fetch", "-q", "origin")
-    git(tree, "rebase", "-q", "origin/next")
-    git(tree, "push", "-q", "origin", "HEAD:next")
-    assert subprocess.run(
-        ["git", "-C", str(tree), "merge-base", "--is-ancestor", made, "origin/next"]
-    ).returncode
+    git(first, "fetch", "-q", "origin")
+    for tree in (first, later):
+        git(tree, "rebase", "-q", "origin/next")
+    _changelog_line(first, 2, "- task-1")
+    git(first, "push", "-q", "origin", "HEAD:next")
+    made = _changelog_line(later, 4, "- task-2")
+    git(later, "rebase", "-q", "origin/next")
+    git(later, "push", "-q", "origin", "HEAD:next")
+    assert git(later, "cherry", "origin/next", made, f"{made}^").startswith("+")
+    if parked:
+        park(first)
+        park(later)
     report = tidy.tidy(clone.primary, "next", remove=True)
-    assert f"{tree.as_posix()}: removed, its branch task-1 deleted" in report.lines
+    assert not report.refused
+    assert not first.exists() and not later.exists()
+    assert not {"task-1", "task-2"} & set(branches(clone.primary))
 
 
 def test_an_amended_commit_counts_by_its_amend(clone):
@@ -242,8 +263,34 @@ def _picked_away(clone, tree):
     git(tree, "reset", "-q", "--hard", "origin/next")
 
 
+def _rebased(clone, tree):
+    clone.elsewhere("meanwhile")
+    git(tree, "fetch", "-q", "origin")
+    git(tree, "rebase", "-q", "origin/next")
+
+
+def _rebased_then_reset(clone, tree):
+    commit(tree, "never-pushed")
+    _rebased(clone, tree)
+    git(tree, "reset", "-q", "--hard", "origin/next")
+
+
+def _reset_away_then_landed(clone, tree):
+    """A commit reset away, then a later one rebased and landed: the rebase rewrote the
+    later one alone."""
+    _reset_away(clone, tree)
+    commit(tree, "task")
+    _rebased(clone, tree)
+    git(tree, "push", "-q", "origin", "HEAD:next")
+
+
 def _fresh(clone, tree):
     pass
+
+
+def _fresh_rebased(clone, tree):
+    """A fresh session's first step: a rebase onto origin's next, nothing made."""
+    _rebased(clone, tree)
 
 
 def _locked(clone, tree):
@@ -257,7 +304,10 @@ KEPT = [
     (_untracked, "edits or untracked files"),
     (_reset_away, f"a commit of its own not on next ({AWAY})"),
     (_picked_away, f"a commit of its own not on next ({AWAY})"),
+    (_rebased_then_reset, f"a commit of its own not on next ({AWAY})"),
+    (_reset_away_then_landed, f"a commit of its own not on next ({AWAY})"),
     (_fresh, "no commit of its own (a fresh session's)"),
+    (_fresh_rebased, "no commit of its own (a fresh session's)"),
     (_locked, "locked"),
 ]
 

@@ -6,6 +6,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ## Unreleased
 
+- `lifecycle tidy` counts a commit by the rebase that rewrote it: a task that rebased over another's changelog line before it landed was kept for good as "a commit of its own not on next", its worktree never offered to `--remove` and its branch never deleted
 - A finished task's session cleans up after it: a fresh Claude Code session's start fast-forwards the primary checkout and deletes the landed branches no checkout holds, as plain `lifecycle tidy` now does too, each line naming the commit the branch was at; `--remove` stays the maintainer's word for worktrees, and the complete skill's report ends on ending the session ([#119](https://github.com/orwir/lifecycle-kit/issues/119))
 - Whether a repository keeps its board is the maintainer's call, weighed on its work over time and the people on it: a small open count or an empty Todo is a question for them, never a reason to drop the board, and where Todo holds nothing the open issues are the plan; Auto-archive stays the recommended default, and the kickstart and setup's line say it also archives the closed cards already past its filter (#66)
 - A task's issue keeps only what lasts: the how moves to a last `## Implementation` that landing deletes, titles stay under 60 characters, a capture holds no proposal, landing writes no comment, and a commit says why in a paragraph (#123)
