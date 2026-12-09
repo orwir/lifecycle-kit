@@ -1,9 +1,10 @@
 """Agent hook entry points: a JSON event on stdin, a verdict back.
 
 Claude Code hooks use ``pre_bash`` and ``session_start`` (``tool_input.command``,
-``agent_type``, ``cwd``; exit 2 to block, plain stdout on session start). Antigravity hooks
-use ``agy_pre_command`` and ``agy_session_start`` (``toolCall.args.CommandLine``, ``cwd``,
-``workspacePaths``; JSON on stdout with exit 0, since non-zero fails open in Antigravity).
+``agent_type``, ``cwd``, ``source``; exit 2 to block, plain stdout on session start).
+Antigravity hooks use ``agy_pre_command`` and ``agy_session_start``
+(``toolCall.args.CommandLine``, ``cwd``, ``workspacePaths``; JSON on stdout with exit 0,
+since non-zero fails open in Antigravity).
 Claude's guard filters by ``agent_type``; Antigravity's attaches only to the reviewer agent.
 """
 
@@ -12,9 +13,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from . import doctor, readonly
+from . import doctor, readonly, tidy
 from .config import ConfigError, find_root, load
 
+#: The ``source`` of Claude Code's SessionStart event for a new session, as its hooks
+#: reference names it, beside ``resume``, ``clear``, ``compact`` and ``fork``.
+STARTUP = "startup"
 # The plugin-scoped name Claude Code gives a plugin subagent's events, as its docs say;
 # a live session showed it on 2026-11-21, when the guard refused a reviewer's command.
 REVIEWER = "lifecycle:reviewer"
@@ -35,15 +39,23 @@ def _format_findings(findings: list[doctor.Finding], header: str = "lifecycle ki
 
 
 def session_start(event: dict) -> str:
-    """What the session should know before its first task, or nothing."""
+    """What the session should know before its first task, or nothing. A fresh session
+    runs tidy's pass first, so a fast-forward it made leaves doctor nothing to note; a
+    resume, a clear or a compaction runs doctor alone."""
     try:
         config = load(Path(event.get("cwd") or "."))
     except ConfigError as error:
         return f"lifecycle kit: {error}"
     if config is None:
         return ""
-    findings = doctor.check(config)
-    return _format_findings(findings) if findings else ""
+    lines = []
+    if event.get("source") == STARTUP:
+        try:
+            lines += [f"tidy: {line}" for line in tidy.start(config.root, config.integration).lines]
+        except Exception as error:  # the pass never costs the session doctor's findings
+            lines.append(f"tidy: the session start's pass failed: {error}")
+    lines += [finding.message for finding in doctor.check(config)]
+    return "lifecycle kit:\n" + "\n".join(f"- {line}" for line in lines) if lines else ""
 
 
 def _deny(reason: str) -> dict:

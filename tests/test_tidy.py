@@ -80,6 +80,39 @@ def test_a_clashing_edit_refuses_the_fast_forward_and_changes_nothing(clone):
     assert (clone.primary / "shared.txt").read_text(encoding="utf-8") == "mine"
 
 
+def test_a_session_start_fast_forwards_and_deletes_the_landed_branches_saying_only_that(clone):
+    """The pass a fresh session's start runs: no line for what it keeps, no worktree
+    surveyed, and nothing at all once nothing changes."""
+    kept = clone.task("task-1")
+    commit(kept, "never-pushed")
+    git(clone.primary, "worktree", "remove", str(kept))
+    landed = clone.task("task-2")
+    clone.land(landed)
+    git(clone.primary, "branch", "idle", "origin/next")
+    short = git(clone.primary, "rev-parse", "--short", "idle")
+    report = tidy.start(clone.primary, "next")
+    assert len(report.lines) == 2 and not report.refused
+    assert report.lines[0].endswith(f"fast-forwarded next by 1 commit(s) to {short}")
+    assert report.lines[1] == f"branch idle: deleted, checked out nowhere (was {short})"
+    assert head(clone.primary) == git(clone.primary, "rev-parse", "origin/next")
+    assert {"task-1", "task-2"} <= set(branches(clone.primary)) and landed.exists()
+    assert "idle" not in branches(clone.primary)
+    assert tidy.start(clone.primary, "next") == tidy.Report(())
+
+
+def test_a_session_start_says_a_refused_fast_forward(clone):
+    (clone.primary / "shared.txt").write_text("mine", encoding="utf-8")
+    tree = clone.task("task-1")
+    commit(tree, "shared", "theirs")
+    git(tree, "push", "-q", "origin", "HEAD:next")
+    report = tidy.start(clone.primary, "next")
+    assert report.refused
+    assert report.lines[0].endswith(
+        "the fast-forward of next to origin/next was refused, nothing changed: error: Your "
+        "local changes to the following files would be overwritten by merge: shared.txt"
+    )
+
+
 @pytest.mark.parametrize(
     ("make", "says"),
     [
@@ -278,27 +311,24 @@ def admin(tree):
 DETACHED = "a detached HEAD with no branch to delete"
 
 
-def test_an_archived_worktree_goes_and_the_branch_it_left_with_it(clone):
+def test_an_archived_worktree_waits_for_the_word_and_the_branch_it_left_goes_unasked(clone):
     tree = clone.task("task-1")
     clone.land(tree)
     park(tree)
+    short = git(clone.primary, "rev-parse", "--short", "task-1")
     listing = tidy.tidy(clone.primary, "next")
     assert f"landed {tree.as_posix()}, a detached HEAD" in listing.lines
-    assert "landed branch task-1, checked out nowhere" in listing.lines
+    assert f"branch task-1: deleted, checked out nowhere (was {short})" in listing.lines
     assert listing.lines[-1] == (
-        "1 other landed worktree(s) and 1 landed branch(es) checked out nowhere: on the "
-        "maintainer's word, `lifecycle tidy --remove` removes them"
+        "1 other landed worktree(s): on the maintainer's word, `lifecycle tidy --remove` "
+        "removes them; 1 of 1 landed branch(es) checked out nowhere deleted"
     )
-    assert tree.exists() and "task-1" in branches(clone.primary), "listing removes nothing"
+    assert tree.exists() and "task-1" not in branches(clone.primary)
     report = tidy.tidy(clone.primary, "next", remove=True)
     assert f"{tree.as_posix()}: removed, {DETACHED}" in report.lines
-    assert "branch task-1: deleted, checked out nowhere" in report.lines
-    assert report.lines[-1] == (
-        "1 of 1 other landed worktree(s) removed, 1 of 1 landed branch(es) checked out "
-        "nowhere deleted"
-    )
+    assert report.lines[-1] == "1 of 1 other landed worktree(s) removed"
     assert not report.refused
-    assert not tree.exists() and "task-1" not in branches(clone.primary)
+    assert not tree.exists()
 
 
 def test_a_scratch_worktree_left_clean_at_a_landed_commit_goes(clone):
@@ -493,9 +523,10 @@ def test_a_landed_branch_no_checkout_holds_goes_whatever_left_it(clone):
     git(clone.primary, "worktree", "remove", str(tree))
     git(clone.primary, "fetch", "-q", "origin")
     git(clone.primary, "branch", "idle", "origin/next")
-    report = tidy.tidy(clone.primary, "next", remove=True)
-    assert "branch task-1: deleted, checked out nowhere" in report.lines
-    assert "branch idle: deleted, checked out nowhere" in report.lines
+    was = {name: git(clone.primary, "rev-parse", "--short", name) for name in ("task-1", "idle")}
+    report = tidy.tidy(clone.primary, "next")
+    assert f"branch task-1: deleted, checked out nowhere (was {was['task-1']})" in report.lines
+    assert f"branch idle: deleted, checked out nowhere (was {was['idle']})" in report.lines
     assert report.lines[-1] == "2 of 2 landed branch(es) checked out nowhere deleted"
     assert not {"task-1", "idle"} & set(branches(clone.primary))
 
@@ -504,7 +535,7 @@ def test_a_branch_no_checkout_holds_with_work_not_landed_stays(clone):
     tree = clone.task("task-1")
     commit(tree, "never-pushed")
     git(clone.primary, "worktree", "remove", str(tree))
-    report = tidy.tidy(clone.primary, "next", remove=True)
+    report = tidy.tidy(clone.primary, "next")
     assert f"kept branch task-1: a commit of its own not on next ({AWAY})" in report.lines
     assert report.lines[-1] == "no other landed worktree or branch to remove"
     assert "task-1" in branches(clone.primary)
@@ -605,21 +636,105 @@ def test_a_branch_that_fails_its_check_again_before_its_deletion_stays(clone, mo
     assert "idle" in branches(clone.primary)
 
 
-def test_a_refused_deletion_of_a_branch_no_checkout_holds_is_said(clone, monkeypatch):
+@pytest.mark.parametrize("run", [tidy.tidy, tidy.start], ids=["tidy", "start"])
+def test_a_refused_deletion_of_a_branch_no_checkout_holds_is_said(clone, monkeypatch, run):
     git(clone.primary, "fetch", "-q", "origin")
     git(clone.primary, "branch", "idle", "origin/next")
     real = tidy._run
 
-    def run(root, *args):
+    def run_(root, *args):
         if args[:2] == ("branch", "-D"):
             return subprocess.CompletedProcess(args, 1, "", "error: cannot delete branch")
         return real(root, *args)
 
-    monkeypatch.setattr(tidy, "_run", run)
-    report = tidy.tidy(clone.primary, "next", remove=True)
+    monkeypatch.setattr(tidy, "_run", run_)
+    report = run(clone.primary, "next")
     assert report.refused
     assert "branch idle: its deletion was refused: error: cannot delete branch" in report.lines
     assert "idle" in branches(clone.primary)
+
+
+def _racing(real):
+    """``tidy._run`` with another run's ``git branch -D`` a moment ahead of each of its own."""
+
+    def run(root, *args):
+        if args[:2] == ("branch", "-D"):
+            real(root, *args)
+        return real(root, *args)
+
+    return run
+
+
+def test_a_branch_another_run_deleted_while_this_one_judged_it_goes_unsaid(clone, monkeypatch):
+    git(clone.primary, "fetch", "-q", "origin")
+    git(clone.primary, "branch", "idle", "origin/next")
+    real = tidy._loose
+
+    def loose(root, branch, integration):
+        git(clone.primary, "branch", "-D", branch)
+        return real(root, branch, integration)
+
+    monkeypatch.setattr(tidy, "_loose", loose)
+    report = tidy.tidy(clone.primary, "next")
+    assert not report.refused
+    assert not any("idle" in line for line in report.lines)
+
+
+def test_a_branch_another_run_deleted_before_its_check_again_goes_unsaid(clone, monkeypatch):
+    git(clone.primary, "fetch", "-q", "origin")
+    git(clone.primary, "branch", "idle", "origin/next")
+    real, judged = tidy._loose, []
+
+    def loose(root, branch, integration):
+        judged.append(branch)
+        if len(judged) == 2:
+            git(clone.primary, "branch", "-D", branch)
+        return real(root, branch, integration)
+
+    monkeypatch.setattr(tidy, "_loose", loose)
+    report = tidy.tidy(clone.primary, "next")
+    assert len(judged) == 2, "the second judgement is the deletion's own"
+    assert not report.refused
+    assert not any("idle" in line for line in report.lines)
+
+
+@pytest.mark.parametrize("run", [tidy.tidy, tidy.start], ids=["tidy", "start"])
+def test_a_branch_another_run_deletes_just_ahead_of_this_one_goes_unsaid(clone, monkeypatch, run):
+    git(clone.primary, "fetch", "-q", "origin")
+    git(clone.primary, "branch", "idle", "origin/next")
+    monkeypatch.setattr(tidy, "_run", _racing(tidy._run))
+    report = run(clone.primary, "next")
+    assert not report.refused
+    assert not any("idle" in line for line in report.lines)
+    assert "idle" not in branches(clone.primary)
+
+
+def test_a_removed_worktrees_branch_another_run_deleted_first_is_no_refusal(clone, monkeypatch):
+    tree = clone.task("task-1")
+    clone.land(tree)
+    monkeypatch.setattr(tidy, "_run", _racing(tidy._run))
+    report = tidy.tidy(clone.primary, "next", remove=True)
+    assert not report.refused
+    assert f"{tree.as_posix()}: removed, its branch task-1 deleted by another run" in report.lines
+    assert not tree.exists() and "task-1" not in branches(clone.primary)
+
+
+def test_a_removed_worktrees_branch_gone_before_its_check_again_is_no_refusal(clone, monkeypatch):
+    tree = clone.task("task-1")
+    clone.land(tree)
+    real, judged = tidy._unlanded, []
+
+    def unlanded(root, worktree, integration):
+        judged.append(worktree)
+        if len(judged) == 2:
+            git(clone.primary, "branch", "-D", "task-1")
+        return real(root, worktree, integration)
+
+    monkeypatch.setattr(tidy, "_unlanded", unlanded)
+    report = tidy.tidy(clone.primary, "next", remove=True)
+    assert len(judged) == 2, "the second judgement is the removal's own"
+    assert not report.refused
+    assert f"{tree.as_posix()}: removed, its branch task-1 deleted by another run" in report.lines
 
 
 def test_a_worktree_whose_branch_reflog_cannot_be_read_stays(clone, monkeypatch):

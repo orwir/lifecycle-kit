@@ -1,4 +1,6 @@
-from lifecycle import doctor, hook
+import pytest
+from conftest import git
+from lifecycle import doctor, hook, tidy
 
 
 def bash(command, **event):
@@ -44,6 +46,39 @@ def test_session_start_lists_each_finding(monkeypatch, repo):
     ]
     monkeypatch.setattr(doctor, "check", lambda config: found)
     assert hook.session_start({"cwd": str(repo.root)}) == "lifecycle kit:\n- one\n- two"
+
+
+@pytest.mark.parametrize("source", ["resume", "clear", "compact", None])
+def test_only_a_fresh_session_start_deletes_the_landed_branches(clone, source):
+    git(clone.primary, "fetch", "-q", "origin")
+    git(clone.primary, "branch", "idle", "origin/next")
+    short = git(clone.primary, "rev-parse", "--short", "idle")
+    cwd = str(clone.primary)
+    later = {"cwd": cwd, "source": source} if source else {"cwd": cwd}
+    assert hook.session_start(later) == ""
+    assert "idle" in git(clone.primary, "branch", "--list", "idle")
+    assert hook.session_start({"cwd": cwd, "source": "startup"}) == (
+        f"lifecycle kit:\n- tidy: branch idle: deleted, checked out nowhere (was {short})"
+    )
+    assert git(clone.primary, "branch", "--list", "idle") == ""
+
+
+def test_a_fresh_session_start_says_the_pass_before_doctor_and_outlives_its_failure(
+    monkeypatch, clone
+):
+    startup = {"cwd": str(clone.primary), "source": "startup"}
+    found = [doctor.Finding(doctor.NOTE, "one", doctor.REBASE)]
+    monkeypatch.setattr(doctor, "check", lambda config: found)
+    monkeypatch.setattr(tidy, "start", lambda root, integration: tidy.Report(("did",)))
+    assert hook.session_start(startup) == "lifecycle kit:\n- tidy: did\n- one"
+
+    def fail(root, integration):
+        raise OSError("disk gone")
+
+    monkeypatch.setattr(tidy, "start", fail)
+    assert hook.session_start(startup) == (
+        "lifecycle kit:\n- tidy: the session start's pass failed: disk gone\n- one"
+    )
 
 
 def test_agy_session_start_never_falls_back_to_kit_checkout_cwd(kit_checkout, monkeypatch):

@@ -19,7 +19,7 @@ This runs only on the maintainer's explicit go-ahead to land this task, in their
 
    With no remote, `lifecycle land` lands it instead, fast-forwarding the integration branch to HEAD where it is checked out: a refusal that says to rebase is a rebase onto `<integration>` and the gate, then `lifecycle land` again only on green; any other holds the task, and a conflict stops with nothing landed.
 4. **Close.** A `Closes #<N>` closes the issue only on the default branch; elsewhere, `gh issue close <N>`, with no comment: GitHub's timeline names the commit. Each `[STEP]` box left for *Complete* runs now and is ticked; one that fails reopens the issue with a comment and moves the card back to In Progress. With every `[STEP]` box run, `## Implementation` is deleted from the body read fresh, by `task.md` § Landing.
-5. **Board and checkout:** `lifecycle board <N> Done` where there is a board; `lifecycle tidy`, which fast-forwards the primary checkout's integration branch to `origin`'s. Its `--remove` is the maintainer's word alone.
+5. **Board and checkout:** `lifecycle board <N> Done` where there is a board; `lifecycle tidy`, which fast-forwards the primary checkout's integration branch to `origin`'s and deletes the landed branches no checkout holds. Its `--remove`, which removes the landed worktrees, is the maintainer's word alone.
 6. **Report** in this shape, whether the batch landed, held or stopped, but for step 1's hand-back rendered again. It keeps the rules under the template in `task.md` § The brief, the readings of these steps standing in for the plan and packets; a step the repository does not have says nothing, and the coordinates line is left out where nothing was committed. A landing is held by anything in steps 1 to 4 that holds the task, stops the batch or reopens the issue; a hotfix push whose CI went on waits for the release.
 
    ```
@@ -29,5 +29,6 @@ This runs only on the maintainer's explicit go-ahead to land this task, in their
 
    - <one bullet per thing not routine: an issue filed, a file left out, a hook's line saying a check did not run, a step skipped or failed with why; held, what landed and what stays open or was reopened>
 
-   **For you:** <each thing waiting on the maintainer, in plain words: what holds the landing, with the ways on, recommended first; tidy's landed worktrees and branches, counted, which "remove" removes; a primary checkout tidy left to them; a kit gap GitHub refused, to file; a step only they can take>.
+   **For you:** <each thing waiting on the maintainer, in plain words: what holds the landing, with the ways on, recommended first; tidy's landed worktrees, counted, which "remove" removes; a primary checkout tidy left to them; a kit gap GitHub refused, to file; a step only they can take; last, on a landing that is done, ending this session: asked where the host gives the agent a way to end its own, else theirs to end>.
    ```
+7. **End the session** on the maintainer's word, after a landing that is done, by the way the host gives the agent to end its own session and no other: ending it frees its processes and its checkout.

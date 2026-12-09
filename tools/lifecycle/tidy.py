@@ -17,6 +17,11 @@ made on that HEAD and left behind. The branch it held is then checked out nowher
 branches no checkout holds take the branch test too, whatever left them; a branch nothing
 was made on goes once its head has landed, as no session works on it.
 
+Such a branch goes at every run, unasked: nothing on it is lost, and its line names the
+commit it was at. A worktree goes only on the maintainer's word, ``--remove``: its
+git-ignored files go with it, and git cannot restore those. A session's start runs
+``start``, the fast-forward and the branches alone, saying only what changed.
+
 A clone with no ``origin/<integration>``, as one with no remote, has nothing to follow, and
 the work is judged landed against its local integration branch, which ``lifecycle land``
 moves in the checkout that holds it.
@@ -50,6 +55,9 @@ UNDER_WAY = (
 REBASING = ("rebase-merge/head-name", "rebase-apply/head-name")
 BISECTING = "BISECT_START"
 AWAY = "reset away, not landed, or squash-merged"
+#: Why a branch no checkout holds stays when git could not read its reflog, as it cannot
+#: once another run deleted the branch.
+UNREAD = "its reflog could not be read"
 
 
 class TidyError(Exception):
@@ -394,7 +402,7 @@ def _loose(root: Path, branch: str, integration: str) -> str | None:
     One nothing was made on goes once its head has landed: no session works on it."""
     made = _made(root, f"refs/heads/{branch}")
     if made is None:
-        return "its reflog could not be read"
+        return UNREAD
     return _off(root, made, _tip(root, branch), integration, f"its head not on {integration}")
 
 
@@ -421,9 +429,12 @@ def strays(
     root: Path, integration: str, listed: list[Worktree], names: list[str]
 ) -> list[tuple[str, str | None]]:
     """Each of ``names`` no checkout in ``listed`` holds, but the integration and default
-    branches, with why it stays, or None where its own work has landed."""
+    branches and any deleted since, with why it stays, or None where its own work has
+    landed."""
     held = _holding(root, integration, listed)
-    return [(name, _loose(root, name, integration)) for name in names if name not in held]
+    judged = [(name, _loose(root, name, integration)) for name in names if name not in held]
+    # One another run deleted while this one judged it is gone, not kept.
+    return [(name, why) for name, why in judged if why != UNREAD or _tip(root, name)]
 
 
 def probe(path: Path) -> bool:
@@ -450,6 +461,8 @@ def probe(path: Path) -> bool:
 REMOVED = "removed"
 KEPT = "kept"
 REFUSED = "refused"
+#: A branch another run deleted since this one listed it: nothing to do or say.
+GONE = "gone"
 
 
 def _remove(root: Path, tree: Worktree, integration: str, here: Path | None) -> tuple[str, str]:
@@ -493,33 +506,39 @@ def _remove(root: Path, tree: Worktree, integration: str, here: Path | None) -> 
     how = "folder gone, its entry removed" if tree.prunable else "removed"
     if tree.branch is None:
         return REMOVED, f"{name}: {how}, a detached HEAD with no branch to delete"
+    # Once its worktree is gone the branch is checked out nowhere, and another run's
+    # session start may delete it first.
     again = _unlanded(root, tree, integration)
-    if again:
-        return REFUSED, f"{name}: {how}, its branch {tree.branch} kept: {again}"
-    deleted = _run(root, "branch", "-D", tree.branch)
-    if deleted.returncode != 0:
-        return REFUSED, f"{name}: {how}, its branch {tree.branch} kept: {_why(deleted)}"
-    return REMOVED, f"{name}: {how}, its branch {tree.branch} deleted"
+    deleted = None if again else _run(root, "branch", "-D", tree.branch)
+    if deleted is not None and deleted.returncode == 0:
+        return REMOVED, f"{name}: {how}, its branch {tree.branch} deleted"
+    if _tip(root, tree.branch) is None:
+        return REMOVED, f"{name}: {how}, its branch {tree.branch} deleted by another run"
+    why = again or _why(deleted)
+    return REFUSED, f"{name}: {how}, its branch {tree.branch} kept: {why}"
 
 
-def _delete(root: Path, branch: str, integration: str) -> tuple[str, str]:
+def _delete(root: Path, branch: str, integration: str) -> tuple[str, str | None]:
     """Delete a landed branch no checkout holds, judged again as it stands: how it ended,
-    and its line."""
+    and its line, None for one another run deleted since the listing."""
+    short = _git(root, "rev-parse", "--short", f"refs/heads/{branch}")
     again = _loose(root, branch, integration)
+    if not again and branch in _holding(root, integration, worktrees(root)):
+        again = "checked out since the listing"
+    deleted = None if again else _run(root, "branch", "-D", branch)
+    if deleted is not None and deleted.returncode == 0:
+        return REMOVED, f"branch {branch}: deleted, checked out nowhere (was {short})"
+    if _tip(root, branch) is None:
+        return GONE, None
     if again:
         return KEPT, f"kept branch {branch}: {again}"
-    if branch in _holding(root, integration, worktrees(root)):
-        return KEPT, f"kept branch {branch}: checked out since the listing"
-    deleted = _run(root, "branch", "-D", branch)
-    if deleted.returncode != 0:
-        return REFUSED, f"branch {branch}: its deletion was refused: {_why(deleted)}"
-    return REMOVED, f"branch {branch}: deleted, checked out nowhere"
+    return REFUSED, f"branch {branch}: its deletion was refused: {_why(deleted)}"
 
 
 def tidy(root: Path, integration: str, remove: bool = False) -> Report:
-    """Fast-forward the primary checkout, then list the linked worktrees whose own work
-    has landed and the landed branches no checkout holds, or with ``remove``, remove those
-    worktrees with their branches and delete those branches."""
+    """Fast-forward the primary checkout, delete the landed branches no checkout holds, and
+    list the linked worktrees whose own work has landed, or with ``remove``, remove those
+    worktrees with their branches."""
     ok, line = fast_forward(root, integration)
     lines = [line]
     refused = not ok
@@ -552,14 +571,35 @@ def tidy(root: Path, integration: str, remove: bool = False) -> Report:
             lines.append(f"kept branch {branch}: {why}")
             continue
         strayed += 1
-        if not remove:
-            lines.append(f"landed branch {branch}, checked out nowhere")
-            continue
         outcome, line = _delete(root, branch, integration)
-        lines.append(line)
+        if line:
+            lines.append(line)
         deleted += outcome == REMOVED
         refused = refused or outcome == REFUSED
     lines.append(_summary(remove, landed, removed, strayed, deleted))
+    return Report(tuple(lines), refused)
+
+
+def start(root: Path, integration: str) -> Report:
+    """A session's start: fast-forward the primary checkout where it is behind and delete
+    the landed branches no checkout holds, its lines only what changed or git refused. The
+    worktrees, whose survey is most of a whole run's time, are left to one."""
+    lines: list[str] = []
+    refused = False
+    if lag(root, integration).state == "behind":
+        ok, line = fast_forward(root, integration)
+        lines.append(line)
+        refused = not ok
+    if _landing(root, integration) is None:
+        return Report(tuple(lines), refused)
+    names = _branches(root)
+    for branch, why in strays(root, integration, worktrees(root), names):
+        if why:
+            continue
+        outcome, line = _delete(root, branch, integration)
+        if outcome in (REMOVED, REFUSED):
+            lines.append(line)
+        refused = refused or outcome == REFUSED
     return Report(tuple(lines), refused)
 
 
@@ -568,14 +608,14 @@ def _summary(remove: bool, landed: int, removed: int, strayed: int, deleted: int
     its own line, which says whether it had one."""
     if not landed and not strayed:
         return "no other landed worktree or branch to remove"
-    if remove:
-        parts = [f"{removed} of {landed} other landed worktree(s) removed"] if landed else []
-        if strayed:
-            parts.append(f"{deleted} of {strayed} landed branch(es) checked out nowhere deleted")
-        return ", ".join(parts)
-    parts = [f"{landed} other landed worktree(s)"] if landed else []
+    parts = []
+    if landed and remove:
+        parts.append(f"{removed} of {landed} other landed worktree(s) removed")
+    elif landed:
+        parts.append(
+            f"{landed} other landed worktree(s): on the maintainer's word, "
+            "`lifecycle tidy --remove` removes them"
+        )
     if strayed:
-        parts.append(f"{strayed} landed branch(es) checked out nowhere")
-    return (
-        " and ".join(parts) + ": on the maintainer's word, `lifecycle tidy --remove` removes them"
-    )
+        parts.append(f"{deleted} of {strayed} landed branch(es) checked out nowhere deleted")
+    return "; ".join(parts)

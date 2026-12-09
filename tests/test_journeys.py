@@ -282,3 +282,19 @@ def test_a_session_started_behind_names_tidy_and_is_quiet_once_it_ran(github, li
     )
     assert lifecycle(tree, "tidy")[0] == 0
     assert lifecycle(tree, "hook", "session-start", stdin=event) == (0, "", "")
+
+
+def test_a_fresh_session_start_fast_forwards_and_is_quiet_once_level(github, lifecycle):
+    clone = github.clone
+    tree = clone.task("task-5")
+    clone.land(clone.task("task-4"))
+    event = json.dumps({"cwd": str(tree), "source": "startup"})
+    code, out, err = lifecycle(tree, "hook", "session-start", stdin=event)
+    assert (code, err) == (0, "")
+    short = git(clone.primary, "rev-parse", "--short", "origin/next")
+    assert out == (
+        f"lifecycle kit:\n- tidy: primary checkout {posix(clone.primary)}: fast-forwarded next "
+        f"by 1 commit(s) to {short}\n"
+    )
+    assert git(clone.primary, "rev-parse", "HEAD") == git(clone.primary, "rev-parse", "origin/next")
+    assert lifecycle(tree, "hook", "session-start", stdin=event) == (0, "", "")
