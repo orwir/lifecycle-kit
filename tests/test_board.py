@@ -617,7 +617,9 @@ def test_each_workflow_is_turned_on_or_confirmed_with_its_value(monkeypatch):
         'turn on "Item closed" with Status: Done',
         'turn on "Item added to project" with Status: Backlog',
         'confirm "Auto-add to project" is set to repository o/r and filter is:issue is:open',
-        'turn on "Auto-archive items" with is:closed updated:<@today-14d',
+        'turn on "Auto-archive items" with is:closed updated:<@today-14d, recommended; it also '
+        "archives the closed cards already past it, which the board's Archived items page "
+        "restores",
     ]
 
 

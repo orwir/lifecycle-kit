@@ -78,6 +78,12 @@ WORKFLOWS = (
     ("Auto-add to project", "is:issue is:open"),
     ("Auto-archive items", "is:closed updated:<@today-14d"),
 )
+#: What turning Auto-archive on does, said where setup names it, since leaving it off is
+#: the maintainer's call.
+ARCHIVES = (
+    "recommended; it also archives the closed cards already past it, "
+    "which the board's Archived items page restores"
+)
 #: The board-layout view setup makes; a fresh board's table view, and the name it should take.
 VIEW, FRESH_VIEW, TABLE = "Board", "View 1", "Table"
 #: Past a project's cap of 50,000 items, so no list of open issues is cut short.
@@ -557,5 +563,6 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
         if name == "Auto-add to project":
             value = f"repository {repo['nameWithOwner']} and filter {value}"
         verb = f'confirm "{name}" is set to' if enabled.get(name) else f'turn on "{name}" with'
-        done.workflows.append(f"{verb} {value}")
+        note = f", {ARCHIVES}" if name == "Auto-archive items" else ""
+        done.workflows.append(f"{verb} {value}{note}")
     return done

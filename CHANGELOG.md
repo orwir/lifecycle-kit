@@ -6,6 +6,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ## Unreleased
 
+- Whether a repository keeps its board is the maintainer's call, weighed on its work over time and the people on it: a small open count or an empty Todo is a question for them, never a reason to drop the board, and where Todo holds nothing the open issues are the plan; Auto-archive stays the recommended default, and the kickstart and setup's line say it also archives the closed cards already past its filter (#66)
 - A task's issue keeps only what lasts: the how moves to a last `## Implementation` that landing deletes, titles stay under 60 characters, a capture holds no proposal, landing writes no comment, and a commit says why in a paragraph (#123)
 - A repository with no remote lands a task: the complete skill runs the new `lifecycle land`, which fast-forwards the integration branch where it is checked out, and `lifecycle tidy` judges what landed against that local branch (#122)
 - The board's Ready column is Todo, named as GitHub's issue status, and setup names turning on "Sync with issue status", so an issue's page and its `status:` filter say what its card's column says; setup renames Ready to Todo keeping its cards, gives each open issue its card's column as its status once, and leaves a card closed as not planned or as duplicate out of Done, which would close it as completed ([#120](https://github.com/orwir/lifecycle-kit/issues/120))
