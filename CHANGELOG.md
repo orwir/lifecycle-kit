@@ -4,7 +4,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
-## Unreleased
+## [2.1.0] — 2026-12-14
 
 - A test is written only where it earns its place: a bug that happened, new behaviour that crosses layers (one journey), or a break that would be silent and costly; everything else is `no test: <why>`, each behaviour is asserted at one level, the work round flags a test that guards nothing as it flags a missing one, and a defect is planted only to show a new journey bites or a test is a repeat ([#124](https://github.com/orwir/lifecycle-kit/issues/124))
 
