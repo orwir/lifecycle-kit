@@ -96,8 +96,10 @@ track progress).
 
 ### Verification
 
-How "done" is proven: a test per scenario that fails without the change, and the
-behaviour to observe; a command only beyond the gate.
+How "done" is proven: per scenario, the test that guards it, new or existing, how
+it is scored, or `no test: <why>`, as the lifecycle kit's
+[task.md § Simplicity first](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md#simplicity-first)
+sets them, and the behaviour to observe; a command only beyond the gate.
 
 ### Notes
 

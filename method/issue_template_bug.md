@@ -118,8 +118,12 @@ track progress).
 
 ### Verification
 
-The test that reproduces the bug and fails before the fix, the neighbours' tests,
-and the observable behaviour that flips; a command only beyond the gate.
+The one regression test at the level the bug slipped through, or the eval case that
+scores it, failing before the fix; for each neighbouring case, the test that guards
+it, how it is scored, or `no test: <why>`, as the
+lifecycle kit's
+[task.md § Simplicity first](https://github.com/orwir/lifecycle-kit/blob/main/method/task.md#simplicity-first)
+sets them; and the observable behaviour that flips; a command only beyond the gate.
 
 ### Notes
 

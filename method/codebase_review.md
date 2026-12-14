@@ -472,7 +472,7 @@ pytest --cov=packages --cov=apps --cov-report=term-missing
 
 Both tails matter:
 
-- **Low coverage** is the known smell — usually clusters around transport (HTTP handlers, bot command handlers, CLI entry points). Severity is usually `Drift-prone` or `Real bug`.
+- **Low coverage** is a finding only where a ground in `task.md` § Simplicity first earns the test that is missing. It usually clusters around transport (HTTP handlers, bot command handlers, CLI entry points). Severity is usually `Drift-prone` or `Real bug`.
 - **Suspiciously high coverage** is the inverse smell. A small module at 100% often has tests of framework behavior or trivial getters. Spot-check the last few covered lines for assertion value.
 - **Recently refactored modules at low coverage** are regression windows. Cross-reference `git log --since="30 days ago" --name-only` with the coverage report.
 
@@ -502,7 +502,7 @@ grep -rEn "@pytest.mark.parametrize" tests/ --include="*.py" -A1
 ```
 
 - **Snapshot / golden tests with no semantic value.** Tests that lock current output without claiming it's correct. Rename or replace with property-based assertions.
-- **Sentence pins.** A test that asserts a guide's, a prompt's or a message's sentence word for word, where nothing keys on it, fails on a rewording exactly as on a regression, and guards whichever rules the last task happened to pin. 10.G probes them.
+- **Sentence pins.** A test that asserts a guide's, a prompt's or a message's sentence word for word, where nothing keys on it, fails on a rewording exactly as on a regression, and guards whichever rules the last task happened to pin. Of the tests that read guides, prompts, templates or messages, keep a class check (a rule over every file), a cross-file contract (a marker, lead or command a tool, skill or reader keys on, or two copies held in step) and a negative on a prior an issue measured; convert a pin to the contract it stands for; delete wording no tool or reader keys on, a test that guards no failure worth guarding (`task.md` § Simplicity first).
 
 #### 10.D Quality & rule signals
 
@@ -531,7 +531,7 @@ comm -23 <(find packages apps -name "*.py" | sed 's|^|tests/|' | sort) \
 
 A naive mirror script over-flags because nested packages can collapse into a single test file (e.g. `packages/db/sqlite/messages.py` covered by `tests/packages/db/test_messages.py`). Pass the script output through a manual false-positive sweep, then surface only the real failure modes:
 
-- **Source file with no test, and no test inheritance from a higher-level file.** Real gap.
+- **Source file with no test, and no test inheritance from a higher-level file.** A real gap where a ground in `task.md` § Simplicity first earns it a test; otherwise none.
 - **Test file with no source file.** Stale test (source moved/renamed without updating the test path) or coverage of removed code.
 
 #### 10.F What each test guards, by its history
@@ -546,27 +546,16 @@ Each verdict, keep, convert or delete, carries that evidence.
 
 #### 10.G Planted-defect probe
 
-A test is judged by a defect planted where it guards, one one-line edit at a time, the tests run after each. A task plants in its own tree, where its uncommitted work is, and undoes each plant by hand, never by `git checkout` of a file its diff edits, reading `git diff` after the last plant for one left in, since the gate catches only a plant a test fails on. A review of a committed tree plants on a scratch worktree (`git worktree add --detach`). The defect is one a bug would make, a wrong value or a dropped step, and a test fails on its assertion: a defect that only raises or breaks an import shows the line ran, nothing more. One defect covers one behaviour and all its tests.
+A defect is planted for two uses only (`task.md` § Simplicity first): to show a new journey fails at a join it crosses, and to show a test repeats another before it goes as a repeat. It is one one-line edit at a time, the tests run after each. A task plants in its own tree, where its uncommitted work is, and undoes each plant by hand, never by `git checkout` of a file its diff edits, reading `git diff` after the last plant for one left in, since the gate catches only a plant a test fails on. A review of a committed tree plants on a scratch worktree (`git worktree add --detach`). The defect is one a bug would make, a wrong value or a dropped step, and a test fails on its assertion: a defect that only raises or breaks an import shows the line ran, nothing more. One defect covers one behaviour and all its tests.
 
-On code:
-
-- **a test a cut would remove:** with it removed, a defect planted at its behaviour must fail a journey or a test that stays, or the planted defect is no ground for the cut;
-- **a journey:** a defect planted at a join it crosses must fail it;
-- **a defect nothing fails at** marks a behaviour no test guards, or code no page, reply or later read observes, which earns a reader or goes.
-
-On tests that read guides, prompts, templates or messages rather than run code:
-
-- **a meaningful edit** to a rule a test is meant to guard: it should fail;
-- **a rewording that keeps the meaning:** it should pass;
-- **the deletion of a central rule no test names:** does anything fail at all?
-
-A test that fails on both edits pins wording; a rule whose deletion fails nothing is unguarded. Keep a class check (a rule over every file), a cross-file contract (a marker, lead or command a tool, skill or reader keys on, or two copies held in step) and a negative on a prior an issue measured; convert a pin to the contract it stands for; delete wording no tool or reader keys on.
+- **A new journey:** a defect planted at a join it crosses must fail it; where none does, the journey mocks that join or asserts nothing that crosses it.
+- **A test cut as a repeat:** with it removed, a defect planted at its behaviour must fail a journey or a test that stays; where none does, it is no repeat, and goes only on another ground. Where the test reads a guide, a prompt, a template or a message, the defect is a meaningful edit to the rule it guards.
 
 #### Phase 10 working habits
 
-- Don't blanket-prune. Each test removal names its ground, one of those `task.md` § Simplicity first lists, never a claim alone; for a test another guards, 10.G's planted defect and the test that failed on it.
+- Don't blanket-prune. Each test removal names its ground, one of those `task.md` § Simplicity first lists, never a claim alone; for a repeat, 10.G's planted defect and the test that failed on it.
 - Trim *layered redundancy* before *trivial assertions* — the line-count payoff is bigger.
-- Coverage drops on prune are expected; coverage drops on *new code* are the real signal. Track separately in the Phase 12.2 delta table.
+- Coverage drops on prune are expected; uncovered *new code* is the signal only where a ground in `task.md` § Simplicity first earns it a test. Track separately in the Phase 12.2 delta table.
 - A passing suite with high coverage doesn't disprove bloat; that's exactly when bloat is hardest to spot.
 
 ### Starter sub-checks — the remaining phases
@@ -610,7 +599,7 @@ The machinery's close-out applies — delta table, ledger, every item closed, pe
 
 ### 12.1 Self-enforcing rules
 
-- Lock invariants noticed during the review as tests so they don't rot. Standard set: layer isolation, cross-transport import bans, single version-string source, naming conventions.
+- Lock invariants noticed during the review as checks so they don't rot (`task.md` § Simplicity first). Standard set: layer isolation, cross-transport import bans, single version-string source, naming conventions.
 - Keep each check tiny — one assertion. If a check would be flaky, prefer a doc note.
 
 ### 12.2 Final scan re-run

@@ -15,7 +15,15 @@ Before anything new, the plan answers four things:
 
 A plan that adds without these answers is not ready. The plan reviewer checks them with its own search, and a missing or wrong answer is a required finding; the work reviewer asks what in the diff could go.
 
-Every new behaviour has a test that fails without it, which its author makes sure of; a test guards behaviour someone relies on or a failure that happened. A journey through the real wiring, over behaviour already in the code, is shown to fail on a defect planted at a join it crosses. A test that pins wording nothing keys on goes, and so does one that repeats another, shown by a defect planted at its behaviour failing a test that stays; any other goes only with its behaviour gone from the code, or relied on by no one, naming what ended that. A defect is planted by `codebase_review.md` 10.G's probe.
+A test is written only where one of three grounds earns it:
+
+- **A bug that happened:** one regression test, at the level it slipped through.
+- **New behaviour that crosses layers:** one journey through the real wiring, for its main path.
+- **A break that would be silent and costly:** a focused test, where the break touches money or credits, deleting or keeping data, privacy and auth, or a contract another tool or file keys on.
+
+Everything else is `no test: <why>`, the reason it misses them, such as: a journey asserts it, a break would be loud (a crash, or something wrong on the page that is looked at), or it is trivial. A failure path is held to the same grounds: short of a bug that happened, it earns a test only where its failure would be silent. Each behaviour is asserted at one level: what a journey asserts is not asserted again at a route or in storage, and an earned focused test goes where a journey reaches badly, such as order, caps, boundaries and pure logic. Every test over behaviour the change adds or fixes fails without it, which its author makes sure of, and a new journey is shown to fail on a defect planted at a join it crosses. A check is no test of a behaviour and needs no ground: a rule asserted over every file of a kind, such as an import ban, a layer rule or every reference resolving, by a linter or by one test.
+
+A test goes when it guards no failure worth guarding, its cut naming why, such as: a break would be loud or cost little, its behaviour is trivial, gone from the code or relied on by no one (naming what ended that), or it pins wording nothing keys on. One whose behaviour a journey or another test asserts goes as a repeat, shown by a defect planted at its behaviour failing a test that stays; a repeat the diff itself adds goes by reading the assertion it repeats. A defect is planted by `codebase_review.md` 10.G's probe, for those two uses only: a new journey's join and a repeat's cut.
 
 ## Doors
 
@@ -37,7 +45,7 @@ Every new behaviour has a test that fails without it, which its author makes sur
 
 ## The plan
 
-The plan takes the shape of the `## Plan` and `## Implementation` in the repository's issue templates (`.github/ISSUE_TEMPLATE/`; the kit's `issue_template_task.md` or `issue_template_bug.md` where it has none), as the issue's last two sections, with `**Status:** proposed`. `## Plan` holds what and why, the record kept once the task lands; `## Implementation` holds how and where, for the work alone, and leaves the issue when the task lands (*Landing*). The developer reads the ticket and the code it touches, every path, caller and entry point, then fills each section. `## Plan` takes a WHEN … THEN line per scenario, failure paths included; a D-row per one-way door the ticket leaves open, naming the part it touches as `AGENTS.md` § Task workflow names them; and a `Taken:` line per two-way choice a reader could take the other way. `## Implementation` takes the four answers; every entry point the rule must hold at; a box per file path or step, a step at *Complete* among them; a test per scenario, or how it is scored, or `not covered: <why>`; and a `Taken:` line per minor choice. `## Plan` and the ticket name a file and a section or symbol, never a line, which goes stale as the code moves.
+The plan takes the shape of the `## Plan` and `## Implementation` in the repository's issue templates (`.github/ISSUE_TEMPLATE/`; the kit's `issue_template_task.md` or `issue_template_bug.md` where it has none), as the issue's last two sections, with `**Status:** proposed`. `## Plan` holds what and why, the record kept once the task lands; `## Implementation` holds how and where, for the work alone, and leaves the issue when the task lands (*Landing*). The developer reads the ticket and the code it touches, every path, caller and entry point, then fills each section. `## Plan` takes a WHEN … THEN line per scenario, failure paths included; a D-row per one-way door the ticket leaves open, naming the part it touches as `AGENTS.md` § Task workflow names them; and a `Taken:` line per two-way choice a reader could take the other way. `## Implementation` takes the four answers; every entry point the rule must hold at; a box per file path or step, a step at *Complete* among them; per scenario, the test that guards it, new or existing, or how it is scored, or `no test: <why>` (§ Simplicity first); and a `Taken:` line per minor choice. `## Plan` and the ticket name a file and a section or symbol, never a line, which goes stale as the code moves.
 
 Clarify brings the title to the template's rule and rewrites the ticket's Goal and Context where comments moved the case, folding them in, and its brief says so.
 
@@ -89,15 +97,15 @@ Read first: <the docs the diff is held to; for a lens, its `read` entries> | non
 Summary: <what and why; what was removed, or why nothing could go>
 Boxes: <a line per box: landed | at Complete | dropped: <why>; a line per path added beyond the plan; each departure>
 Taken alone: <the plan's Taken: and Taken after go: lines, each spend> | none
-Verification: <the gate's result>[; planted: <each defect, and the test it failed>]; not run: <what and why> | nothing
+Verification: <the gate's result>[; planted: <each defect, at a new journey's join or a repeat's behaviour, and the test it failed>]; not run: <what and why> | nothing
 ```
 
 Each reviewer reads the whole diff and every new file. The base reviewer verifies each claim of the packet against the tree, a lens reviewer those its questions rest on, and the base reviewer asks, in order:
 
 1. **Scope** — does the diff do what the accepted plan says, and only that? What did the plan not carry? A drive-by change is a finding even when correct.
 2. **Simplicity** — what could go? Does a restructure delete concepts or only move them? Is a special case bolted onto a flow whose shape should change?
-3. **Invariants** — is each rule the diff adds enforced by a test or a check, and does it hold at every sibling entry point?
-4. **Tests** — does each scenario, its failure paths included, have a test that can fail, at the cheapest level that catches the bug, a join tested across it rather than mocked on each side, asserting the contract rather than its wording? Which tests does the change make obsolete, and are they gone? Is each deleted test's behaviour gone from the code, relied on by no one, or guarded by a test that stays, as a planted defect showed?
+3. **Invariants** — is each rule the diff adds enforced by a check, or by a test where § Simplicity first earns one, and does it hold at every sibling entry point?
+4. **Tests** — does each test the diff adds stand on a ground § Simplicity first names, fail without the change where it guards what the change adds or fixes, and assert its behaviour at that one level, a join tested across it rather than mocked on each side, the contract rather than its wording? Does the plan name, per scenario, the test that guards it, how it is scored, or a `no test:` reason that holds? A new test that guards no failure worth guarding, or repeats what a journey asserts, is a finding of the same severity a missing test would be. Which tests does the change make obsolete, and are they gone? Does each test the change deletes from the suite name its ground, a repeat its planted defect?
 5. **Truth** — is every sentence the diff adds, or leaves beside what it changes, true of the code: docs, help, messages, comments? Does anything outside the diff still name what it removed or renamed?
 
 Then it asks `codebase_review.md` § At task time.

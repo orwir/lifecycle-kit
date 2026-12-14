@@ -4,6 +4,10 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
+## Unreleased
+
+- A test is written only where it earns its place: a bug that happened, new behaviour that crosses layers (one journey), or a break that would be silent and costly; everything else is `no test: <why>`, each behaviour is asserted at one level, the work round flags a test that guards nothing as it flags a missing one, and a defect is planted only to show a new journey bites or a test is a repeat ([#124](https://github.com/orwir/lifecycle-kit/issues/124))
+
 ## [2.0.0] — 2026-12-09
 
 - `lifecycle tidy` counts a commit by the rebase that rewrote it: a task that rebased over another's changelog line before it landed was kept for good as "a commit of its own not on next", its worktree never offered to `--remove` and its branch never deleted
