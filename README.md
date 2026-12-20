@@ -4,7 +4,7 @@ How your projects run, from an idea to its releases, kept in one place: the meth
 
 - **A plan reviewed before the code.** A task's plan goes into its issue, and a reviewer agent with none of the author's context reads it against the code first.
 - **The work reviewed before you read it.** Once the gate is green, a fresh reviewer reads the diff against the plan, joined by a lens reviewer where the diff touches what a person or a model reads, by paths the repository lists. You read one hand-back brief: what changed, what was checked, what is yours to decide.
-- **Nothing lands without your word.** The agent commits the task, pushes, closes the issue and ships a release only on your go-ahead; on a feature branch it may save work in progress.
+- **Nothing lands without your word.** The agent lands the task, closes the issue and ships a release only on your go-ahead; until then it keeps the task's work in progress as one commit pushed to the task's own branch, so the work outlives the checkout it was made in.
 - **Every repository on one method.** Each reads the guides from the kit installed on this machine, so a release reaches every repository at once. A repository changes for a release only where the release breaks what it holds or fixes a recipe it copied, and `UPGRADING.md` says what to change.
 
 ## Install

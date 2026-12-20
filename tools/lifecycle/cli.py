@@ -8,11 +8,13 @@ import os
 import subprocess
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from . import (
     KIT_ROOT,
     base,
     board,
+    checkpoint,
     ci,
     doctor,
     hook,
@@ -172,7 +174,18 @@ def _land(args: argparse.Namespace) -> int:
     config = _config()
     landing = land.land(config.root, config.integration)
     print(landing.line)
+    if landing.branch:
+        print(landing.branch)
     return 1 if landing.refused else 0
+
+
+def _checkpoint(args: argparse.Namespace) -> int:
+    config = _config()
+    message = Path(args.file).resolve() if args.file else None
+    kept = checkpoint.checkpoint(config.root, config.integration, message)
+    for line in kept.lines:
+        print(line)
+    return 1 if kept.refused else 0
 
 
 def _tidy(args: argparse.Namespace) -> int:
@@ -328,11 +341,24 @@ def parser() -> argparse.ArgumentParser:
         "GitHub and here where nothing is lost; a linked worktree's branch stays",
     )
     p.add_argument("pr", type=int, help="the pull request's number")
+    p = sub.add_parser(
+        "checkpoint",
+        help="keep the staged work as the task branch's one commit (made, then amended) and "
+        "push it to origin, leased; refused where origin's copy is at a commit this branch "
+        "never held",
+    )
+    p.add_argument(
+        "-F",
+        "--file",
+        help="the commit's message, from this file: the landing's (default: the commit's own, "
+        f'or "{checkpoint.WIP}" for a first commit or a fold)',
+    )
     sub.add_parser(
         "land",
-        help="land a task in a clone with no remote: fast-forward the integration branch to "
-        "HEAD where it is checked out, or where no checkout holds it; nothing moves where the "
-        "branch has a commit HEAD lacks",
+        help="land a task: push HEAD to origin's integration branch, deleting the task's "
+        "branch there with it where its commit is HEAD or HEAD its rebase; with no remote, "
+        "fast-forward the integration branch where it is checked out, or where no checkout "
+        "holds it; nothing moves where the branch has a commit HEAD lacks",
     )
     sub.add_parser(
         "base",
@@ -396,6 +422,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "ci": _ci,
             "merge": _merge,
             "land": _land,
+            "checkpoint": _checkpoint,
             "base": _base,
             "lenses": _lenses,
             "tidy": _tidy,

@@ -12,7 +12,7 @@ number = 17
 [gate]
 # Everything CI runs, save its check off Windows that the scripts keep their executable bit.
 # The pre-push hook runs only the two ruff checks: the skills run this gate on the tree
-# before they push, and CI reads the pushed commit.
+# before they land, and CI reads the landed commit.
 commands = [
   "ruff check tools tests",
   "ruff format --check tools tests",

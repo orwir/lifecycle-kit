@@ -2,14 +2,14 @@
 
 You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle — the method in `method/`, the `lifecycle` command in `tools/`, and the skills, reviewer and Claude Code and Antigravity adapters over them ([docs/guide.md](docs/guide.md#how-the-kit-is-built)). Every repository on the kit runs what lands here, so a change here is a change to all of them.
 
-**Hard gates:** never commit, push or tag without the maintainer's explicit go-ahead; never bypass hooks with `--no-verify`; never commit or print secrets.
+**Hard gates:** never commit, push or tag without the maintainer's explicit go-ahead, except WIP commits pushed to the task's branch (`method/task.md` § The flow); never bypass hooks with `--no-verify`; never commit or print secrets.
 
 ## Commands
 
 - Test: `python -m pytest tests -q -p no:cacheprovider -n auto --maxprocesses 4`, needing `pytest` and `pytest-xdist`; four workers, not one per core: on a 16-core PC one per core took three times the memory to save a third of the time
 - Validate the plugin: `claude plugin validate .`, failing on its errors, not its warnings: since Claude Code 2.1.337 it warns that claude.ai refuses a plugin with files in `bin/`, the folder that puts `lifecycle` on PATH, and the kit does not publish there (where `agy` is installed, `agy plugin validate --json .` checks the Antigravity plugin too, ignoring multi-tool warnings on `AGENTS.md`, `hooks/hooks.json` and `.claude-plugin/`)
 - Lint: `ruff check tools tests && ruff format --check tools tests`
-- The gate, all of the above: `[gate] commands` in `.lifecycle.toml`, in order. The pre-push hook, `.githooks/pre-push` (`git config core.hooksPath .githooks` once per clone), runs only the lint, since the skills run the gate on the tree before they push and CI reads every push
+- The gate, all of the above: `[gate] commands` in `.lifecycle.toml`, in order. The pre-push hook, `.githooks/pre-push` (`git config core.hooksPath .githooks` once per clone), runs only the lint, since the skills run the gate on the tree before they land and CI reads every landing
 - Run the command from a checkout: `bin/lifecycle <subcommand>` (`bin/lifecycle.cmd` from cmd or PowerShell)
 
 ## Rules
@@ -29,13 +29,13 @@ A kit issue runs the task every repository on the kit runs (`method/task.md`), b
 - **Parts a decision can touch:** the method, the `lifecycle` command, the skills and the reviewer, the adapter.
 - **Labels:** an issue split off or deferred takes `enhancement`, `bug` or `documentation`.
 - **The board** is [orwir's project 17](https://github.com/users/orwir/projects/17), named in `.lifecycle.toml`: the skills move its cards with `lifecycle board`, and moving a card from Backlog to Todo, and the order within Todo, are the maintainer's triage call; on that call, `lifecycle board <N>... Todo [--after <M>]` places the cards in the order given, never one at a time to the top, which reverses it.
-- **A task starts on `next`**, where tasks land, while a session's worktree is cut from `main`, the last release. Before a task first reads the code in a fresh worktree — at clarify, as an untracked task's first step, or picking a task up cold — `git fetch origin` and `git rebase origin/next`, then read this file again: the session loaded the release's copy. A tree that holds a task's edits started on `next` already, and its push rebases; a `hotfix/<name>` branch starts at the last release's tag and stays off `next` (§ Releasing). The session start's `lifecycle doctor` notes a fresh branch behind `origin/next`.
-- **A task lands on `next`** by the complete skill's plain push, with no release of its own: its line under `## Unreleased` at the top of `CHANGELOG.md`, and its steps under the same heading in `UPGRADING.md` where it has any (§ Change → docs), with no version bump and no tag. A release ships them (§ Releases).
+- **A task starts on `next`**, where tasks land, while a session's worktree is cut from `main`, the last release. Before a task first reads the code in a fresh worktree — at clarify, as an untracked task's first step, or picking a task up cold — `git fetch origin` and `git rebase origin/next`, then read this file again: the session loaded the release's copy. The task's branch is then found, or cut from there at go (`method/task.md` § The flow); it started on `next` already, and its landing rebases; a `hotfix/<name>` branch starts at the last release's tag and stays off `next` (§ Releasing). The session start's `lifecycle doctor` notes a fresh branch behind `origin/next`.
+- **A task lands on `next`** by `lifecycle land`, the complete skill's one push that lands the task's commit and deletes its branch, with no release of its own: its line under `## Unreleased` at the top of `CHANGELOG.md`, and its steps under the same heading in `UPGRADING.md` where it has any (§ Change → docs), with no version bump and no tag. A release ships them (§ Releases).
 - **The installed plugin runs the rounds**, not this checkout: its skills read the method from its own `method/` (the folder `lifecycle where` prints), and `lifecycle doctor` notes when it is older than the release `main` serves, and how to update it. A fix to the method reaches the kit's own rounds once it is released.
 
 ## Branching and commits
 
-Work lands on `next`, from a worktree branch or directly, and reaches `main` only by a release (§ Releases). GitHub's default branch stays `main`, which the marketplace serves; no branch is protected. One Conventional Commit per task (`feat:`, `fix:`, `docs:`, `refactor:`), its subject imperative and under 72 characters, its body as `method/task.md` § Landing says; a release's commit is `chore(release): v<version>`.
+Work lands on `next` from the task's branch, and reaches `main` only by a release (§ Releases). GitHub's default branch stays `main`, which the marketplace serves; no branch is protected. One Conventional Commit per task (`feat:`, `fix:`, `docs:`, `refactor:`), its subject imperative and under 72 characters, its body as `method/task.md` § Landing says; a release's commit is `chore(release): v<version>`.
 
 ## Change → docs
 

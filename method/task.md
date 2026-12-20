@@ -38,7 +38,9 @@ A test goes when it guards no failure worth guarding, its cut naming why, such a
 3. **Review**, by the review skill: the work round, then the hand-back brief.
 4. **Complete**, by the complete skill, on the maintainer's explicit go-ahead ("lgtm", "complete the task"), never on "go".
 
-- **A task with an issue** keeps its plan in the issue, so a session that picks it up cold continues from the issue, its ticked boxes and the tree.
+- **A task runs on its own branch**, `<type>/<N>-<slug>` by the repository's commit types and the issue's number, a few words of its title as the slug; `<type>/<slug>` with no issue; a hotfix's `hotfix/<name>`, cut from the last release's tag, named `<N>-<slug>` where it has an issue. At "go", and at the start of each skill on a task whose branch HEAD is not on, the session finds it: `git fetch origin`, then `git branch -r --list 'origin/*/<N>-*'`. One is switched to, a local copy behind it fast-forwarded; a local copy diverged from it, or more than one, stops for the maintainer. With none, "go" cuts the branch by `git switch -c` from the integration branch's tip, or, for one obvious change, which hears no "go", its first edit does; a review or a landing stops for the maintainer, the task having no pushed work. A branch a host made for the session, with nothing made on it, is left for tidy.
+- **Each turn's end keeps the work:** where the task's branch holds work its copy on `origin` lacks, the session stages the task's files by name and runs `lifecycle checkpoint`, which keeps them as the branch's one commit, made the first time and amended after, every hook running, and pushes it, leased. A failing hook, a refused push, or a hard gate in `AGENTS.md` with no exception for it holds the checkpoint, and the turn says so: the work is then in that checkout alone. A clone with no remote takes none, and neither does a task fixing an exploitable finding in a public repository (*Acting on a return*).
+- **A task with an issue** keeps its plan in the issue, so a session that picks it up cold continues from the issue, its ticked boxes and the task's branch.
 - **A task with no issue**, in a repository without issues or with none named, carries its plan in the plan packet and the briefs, and finishes in its session; its hand-off packet carries the accepted plan with its answers.
 - **One obvious change with nothing to decide** skips both rounds, and its hand-back says so.
 - **GitHub, issues, CI and a board** are each used only where the repository has them, a board where `.lifecycle.toml`'s `[board]` names one.
@@ -79,7 +81,7 @@ The developer acts on the return, then renders the Clarify brief.
 
 ## The work round
 
-It runs once the gate is green, on the uncommitted tree or a branch's diff. The base reviewer reads every diff. A lens reviewer reads it too where the diff touches one of the paths `.lifecycle.toml` lists under `[review.lenses.<lens>]`, as `lifecycle lenses <base>` names them, run after the last edit:
+It runs once the gate is green, on the task's diff from its base: its commit and the tree together. The base reviewer reads every diff. A lens reviewer reads it too where the diff touches one of the paths `.lifecycle.toml` lists under `[review.lenses.<lens>]`, as `lifecycle lenses <base>` names them, run after the last edit:
 
 - **person-facing**, for what a person reads or drives, asks `ux_review.md` § At task time, `ia_review.md` § At task time and `design_review.md` § At task time;
 - **model-facing**, for what a language model reads or the eval that scores its replies, asks `llm_review.md` § At task time.
@@ -89,7 +91,7 @@ A lens reviewer asks only its own questions, against the lens's `read` entries, 
 ```
 Review request: #<N> <title> | no issue: <one line of intent>
 Lens: base | person-facing | model-facing
-Diff: git diff HEAD | git diff <the base's full SHA, from `lifecycle base`>
+Diff: git diff <the base's full SHA, from `lifecycle base`>
 New files: <untracked paths> | none
 Ticket: <the command that shows issue N> | none
 Plan: in the issue | <the accepted plan with its answers, in full>
@@ -136,7 +138,7 @@ The severities: **Real bug** (the plan or the diff ships a defect) and **Drift**
 - A dispute, a `Decision pending` and a question the developer cannot settle go by their door: a two-way one is taken and written as a `Taken:` line, `Taken after go:` in the work round, naming the reviewer's option where the pick differs; a one-way one is a D-row.
 - A plan or a diff that does two things that should land apart is a split, which moves the ticket's scope: a D-row, the part split off filed as its own issue where the maintainer picks it.
 - A follow-up is filed as an issue only where a task paid for it: a failure, a rework, or a wrong step followed as written, with its coordinates. A gap in one of the kit's guides passes the same bar, and the developer files it on the kit when the task finds it, saying what the task met in the kit's words and naming no issue or surface of the repository: `gh issue create --repo orwir/lifecycle-kit`. Where GitHub refuses the session, as it refuses anyone but the kit's collaborators, the gap is written under the plan's *Decisions* instead, for the maintainer to file. Anything unseen is a `Watch: <the risk> — <its trigger>` line in `## Implementation` and in the commit body, which the comprehensive reviews read.
-- An exploitable finding is fixed in the task or goes by `review_machinery.md` § The private route, and no public record — issue, plan, commit, PR, changelog — carries its location or detail until its fix ships.
+- An exploitable finding is fixed in the task or goes by `review_machinery.md` § The private route, and no public record — issue, plan, commit, PR, changelog — carries its location or detail until its fix ships: a public repository gets no checkpoint of its task.
 
 ## The brief
 
@@ -184,4 +186,4 @@ A reviewer is a fresh agent whose whole task is its packet, with no author conte
 
 ## Landing
 
-Complete always commits: one Conventional Commit by the repository's commit rule in `AGENTS.md`, else with a subject imperative and under 72 characters, its body saying in a paragraph why the change was made, then each `Watch:` line and, on a task with an issue, `Closes #<N>`. With no issue the commit is the task's only record, and its body also names each choice a reader could take the other way. It pushes, reads CI, closes the issue and moves the board only where the repository has each, and never reads red or unread CI as green. Once the task lands and its `[STEP]` boxes have run, `## Implementation`, where the body holds one, is deleted from the body read fresh, GitHub's edit history keeping it; no comment repeats the commit, which GitHub's timeline names on the issue.
+Complete always commits: the task's one commit, at its last amend, takes one Conventional Commit message by the repository's commit rule in `AGENTS.md`, else with a subject imperative and under 72 characters, its body saying in a paragraph why the change was made, then each `Watch:` line and, on a task with an issue, `Closes #<N>`. With no issue the commit is the task's only record, and its body also names each choice a reader could take the other way. It pushes, reads CI, closes the issue and moves the board only where the repository has each, and never reads red or unread CI as green. The task's branch goes once its commit has landed: on `origin` with the landing (a hotfix's with its release), and in the checkout by tidy. Once the task lands and its `[STEP]` boxes have run, `## Implementation`, where the body holds one, is deleted from the body read fresh, GitHub's edit history keeping it; no comment repeats the commit, which GitHub's timeline names on the issue.

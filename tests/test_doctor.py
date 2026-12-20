@@ -103,8 +103,8 @@ def test_a_branch_with_a_commit_of_its_own_is_not_noted(kit_checkout, monkeypatc
 
 
 def test_a_tree_holding_a_tasks_edits_is_not_noted(kit_checkout, monkeypatch):
-    """A task's edits stay uncommitted until Complete, and git refuses a rebase over them:
-    the task started on the integration branch, and its push rebases."""
+    """A task's edits sit in the tree between checkpoints, and git refuses a rebase over
+    them: the task started on the integration branch, and its landing rebases."""
     kit = kit_clone(kit_checkout, monkeypatch, integration="next")
     land(kit, "next")
     (kit.root / "method" / "task.md").write_text("# edited\n", encoding="utf-8")

@@ -1,12 +1,13 @@
-"""`lifecycle land` lands a task in a clone with no remote: the integration branch
-fast-forwarded to the task's commit where it is checked out, or nothing changed and the
-line saying why, a rebase told from any other refusal."""
+"""`lifecycle land` lands a task: with a remote, one atomic push of its commit that deletes
+the task's branch there only where that branch's work has landed; with none, the
+integration branch fast-forwarded to the task's commit where it is checked out, or nothing
+changed and the line saying why, a rebase told from any other refusal."""
 
 import subprocess
 
 import pytest
 from conftest import commit, git
-from lifecycle import land
+from lifecycle import checkpoint, land, merge, tidy
 
 
 @pytest.fixture
@@ -144,3 +145,63 @@ def test_a_head_with_no_commit_has_nothing_to_land(local):
     assert land.land(tree, "next") == land.Landing(
         "no commit at HEAD: nothing to land", refused=True
     )
+
+
+def test_a_checkpoint_never_given_the_landings_message_does_not_land(clone):
+    """Its placeholder message would stay on the integration branch for good."""
+    tree = clone.task("task-1")
+    (tree / "work.txt").write_text("mine", encoding="utf-8")
+    git(tree, "add", "work.txt")
+    assert not checkpoint.checkpoint(tree, "next").refused
+    before = git(clone.origin, "rev-parse", "refs/heads/next")
+    assert land.land(tree, "next") == land.Landing(
+        'HEAD is a checkpoint, "wip: checkpoint": give it the landing\'s message by '
+        "`lifecycle checkpoint -F <file>` first; nothing changed",
+        refused=True,
+    )
+    assert git(clone.origin, "rev-parse", "refs/heads/next") == before
+
+
+def test_a_task_branch_on_origin_at_a_patch_head_lacks_stays_and_the_landing_goes_on(clone):
+    """A wrong deletion would lose pushed work: the branch goes only with its own commit."""
+    tree = clone.task("task-1")
+    other = clone.tmp / "other"
+    git(clone.tmp, "clone", "-q", str(clone.origin), str(other))
+    git(other, "switch", "-q", "-c", "task-1")
+    theirs = commit(other, "theirs")
+    git(other, "push", "-q", "origin", "task-1")
+    mine = commit(tree, "mine")
+    assert land.land(tree, "next") == land.Landing(
+        f"pushed {short(tree, mine)} to origin's next",
+        branch=f"branch task-1 on origin is at {theirs[:8]}, a patch HEAD does not hold: left",
+    )
+    assert git(clone.origin, "rev-parse", "refs/heads/next") == mine
+    assert git(clone.origin, "rev-parse", "refs/heads/task-1") == theirs
+
+
+def test_a_task_branch_moved_between_the_read_and_the_push_refuses_the_whole_landing(
+    clone, monkeypatch
+):
+    """The lease holds the window the read leaves open, and ``--atomic`` keeps the landing
+    from going alone."""
+    tree = clone.task("task-1")
+    mine = commit(tree, "mine")
+    git(tree, "push", "-q", "origin", "task-1")
+    before = git(clone.origin, "rev-parse", "refs/heads/next")
+    read = merge._on_origin
+
+    def then_theirs(root, branch):
+        there = read(root, branch)
+        made = tidy._git(root, "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "theirs")
+        tidy._run(root, "push", "-q", "origin", f"{made}:refs/heads/{branch}")
+        return there
+
+    monkeypatch.setattr(merge, "_on_origin", then_theirs)
+    landing = land.land(tree, "next")
+    assert landing == land.Landing(
+        f"branch task-1 on origin moved since it was read, at {mine[:8]}: another session's "
+        "checkpoint; nothing landed or deleted, a stop for the maintainer",
+        refused=True,
+    )
+    assert git(clone.origin, "rev-parse", "refs/heads/next") == before
+    assert git(clone.origin, "rev-parse", "refs/heads/task-1") != mine

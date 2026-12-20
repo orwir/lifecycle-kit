@@ -1,12 +1,21 @@
-"""Land a task in a clone with no remote: fast-forward the integration branch to HEAD, the
-commit the complete skill made, where a push to ``origin`` would land it elsewhere.
+"""Land a task: fast-forward the integration branch to HEAD, the task's one commit, never
+a checkpoint still carrying its placeholder message.
 
-git refuses to push or fetch into a branch a checkout holds, so the branch moves where it is
-checked out, by ``merge --ff-only``, as tidy fast-forwards the primary checkout: an edit
-there the commit does not touch stays in place, and one it touches refuses the merge,
-changing nothing. A branch no checkout has out moves by a fetch from the clone itself, which
-git keeps to a fast-forward and refuses where a rebase in a checkout holds the branch, that
-checkout listing as detached.
+With a remote, one atomic push moves ``origin``'s integration branch to HEAD and deletes the
+task's branch there, leased on the commit it was read at, where that commit is HEAD or HEAD
+is its rebase: the task's checkpoint, landed. The lease and ``--atomic`` hold both or
+neither, so a checkpoint another session pushed since refuses the landing too, and the push
+hook runs once. Where the branch is at a commit whose patch HEAD does not hold, the landing
+goes alone and the line names the branch left. Origin's integration branch at a commit HEAD
+lacks refuses, and the task rebases onto it, runs the gate and lands again; a HEAD the remote
+branch holds already, as last fetched, has nothing to land.
+
+With no remote, the branch moves where it is checked out: git refuses to push or fetch into
+a branch a checkout holds, so it moves there by ``merge --ff-only``, as tidy fast-forwards
+the primary checkout: an edit there the commit does not touch stays in place, and one it
+touches refuses the merge, changing nothing. A branch no checkout has out moves by a fetch
+from the clone itself, which git keeps to a fast-forward and refuses where a rebase in a
+checkout holds the branch, that checkout listing as detached.
 
 Nothing moves where the branch has a commit HEAD lacks: the task rebases onto it, runs the
 gate and lands again, as after a push refused for the same reason. A HEAD already on the
@@ -18,7 +27,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import tidy
+from . import checkpoint, merge, tidy
+
+#: How git's porcelain output marks a ref the push refused because the remote moved on.
+MOVED_ON = ("(fetch first)", "(non-fast-forward)")
 
 
 @dataclass(frozen=True)
@@ -26,6 +38,8 @@ class Landing:
     line: str
     #: Nothing moved and the task waits: the command exits 1.
     refused: bool = False
+    #: What became of the task's branch on origin, where the landing read one.
+    branch: str | None = None
 
 
 def _on(root: Path, commit: str, ref: str) -> bool:
@@ -33,10 +47,19 @@ def _on(root: Path, commit: str, ref: str) -> bool:
 
 
 def land(root: Path, integration: str) -> Landing:
-    """Fast-forward ``integration`` to the HEAD of the checkout at ``root``."""
+    """Fast-forward ``integration`` to the HEAD of the checkout at ``root``: on origin where
+    the clone has a remote, else here."""
     head = tidy._git(root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
     if head is None:
         return Landing("no commit at HEAD: nothing to land", refused=True)
+    if tidy._git(root, "log", "-1", "--format=%s", head) == checkpoint.WIP:
+        return Landing(
+            f'HEAD is a checkpoint, "{checkpoint.WIP}": give it the landing\'s message by '
+            "`lifecycle checkpoint -F <file>` first; nothing changed",
+            refused=True,
+        )
+    if tidy._run(root, "remote", "get-url", "origin").returncode == 0:
+        return _push(root, integration, head)
     ref = f"refs/heads/{integration}"
     if tidy._tip(root, integration) is None:
         return Landing(
@@ -80,3 +103,58 @@ def land(root: Path, integration: str) -> Landing:
     if edits:
         line += f", its edits left in place: {tidy._names(edits)}"
     return Landing(line)
+
+
+def _task_branch(root: Path, integration: str) -> str | None:
+    """The branch HEAD is on, where it is a task's: not the integration or default branch."""
+    branch = tidy._git(root, "symbolic-ref", "--quiet", "--short", "HEAD")
+    return None if branch in (None, integration, tidy._default(root)) else branch
+
+
+def _push(root: Path, integration: str, head: str) -> Landing:
+    """Push HEAD to origin's ``integration``, deleting the task's branch there with it
+    where its commit has landed by this push."""
+    short = tidy._git(root, "rev-parse", "--short", head) or head
+    upstream = f"refs/remotes/origin/{integration}"
+    known = tidy._git(root, "rev-parse", "--verify", "--quiet", f"{upstream}^{{commit}}")
+    if known and _on(root, head, upstream):
+        return Landing(f"origin's {integration} holds HEAD ({short}) already: nothing to land")
+    branch = _task_branch(root, integration)
+    there, said = None, None
+    if branch is not None:
+        there, unread = merge._on_origin(root, branch)
+        if unread:
+            said = f"branch {branch} on origin could not be read, so it is left: {unread}"
+        elif there is not None and not tidy._on(root, there, head):
+            said = f"branch {branch} on origin is at {there[:8]}, a patch HEAD does not hold: left"
+            there = None
+    target = f"refs/heads/{integration}"
+    refspecs = [f"{head}:{target}"]
+    lease = []
+    if there is not None:
+        lease = [f"--force-with-lease=refs/heads/{branch}:{there}"]
+        refspecs.append(f":refs/heads/{branch}")
+    pushed = tidy._run(root, "push", "--porcelain", "--atomic", *lease, "origin", *refspecs)
+    if pushed.returncode != 0:
+        refused = tidy._rejected(pushed.stdout)
+        why = refused.get(target, "")
+        if any(reason in why for reason in MOVED_ON):
+            return Landing(
+                f"origin's {integration} has a commit HEAD lacks: `git fetch origin`, rebase onto "
+                f"origin/{integration}, run the gate, then land again; nothing changed",
+                refused=True,
+            )
+        if tidy.STALE in refused.get(f"refs/heads/{branch}", ""):
+            return Landing(
+                f"branch {branch} on origin moved since it was read, at {there[:8]}: another "
+                "session's checkpoint; nothing landed or deleted, a stop for the maintainer",
+                refused=True,
+            )
+        return Landing(
+            f"the push of {short} to origin's {integration} was refused, nothing changed: "
+            f"{tidy._refusal(pushed)}",
+            refused=True,
+        )
+    if there is not None:
+        said = f"branch {branch} on origin: deleted with the landing"
+    return Landing(f"pushed {short} to origin's {integration}", branch=said)

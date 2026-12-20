@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The kit's fast checks before a push: lint and format on the whole tree. The suite and the
 # plugin manifests are the gate's (gate.commands in .lifecycle.toml), which the skills run on
-# the tree before they push, and CI's, which reads the pushed commit.
+# the tree before they land, and CI's, which reads the landed commit.
 set -e
 # The checkout being pushed, not the hook's own folder: core.hooksPath may point every
 # worktree at one checkout's .githooks.

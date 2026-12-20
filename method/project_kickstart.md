@@ -62,7 +62,7 @@ Before your first commit lands, wire up a local hook config and a gate that betw
 
 - **Commit-stage (fast loop, changed files only):** linter, formatter, trailing-whitespace / config-file (YAML / TOML / JSON) sanity checks, large-file guard, **secret scan** (e.g. gitleaks). Should add no perceivable latency to `git commit`.
 - **Push-stage (fast, full tree):** linter and formatter re-run on the **entire source tree** (not just changed files), and the type checker if the project uses one. Where people push to the integration branch by hand, outside the kit's skills, it runs the gate's suite and floor too, so no hand push goes out unread.
-- **The gate (CI parity, full tree):** everything CI runs on the tree — the push stage's checks, the **full test suite**, and, where the testing profile keeps a coverage floor (*Record a testing profile*), the **same threshold CI enforces** — as the commands `AGENTS.md` and `.lifecycle.toml` name as the gate. CI's secret scan of commits (*CI/CD recipe*) stays CI's: an uncommitted tree has no commits to scan, and the commit stage scans what is staged. The task workflow runs it before the work round, and again before it lands wherever an edit followed that run, so where the kit's skills make the pushes, the suite runs there and in CI, not a second time in the hook on the tree the gate just read. If the gate skips that threshold, the floor isn't actually enforced — CI catches it minutes later, after the push has already landed.
+- **The gate (CI parity, full tree):** everything CI runs on the tree — the push stage's checks, the **full test suite**, and, where the testing profile keeps a coverage floor (*Record a testing profile*), the **same threshold CI enforces** — as the commands `AGENTS.md` and `.lifecycle.toml` name as the gate. CI's secret scan of commits (*CI/CD recipe*) stays CI's: the gate reads the tree, not its commits, and the commit stage scans what is staged. The task workflow runs it before the work round, and again before it lands wherever an edit followed that run, so where the kit's skills land the work, the suite runs there and in CI, not a second time in the hook on the tree the gate just read. If the gate skips that threshold, the floor isn't actually enforced — CI catches it minutes later, after the push has already landed.
 
 The exact tools depend on language (lint/format/test-runner names differ across Python, Go, Rust, TypeScript, Swift, etc.), but the *category list above* is constant. Get all of it in place before the first feature commit — retrofitting hooks after dozens of commits means a noisy "fix everything" pass, which discourages the cleanup that's the whole point.
 
@@ -157,47 +157,37 @@ For non-service projects, the equivalent is a `--version` flag (CLI), an About d
 
 One long-lived branch, `main`, and two events kept apart: a task **lands** on `main`, and nothing deploys; a **release** is a version-bump commit on `main`, reviewed, then shipped by the release workflow, which creates the tag `v<version>`. Short-lived branches come off `main` and go back into it.
 
-- **`main`** — the default branch on GitHub, where every task lands, and the record of every release: its tags are what shipped, and after `git fetch --tags` (the release workflow makes the tags on GitHub), `git log $(git describe --tags --abbrev=0)..main` is what has not. It is safe to commit directly here because the gate runs what CI runs before any push lands (*Day-zero guardrails*), and CI re-runs on every push to `main` and on PRs as a backstop.
-- **feature branches** — optional, branched from `main`, named by the AGENTS template's prefixes. Used only when the change warrants them (see below).
+- **`main`** — the default branch on GitHub, where every task lands, and the record of every release: its tags are what shipped, and after `git fetch --tags` (the release workflow makes the tags on GitHub), `git log $(git describe --tags --abbrev=0)..main` is what has not. It is safe to land on directly because the gate runs what CI runs before any push lands (*Day-zero guardrails*), and CI re-runs on every push to `main` and on PRs as a backstop.
+- **task branches** — one per task, `<type>/<N>-<slug>` by the AGENTS template's prefixes and the issue's number, cut from `main` when the task's plan is accepted. Each holds its task as one commit, amended and pushed at each turn's end, so the work survives the loss of the checkout it was made in, and goes once that commit has landed (`task.md` § The flow, beside this playbook in the kit).
 - **hotfix branches** — `hotfix/<name>`, cut from the last release's tag when a production fix cannot wait for what `main` holds (*Release process*).
 - **Commit messages** — [Conventional Commits](https://www.conventionalcommits.org/), whose conventions the AGENTS template states: squash-merge titles inherit their quality from them.
 
-### Pick the flow that matches the situation
+### Pick how a task lands
 
-Your default flow depends on team size and the nature of the work. For a **solo developer (especially one working through AI assistants)**, most work should land on `main` directly — the PR ceremony is pure overhead when there's nobody else to review and the gate already runs what CI runs before each push. For a **team or open-source project**, feature branches become the default because the PR *is* the review surface.
-
-Either way, feature branches remain the right call for specific kinds of work, and automating them brings the cost down to near zero.
+Every task runs on its own branch; what the situation picks is how its commit reaches `main`. For a **solo developer (especially one working through AI assistants)**, it is pushed onto `main` — the PR ceremony is pure overhead when there's nobody else to review and the gate already runs what CI runs before each landing. For a **team or open-source project**, it goes by pull request, because the PR *is* the review surface.
 
 ### Solo + AI-assisted flow
 
-For everyday work — small features, fixes, docs, chores — commit directly to `main`:
+The task's branch carries the work in progress, and landing puts its one commit on `main`, deleting the branch in the same push:
 
 ```
-git checkout main
-git pull
-# ... work, commit ...
-git push
+git switch -c feat/12-new-skill origin/main
+# ... work; at each turn's end, the task's files staged by name:
+git add <the task's files>
+lifecycle checkpoint
+# ... at landing, the commit message in a file outside the tree:
+git add <the task's files>
+lifecycle checkpoint -F ../message.txt
+lifecycle land
 ```
 
-Every push the kit's skills make has cleared the gate on its tree first, and the hooks keep the fast checks (*Pre-commit: local == CI*). CI re-runs on the push, and the kit's complete skill waits on that run and holds the task when it fails: CI alone reads a clean checkout on a fresh resolve, which catches the dependency breaks every local run passes. A push ships nothing: a release goes out only through the release workflow, dispatched on a reviewed commit (*Release process*). Broken commits on `main` are a fix-forward or `git revert` problem, not a crisis — nothing is deployed.
+Every push the kit's skills land has cleared the gate on its tree first, and the hooks keep the fast checks (*Pre-commit: local == CI*). CI re-runs on the landing, and the kit's complete skill waits on that run and holds the task when it fails: CI alone reads a clean checkout on a fresh resolve, which catches the dependency breaks every local run passes. A push ships nothing: a release goes out only through the release workflow, dispatched on a reviewed commit (*Release process*). Broken commits on `main` are a fix-forward or `git revert` problem, not a crisis — nothing is deployed.
 
-The gate is the mechanical check; the read is the review rounds of `task.md` (beside this playbook in the kit), by reviewers with no author context: the plan before any code, and the work before the maintainer reads it.
-
-### Feature-branch flow (escape hatch for riskier work)
-
-Use a branch when the change is:
-
-- **Multi-commit** and should land atomically on `main`
-- **Risky or invasive** (schema migrations, auth, payments, cross-cutting refactors)
-- **Spanning multiple sessions** — save progress on a branch without polluting `main`
-- Something you want to **review as a diff** before merging
-- Something that benefits from a **PR description as a mini-changelog**
-
-When those apply, automate the flow end to end: AI assistants can drive it whole, in about thirty seconds per feature. The kit's complete skill runs it: the PR, the merge once every check passed, and the merged branch deleted wherever nothing on it is lost, since a branch listed by `git branch` is either active work or it shouldn't exist.
+The gate is the mechanical check; the read is the review rounds of `task.md`, by reviewers with no author context: the plan before any code, and the work before the maintainer reads it.
 
 ### Team / open-source flow
 
-Once you have more than one contributor, invert the defaults: **feature branches become the default** and direct commits to `main` stop. The PR is the review surface; you don't want two people stomping on each other in a shared branch. Route all normal work through branches so the PR-triggered CI run is the single gate of record; contributors who can't be trusted to keep pre-push hooks installed should not be direct-committing to `main` anyway.
+Once you have more than one contributor, a task's branch lands by pull request, squash-merged, and pushes to `main` stop. The PR is the review surface; you don't want two people stomping on each other in a shared branch. Route every landing through a PR so the PR-triggered CI run is the single gate of record; contributors who can't be trusted to keep pre-push hooks installed should not be pushing to `main` anyway. The kit's complete skill runs it end to end: the PR, the merge once every check passed, and the merged branch deleted wherever nothing on it is lost, since a branch listed by `git branch` is either active work or it shouldn't exist.
 
 ### Why not deploy every merge?
 
@@ -232,7 +222,7 @@ Three workflows. Each has one job.
 
 ### 1. `ci.yml` — run on every PR and on `main`
 
-Triggered by `pull_request` plus `push` to `main`. Feature-branch pushes already fire the PR-triggered run (no duplicates); the `main` push trigger is the backstop for the direct-commit flow — without it nothing independently re-checks `main` until the release, and a machine with stale or missing hooks goes unnoticed for weeks.
+Triggered by `pull_request` plus `push` to `main`. A task branch's own pushes run nothing, its pull request firing the PR-triggered run (no duplicates); the `main` push trigger reads each landing pushed onto `main` — without it nothing independently re-checks `main` until the release, and a machine with stale or missing hooks goes unnoticed for weeks.
 
 ```
 name: CI
@@ -374,9 +364,9 @@ Two stages:
 | Stage                          | What runs                                                                                                                                                                  | Why                                                                                                                 |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `pre-commit` (on `git commit`) | Fast things: lint, format, trailing whitespace, YAML check, large-file check, **secret scanning**.                                                                         | Keeps the commit loop snappy. Catches obvious problems before they enter history.                                   |
-| `pre-push` (on `git push`)     | Whole-tree things: lint, format check, type check; the **full test suite, with any coverage floor CI enforces**, only where people push to the integration branch by hand. | Where the kit's skills push, the gate ran the suite on this tree just before, and CI reads the pushed commit after. |
+| `pre-push` (on `git push`)     | Whole-tree things: lint, format check, type check; the **full test suite, with any coverage floor CI enforces**, only where people push to the integration branch by hand. | Where the kit's skills land the work, the gate ran the suite on this tree just before, and CI reads the landed commit after. |
 
-**The suite runs once locally per tree.** The gate runs it before the push and CI after; a hook that runs it again on the tree the gate just read adds a full run to every push and finds nothing. Keep it in the pre-push hook only where people push to the integration branch by hand, outside the kit's skills: there the hook is the only local run before the push.
+**The suite runs once locally per tree.** The gate runs it before the landing and CI after; a hook that runs it again on the tree the gate just read adds a full run to every push and finds nothing. Keep it in the pre-push hook only where people push to the integration branch by hand, outside the kit's skills: there the hook is the only local run before the push.
 
 **Keep the gate fast.** Every landing pays its wall time. Run the suite across worker processes (pytest-xdist, Jest's workers), in CI too with the worker count sized to its runner, and hunt the costs every test pays: a template engine or schema rebuilt per test, a live network call a mock missed.
 

@@ -41,7 +41,7 @@ This repository's tasks run by the lifecycle kit's `task.md`, in `method/` of th
 These rules are the compressed operating contract. Why each exists is the lifecycle kit's [project_kickstart.md](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md); setting up and the release specifics are [CONTRIBUTING.md](CONTRIBUTING.md). Every link to the lifecycle kit, here or in any other file, opens its `main` on GitHub: read the file at the same path in the folder `lifecycle where` prints instead (`method/…`, `docs/guide.md`), the release this machine runs.
 
 **Hard gates, before anything else** (everything below is detail around them):
-- Never commit, push, merge, release or close work without the maintainer's explicit go-ahead, except WIP commits on a feature branch, and never ship a release without that release's own "proceed". A guard keyed on a command's spelling, such as a permission rule or a hook, names the commands a landing runs, `git push`, `gh pr create`, `lifecycle merge` and `lifecycle land`, and catches `lifecycle merge` and `lifecycle land` by the command's name, `lifecycle` or `lifecycle.cmd` in any case, whatever path leads to it and with either slash: on PATH, or `bin/lifecycle merge` and `.\bin\lifecycle.cmd merge` in a checkout of the kit.
+- Never commit, push, merge, release or close work without the maintainer's explicit go-ahead, except WIP commits pushed to the task's branch (the lifecycle kit's `task.md` § The flow), and never ship a release without that release's own "proceed". A guard keyed on a command's spelling, such as a permission rule or a hook, names the commands a landing runs, `gh pr create`, `lifecycle merge` and `lifecycle land`, and catches `lifecycle merge` and `lifecycle land` by the command's name, `lifecycle` or `lifecycle.cmd` in any case, whatever path leads to it and with either slash: on PATH, or `bin/lifecycle merge` and `.\bin\lifecycle.cmd merge` in a checkout of the kit.
 - Never bypass a hook with `--no-verify`: fix what it caught, or, if the hook is wrong, say so and propose a fix.
 - Never commit or print secrets.
 
@@ -58,8 +58,8 @@ These are the canonical invocations — the same ones the gate, the hooks and CI
 
 ## Branching and commits
 
-- **Default flow:** {{commit directly to the integration branch | open a feature branch}}, {{since one maintainer's local gate runs what CI runs before each push | since contributors review by PR}}.
-- **A feature branch** (`feat/…`, `fix/…`, `chore/…`, `docs/…`, `refactor/…`, `perf/…`), whatever the default, for work that is multi-commit and should land atomically, risky or invasive (schema migrations, auth, payments, cross-cutting refactors), spans sessions, or wants a diff review before merging. When in doubt, branch. A branch listed by `git branch` is either active work or it shouldn't exist.
+- **Every task runs on its own branch,** `<type>/<N>-<slug>` by the commit types below and its issue's number, kept as one commit pushed at each turn's end and landed as that commit, by the lifecycle kit's `task.md` § The flow. A branch listed by `git branch` is either active work or it shouldn't exist.
+- **Landing:** {{one commit pushed to the integration branch | a pull request, squash-merged}}, {{since one maintainer's local gate runs what CI runs before each landing | since contributors review by PR}}.
 - **A push ships nothing.** `{{INTEGRATION_BRANCH}}` is the one long-lived branch, and only a release {{deploys | publishes artifacts}}, by the lifecycle kit's release skill and `CONTRIBUTING.md` § Releasing.
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): a prefix of `feat`, `fix`, `refactor`, `docs`, `test`, `chore` or `perf`, an optional scope (`fix(parser): …`, `chore(deps): …`), a subject in the imperative with no trailing period and under 72 characters, and a body, when used, that says **why**: the diff shows what.
 
@@ -175,7 +175,7 @@ If a row points at a doc the project doesn't have yet (extension guide, design r
 
 ## Executing actions
 
-- Weigh the blast radius. Freely: edit files, run tests locally, create feature branches. Confirm first: `git reset --hard`, force-pushing, deleting a branch with unmerged work, dropping {{database/state-store}} tables, amending published commits, pushing to shared remotes, publishing to a registry, uploading a release artifact. Deleting a just-merged feature branch is routine close-out.
+- Weigh the blast radius. Freely: edit files, run tests locally, create and push a task's branch, its checkpoints amended and pushed by `lifecycle checkpoint`'s lease. Confirm first: `git reset --hard`, any other force-push, deleting a branch with unmerged work, dropping {{database/state-store}} tables, amending published commits, pushing to shared remotes, publishing to a registry, uploading a release artifact. Deleting a task's branch once its commit has landed is routine close-out.
 - Approval in one scope does not extend to another (the hard gates at the top; the kit's `task.md` § The flow).
 - Investigate unfamiliar files, branches or config before deleting them: they may be the user's in-progress work.
 - Diagnose a failing check at its root cause; never bypass it with `--no-verify`, test-skip markers, lint-suppress comments or the like. Ask the user if you're stuck.

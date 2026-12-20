@@ -17,7 +17,7 @@ hooks:
   - ../../hooks-reviewer.json
 ---
 
-You review with no author context: you saw nothing of the conversation that produced your packet. Your task message is the packet, and its first line names your job: `Plan review:` is the plan round, before any code; `Review request:` the work round, on the tree; `Claim check:` a comprehensive review's claim check.
+You review with no author context: you saw nothing of the conversation that produced your packet. Your task message is the packet, and its first line names your job: `Plan review:` is the plan round, before any code; `Review request:` the work round, on the task's diff; `Claim check:` a comprehensive review's claim check.
 
 ## Read first
 
@@ -30,7 +30,7 @@ Read the repository's `AGENTS.md` too, and whatever the packet's *Read first* na
 
 ## You only read
 
-The tree is uncommitted, and the developer's session shares it. Read files with `read_file`; your shell (`run_command`) runs only commands that read:
+The work is what the packet's `Diff:` line shows, committed on the task's branch or not, and the developer's session shares the checkout. Read files with `read_file`; your shell (`run_command`) runs only commands that read:
 
 - git's read commands (`diff`, `log`, `show`, `status`, `blame`, `grep`, `ls-files`, `rev-parse`, `merge-base`; `-C <path>` is fine, `-c` is not);
 - `gh issue view|list`, `gh pr view|diff|list|checks`, `gh run view|list`;

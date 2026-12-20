@@ -56,20 +56,59 @@ def posix(path):
     return path.resolve().as_posix()
 
 
+def short(tree):
+    return git(tree, "rev-parse", "--short", "HEAD")
+
+
 def test_a_task_lands_on_the_integration_branch(github, lifecycle):
-    """The review skill's coordinates, then the complete skill's landing and tidy."""
+    """The task's checkpoints, the review skill's coordinates, then the complete skill's
+    landing commit, its landing once rebased, and tidy."""
     clone = github.clone
     github.issues.add(12)
-    tree = clone.task("task-12")
+    branch = "feat/12-new-skill"
+    tree = clone.task(branch)
     forked = git(tree, "rev-parse", "HEAD")
     (tree / "skills").mkdir()
     (tree / "skills" / "new.md").write_text("a skill\n", encoding="utf-8")
-    pushed = commit(tree, "work")
+    git(tree, "add", "skills/new.md")
+    code, out, err = lifecycle(tree, "checkpoint")
+    assert (code, err) == (0, "")
+    assert out == f"committed {short(tree)} on {branch}\npushed to origin's {branch}\n"
+    (tree / "skills" / "new.md").write_text("a skill, as reviewed\n", encoding="utf-8")
+    git(tree, "add", "skills/new.md")
+    code, out, err = lifecycle(tree, "checkpoint")
+    assert (code, out, err) == (
+        0,
+        f"amended {short(tree)} on {branch}\npushed to origin's {branch}\n",
+        "",
+    )
+    assert git(clone.origin, "rev-parse", f"refs/heads/{branch}") == git(tree, "rev-parse", "HEAD")
 
     assert lifecycle(tree, "base") == (0, f"{forked}\n", "")
     assert lifecycle(tree, "lenses", forked) == (0, "base\nmodel-facing: skills/new.md\n", "")
 
-    git(tree, "push", "-q", "origin", "HEAD:next")
+    message = clone.tmp / "message.txt"
+    message.write_text("feat: add a skill\n\nCloses #12\n", encoding="utf-8")
+    code, out, err = lifecycle(tree, "checkpoint", "-F", str(message))
+    assert (code, err) == (0, "")
+    assert git(tree, "log", "--format=%s", f"{forked}..HEAD") == "feat: add a skill"
+
+    clone.elsewhere("other")
+    code, out, err = lifecycle(tree, "land")
+    assert (code, err) == (1, "")
+    assert out.startswith("origin's next has a commit HEAD lacks: `git fetch origin`, rebase")
+    git(tree, "fetch", "-q", "origin")
+    git(tree, "rebase", "-q", "origin/next")
+    pushed = git(tree, "rev-parse", "HEAD")
+    code, out, err = lifecycle(tree, "land")
+    assert (code, err) == (0, "")
+    assert out == (
+        f"pushed {short(tree)} to origin's next\n"
+        f"branch {branch} on origin: deleted with the landing\n"
+    )
+    assert git(clone.origin, "rev-parse", "refs/heads/next") == pushed
+    assert git(clone.origin, "branch", "--list", branch) == ""
+
     github.ci(pushed, "next")
     code, out, err = lifecycle(tree, "ci", pushed[:8], "--ref", "next")
     assert (code, err) == (0, "")
@@ -86,19 +125,19 @@ def test_a_task_lands_on_the_integration_branch(github, lifecycle):
     lines = out.splitlines()
     assert (code, err) == (0, "")
     assert lines[0] == (
-        f"primary checkout {posix(clone.primary)}: fast-forwarded next by 1 commit(s) to "
+        f"primary checkout {posix(clone.primary)}: fast-forwarded next by 2 commit(s) to "
         f"{git(clone.primary, 'rev-parse', '--short', 'HEAD')}"
     )
     assert git(clone.primary, "rev-parse", "HEAD") == pushed
     assert lines[1:] == [
-        f"landed {posix(tree)}, branch task-12",
+        f"landed {posix(tree)}, branch {branch}",
         "1 other landed worktree(s): on the maintainer's word, `lifecycle tidy --remove` "
         "removes them",
     ]
 
     code, _, err = lifecycle(clone.primary, "tidy", "--remove")
     assert (code, err) == (0, "")
-    assert not tree.exists() and git(clone.primary, "branch", "--list", "task-12") == ""
+    assert not tree.exists() and git(clone.primary, "branch", "--list", branch) == ""
 
 
 def test_a_task_lands_with_no_remote(clone_of, lifecycle):

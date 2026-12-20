@@ -137,6 +137,34 @@ def _why(result: subprocess.CompletedProcess) -> str:
     return last[-1] if last else f"exit {result.returncode}"
 
 
+#: How git's porcelain push output marks a ref leased on a commit it is no longer at, and a
+#: ref an atomic push refused only because another ref was refused.
+STALE = "(stale info)"
+ATOMIC = "(atomic push failed)"
+
+
+def _rejected(out: str) -> dict[str, str]:
+    """Each ref git's porcelain push output marks refused, with its reason."""
+    refused = {}
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 3 and parts[0] == "!":
+            refused[parts[1].rsplit(":", 1)[-1]] = parts[2]
+    return refused
+
+
+def _refusal(pushed: subprocess.CompletedProcess) -> str:
+    """Why git refused a ``--porcelain`` push: each refused ref's reason, an atomic push's
+    echo aside; where no ref has one, as when a hook refused, the last lines printed above
+    git's closing line, the hook's own words among them; else git's reason."""
+    reasons = [why for why in _rejected(pushed.stdout).values() if ATOMIC not in why]
+    if reasons:
+        return "; ".join(dict.fromkeys(reasons))
+    lines = [line.strip() for line in (pushed.stderr or "").splitlines() if line.strip()]
+    above = [line for line in lines if not line.startswith(("error: failed to push", "To "))]
+    return "; ".join(above[-3:]) if above else _why(pushed)
+
+
 def worktrees(root: Path) -> list[Worktree]:
     """Every checkout of the clone, the primary one first, as git lists them."""
     listed = _git(root, "worktree", "list", "--porcelain")

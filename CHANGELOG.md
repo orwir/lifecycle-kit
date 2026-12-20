@@ -4,6 +4,10 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
+## Unreleased
+
+- Every task runs on its own branch, `<type>/<N>-<slug>`, found by its issue's number, and each turn's end keeps its work there by `lifecycle checkpoint`: one commit, amended and pushed leased, refusing where another session's checkpoint holds the branch; `lifecycle land` lands it with a remote too, in one atomic push that moves the integration branch and deletes the task's branch, so the work survives the loss of its checkout ([#129](https://github.com/orwir/lifecycle-kit/issues/129))
+
 ## [2.1.0] — 2026-12-14
 
 - A test is written only where it earns its place: a bug that happened, new behaviour that crosses layers (one journey), or a break that would be silent and costly; everything else is `no test: <why>`, each behaviour is asserted at one level, the work round flags a test that guards nothing as it flags a missing one, and a defect is planted only to show a new journey bites or a test is a repeat ([#124](https://github.com/orwir/lifecycle-kit/issues/124))
