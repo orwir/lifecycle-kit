@@ -20,7 +20,7 @@ Companion to `project_kickstart.md`: the kickstart explains *why* each rule exis
 | Rules an assistant must apply on every change                   | Rationale → the kickstart; decisions → ADRs    |
 | The smallest viable list of "don'ts"                            | Setup and release specifics → `CONTRIBUTING.md`|
 | The repository's labels, changelog cap and documentation map    | Tutorials and walkthroughs → `docs/guides/`    |
-| Pointers to the source-of-truth docs                            | Architecture deep-dives → `docs/architecture/` |
+| Pointers to the source-of-truth docs                            | Rules across components → `docs/architecture/` |
 | Loop-safe defaults (no `--no-verify`, no destructive shortcuts) |                                                |
 
 If a rule is in `AGENTS.md` only to explain *why*, move it. The contract should be terse enough that violations are obvious.
@@ -113,7 +113,7 @@ The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfini
   * `CONTRIBUTING.md` — setting the repository up, and its release specifics, which the lifecycle kit's release skill reads; the skill holds the steps and the hotfix route
   * `CHANGELOG.md` — release history
   * `docs/product/` — vision incl. CUJs, the "what" and "why"; competitors and feasibility, the research behind them; `idea.md` is the frozen origins record — never edit it
-  * `docs/architecture/` — the "how": components, data flow, config reference
+  * `docs/architecture/` — the "how": the rules that hold across components and that the code can't state, a section per component naming the code it covers
   * `docs/guides/` — the project's own task-oriented howtos (deploy / publish / package, extend). The lifecycle kit's guides (kickstart, the task, the comprehensive reviews) are not copied here
   * `docs/adr/` — architecture decision records, one per significant choice
 - **A new documentation file is written only where the accepted plan's `## Implementation` has a box for it, or, outside a tracked task, where the user asks for it.** An ADR for a non-obvious decision is proposed as a box; a file a mapping row names that the project lacks is surfaced (*Change → required doc mapping*). A file a kit flow writes (a review's report) is that flow's.
@@ -121,6 +121,7 @@ The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfini
 - Cite code as `file.{{EXT}}:123`. Markdown links in docs use **file-relative paths**, which resolve in every renderer: from a doc under `docs/adr/`, `[{{LOGIC_DIR}}/foo.{{EXT}}](../../{{LOGIC_DIR}}/foo.{{EXT}})`, never a workspace-root path, which 404s outside workspace-aware IDE tooling.
 - Avoid `#L123` line anchors in long-lived docs (ADRs especially): keep the file ref, drop the line.
 - An ADR has four sections, Status / Context / Decision / Consequences, and the next number.
+- **`architecture.md` holds no copy:** configuration stays in `.env.example` (or its equivalent config schema), dependency versions in `{{PKG_MANIFEST}}`, the layout in the tree and a decision's reasons in its ADR. A walk through the code keeps only the order a change must keep, as a rule; a section links to the code that holds a list, and a list it must draw, such as an error tree, is held against the code by a check.
 
 ### How a doc is written
 
@@ -143,7 +144,7 @@ The reader is looking for something, and every line before it is a line charged 
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | New user command, argument, response format, or UI surface         | the user guide (`README.md`, or `docs/guide.md` once split) and its twins; the front page when its bullets or install steps change  |
 | New env var, config option, or changed default                     | `.env.example` (or equivalent config schema) + the user guide and its twins; also `docs/guides/{{deploy_or_publish_guide}}.md` if it affects shipping |
-| New component, changed data flow, new integration                  | `docs/architecture/architecture.md`                                                                                                  |
+| A component or integration added or removed; a rule across components; a path a section of `architecture.md` names, or a file under a folder it names, changed | that section of `docs/architecture/architecture.md`, changed where a rule it states no longer holds or a path it names moved; a new component or integration, a section of its own |
 | Non-obvious design decision                                        | new ADR in `docs/adr/`                                                                                                               |
 | Any user-visible change                                            | `CHANGELOG.md` entry under Added / Changed / Fixed / Removed                                                                         |
 | New capability or extension point                                  | `docs/guides/extension_guide.md`                                                                                                     |

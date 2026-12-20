@@ -38,7 +38,7 @@ project/
 │   ├── README.md               # docs index
 │   ├── guide.md                # user guide, once it outgrows the front page
 │   ├── product/                # vision incl. CUJs; competitors, feasibility; idea.md (frozen origins)
-│   ├── architecture/           # the "how" — components, data flow, design decisions
+│   ├── architecture/           # the "how" — the rules across components the code can't state
 │   ├── guides/                 # task-oriented howtos (deploy, extend, onboard)
 │   └── adr/                    # architecture decision records
 ├── design/                     # design files, from the gauntlet's low-fi picture on, where it drew one (none if headless)
@@ -406,7 +406,7 @@ Each document answers a different question. If two docs are answering the same q
 | **History**      | `CHANGELOG.md`           | "What changed between versions?"                                                        |
 | **Vision**       | `docs/product/vision.md` | "What problem does this solve? Who is it for? What does success look like?" — owns the CUJ inventory |
 | **Research**     | `docs/product/competitors.md`, `docs/product/feasibility.md` | "What exists already, and how do we compare?" · "What did we learn about building it?" — started in the gauntlet; the comparison stays living, the feasibility record feeds ADRs and architecture |
-| **Architecture** | `docs/architecture/architecture.md` | "How does the system work?" — components, data flow, how configuration is wired. One file until it outgrows itself |
+| **Architecture** | `docs/architecture/architecture.md` | "What must hold when I change this?" — the rules across components that the code can't state, a section per component naming the code it covers. One file until it outgrows itself |
 | **Guides**       | `docs/guides/*.md`       | "How do I do X?" — deploy, add a provider, extend a capability                          |
 | **Decisions**    | `docs/adr/NNNN-title.md` | "Why did we do it this way?" — one ADR per significant choice, numbered, status-tracked |
 

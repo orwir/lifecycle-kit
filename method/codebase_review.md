@@ -122,7 +122,7 @@ Read these end-to-end before changing anything:
 
 - `AGENTS.md` / `CONTRIBUTING.md` — the operating contract. An assistant's own instruction file (`CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.github/copilot-instructions.md`) that replaces `AGENTS.md` for its tool instead of deferring to it is a finding: that tool stops reading the contract (`project_kickstart.md` § AI agent instructions says which tools do).
 - `README.md` — what the project claims to do.
-- `docs/architecture/` (or equivalent) — load-bearing diagrams and decision records.
+- `docs/architecture/` and `docs/adr/` (or equivalents) — the rules across components and the decision records.
 - `docs/reviews/` (or equivalent) and the tracker — per `review_machinery.md` § Phase 0 reads.
 
 Apart from the absorption that step asks for, the output of 0.2 is *internal alignment*, not a written artifact. If a rule surprises you, that's a finding for Phase 1 (docs truth-up).
@@ -242,7 +242,7 @@ After a heavy build phase the riskier questions aren't just "do the boundaries h
 
 Produce a one-page concept map *before* probing for issues. It makes the rest of Phase 3 — and the later domain-phase audits — much faster, because you know what's load-bearing and what's incidental.
 
-Delegate the architecture doc to a read-only subagent (it's usually large; reading it in main context is wasteful). Ask for:
+Delegate the architecture doc, with the code and config its sections name, to a read-only subagent (together they are large; reading them in main context is wasteful). Ask for:
 
 - Subsystems with a one-line purpose
 - Cross-cutting patterns: handlers, registries, factories, decorators, value objects, services
