@@ -137,10 +137,8 @@ def _why(result: subprocess.CompletedProcess) -> str:
     return last[-1] if last else f"exit {result.returncode}"
 
 
-#: How git's porcelain push output marks a ref leased on a commit it is no longer at, and a
-#: ref an atomic push refused only because another ref was refused.
+#: How git's porcelain push output marks a ref leased on a commit it is no longer at.
 STALE = "(stale info)"
-ATOMIC = "(atomic push failed)"
 
 
 def _rejected(out: str) -> dict[str, str]:
@@ -154,10 +152,10 @@ def _rejected(out: str) -> dict[str, str]:
 
 
 def _refusal(pushed: subprocess.CompletedProcess) -> str:
-    """Why git refused a ``--porcelain`` push: each refused ref's reason, an atomic push's
-    echo aside; where no ref has one, as when a hook refused, the last lines printed above
+    """Why git refused a ``--porcelain`` push: each refused ref's reason; where no ref has
+    one, as when a hook or the host refused the whole push, the last lines printed above
     git's closing line, the hook's own words among them; else git's reason."""
-    reasons = [why for why in _rejected(pushed.stdout).values() if ATOMIC not in why]
+    reasons = list(_rejected(pushed.stdout).values())
     if reasons:
         return "; ".join(dict.fromkeys(reasons))
     lines = [line.strip() for line in (pushed.stderr or "").splitlines() if line.strip()]

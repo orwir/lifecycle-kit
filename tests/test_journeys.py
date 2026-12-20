@@ -104,7 +104,7 @@ def test_a_task_lands_on_the_integration_branch(github, lifecycle):
     assert (code, err) == (0, "")
     assert out == (
         f"pushed {short(tree)} to origin's next\n"
-        f"branch {branch} on origin: deleted with the landing\n"
+        f"branch {branch} on origin: deleted after the landing\n"
     )
     assert git(clone.origin, "rev-parse", "refs/heads/next") == pushed
     assert git(clone.origin, "branch", "--list", branch) == ""

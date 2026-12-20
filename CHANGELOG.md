@@ -6,7 +6,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ## Unreleased
 
-- Every task runs on its own branch, `<type>/<N>-<slug>`, found by its issue's number, and each turn's end keeps its work there by `lifecycle checkpoint`: one commit, amended and pushed leased, refusing where another session's checkpoint holds the branch; `lifecycle land` lands it with a remote too, in one atomic push that moves the integration branch and deletes the task's branch, so the work survives the loss of its checkout ([#129](https://github.com/orwir/lifecycle-kit/issues/129))
+- Every task runs on its own branch, `<type>/<N>-<slug>`, found by its issue's number, and each turn's end keeps its work there by `lifecycle checkpoint`: one commit, amended and pushed leased, refusing where another session's checkpoint holds the branch; `lifecycle land` lands it with a remote too, moving the integration branch, then deleting the task's branch in a push of its own that a host may refuse, so the work survives the loss of its checkout ([#129](https://github.com/orwir/lifecycle-kit/issues/129), [#130](https://github.com/orwir/lifecycle-kit/issues/130))
 
 ## [2.1.0] — 2026-12-14
 

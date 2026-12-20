@@ -168,7 +168,7 @@ Every task runs on its own branch; what the situation picks is how its commit re
 
 ### Solo + AI-assisted flow
 
-The task's branch carries the work in progress, and landing puts its one commit on `main`, deleting the branch in the same push:
+The task's branch carries the work in progress, and landing puts its one commit on `main`, then deletes the branch:
 
 ```
 git switch -c feat/12-new-skill origin/main

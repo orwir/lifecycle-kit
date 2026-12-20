@@ -355,8 +355,8 @@ def parser() -> argparse.ArgumentParser:
     )
     sub.add_parser(
         "land",
-        help="land a task: push HEAD to origin's integration branch, deleting the task's "
-        "branch there with it where its commit is HEAD or HEAD its rebase; with no remote, "
+        help="land a task: push HEAD to origin's integration branch, then delete the task's "
+        "branch there where its commit is HEAD or HEAD its rebase; with no remote, "
         "fast-forward the integration branch where it is checked out, or where no checkout "
         "holds it; nothing moves where the branch has a commit HEAD lacks",
     )

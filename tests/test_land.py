@@ -1,7 +1,8 @@
-"""`lifecycle land` lands a task: with a remote, one atomic push of its commit that deletes
-the task's branch there only where that branch's work has landed; with none, the
-integration branch fast-forwarded to the task's commit where it is checked out, or nothing
-changed and the line saying why, a rebase told from any other refusal."""
+"""`lifecycle land` lands a task: with a remote, a push of its commit, then a leased push
+deleting the task's branch there only where that branch's work has landed, a deletion
+refused leaving the landing standing; with none, the integration branch fast-forwarded to
+the task's commit where it is checked out, or nothing changed and the line saying why, a
+rebase told from any other refusal."""
 
 import subprocess
 
@@ -179,11 +180,26 @@ def test_a_task_branch_on_origin_at_a_patch_head_lacks_stays_and_the_landing_goe
     assert git(clone.origin, "rev-parse", "refs/heads/task-1") == theirs
 
 
-def test_a_task_branch_moved_between_the_read_and_the_push_refuses_the_whole_landing(
+def test_a_task_branch_the_host_will_not_delete_stays_and_the_landing_stands(clone):
+    """A host refusing a branch's deletion by a push refused the whole landing (#130)."""
+    git(clone.origin, "config", "receive.denyDeletes", "true")
+    tree = clone.task("task-1")
+    mine = commit(tree, "mine")
+    git(tree, "push", "-q", "origin", "task-1")
+    assert land.land(tree, "next") == land.Landing(
+        f"pushed {short(tree, mine)} to origin's next",
+        branch="branch task-1 on origin: left, its deletion refused: [remote rejected] "
+        "(deletion prohibited)",
+    )
+    assert git(clone.origin, "rev-parse", "refs/heads/next") == mine
+    assert git(clone.origin, "rev-parse", "refs/heads/task-1") == mine
+
+
+def test_a_task_branch_moved_between_the_read_and_the_deletion_stays_and_the_landing_stands(
     clone, monkeypatch
 ):
-    """The lease holds the window the read leaves open, and ``--atomic`` keeps the landing
-    from going alone."""
+    """The lease holds the window the read leaves open: another session's checkpoint,
+    pushed in it, is never deleted."""
     tree = clone.task("task-1")
     mine = commit(tree, "mine")
     git(tree, "push", "-q", "origin", "task-1")
@@ -199,9 +215,9 @@ def test_a_task_branch_moved_between_the_read_and_the_push_refuses_the_whole_lan
     monkeypatch.setattr(merge, "_on_origin", then_theirs)
     landing = land.land(tree, "next")
     assert landing == land.Landing(
-        f"branch task-1 on origin moved since it was read, at {mine[:8]}: another session's "
-        "checkpoint; nothing landed or deleted, a stop for the maintainer",
-        refused=True,
+        f"pushed {short(tree, mine)} to origin's next",
+        branch=f"branch task-1 on origin moved since it was read, at {mine[:8]}: another "
+        "session's checkpoint, whose work the landing lacks: left",
     )
-    assert git(clone.origin, "rev-parse", "refs/heads/next") == before
-    assert git(clone.origin, "rev-parse", "refs/heads/task-1") != mine
+    assert git(clone.origin, "rev-parse", "refs/heads/next") == mine
+    assert git(clone.origin, "rev-parse", "refs/heads/task-1") not in (before, mine)
