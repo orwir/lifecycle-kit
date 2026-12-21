@@ -150,7 +150,7 @@ grep -rEn "os\.environ|getenv|os\.getenv" packages apps --include="*.py"
 
 - **Version string single-source.** Grep for the version string; it should appear in exactly one place. Every reader (deploy workflow, health endpoint, Docker tags) should read from there, not duplicate.
 - **CHANGELOG vs git tags.** Every released tag should have a CHANGELOG section; every CHANGELOG section above the unreleased line should have a tag.
-- **ADR status accuracy.** Each ADR's Status (Proposed / Accepted / Superseded / Deprecated) should match reality. A "Proposed" ADR for a decision shipped six months ago is drift.
+- **ADR status accuracy.** Each ADR's Status (Proposed / Accepted / Superseded / Deprecated) should match reality. A "Proposed" ADR for a decision shipped six months ago is drift. So is a topic a reader must piece together from several ADRs, an ADR superseded in part, or amendments appended below an ADR's sections: each is fixed by an amendment or by one ADR that supersedes them whole (`task.md` § The plan).
 - **Link rot.** Resolve every cross-link in `docs/`. Broken anchors are silent failures. One dead link is not rot: in an ADR once accepted (Accepted, Superseded or Deprecated), a link into a file of the guides folder (`docs/guides/`) named like one in the kit's `method/`, in the folder `lifecycle where` prints, points at a copy of a kit guide an upgrade before the kit's 1.0 deleted, and stays as written. Every other dead link in an ADR is rot, unless the ADR is a frozen record (below).
 - **Module / class docstrings claiming "this calls X" or "used by Y."** Drift candidates — spot-check the high-traffic modules.
 - **Frozen records are exempt.** `docs/reviews/*`, `docs/product/idea.md` and any other record the repository's `AGENTS.md` calls frozen are point-in-time; don't flag them for drift against current code, a dead link included.
@@ -263,7 +263,7 @@ This is the canonical "Simplicity First" check: for every load-bearing abstracti
 For each load-bearing name in 3.X:
 
 - **State the original justification in one sentence.** Read the ADR(s), the docstring, and the commit that introduced the pattern. If you cannot state the justification in one sentence, the abstraction itself is unclear — flag and skip the rest of the check on it.
-- **Walk the ADR revisions and notable follow-up PRs.** A long Revisions trailer is a strong signal: every revision narrowed, removed, or substituted some part of the original. The justification is the *intersection* of what survived.
+- **Walk the ADR revisions and notable follow-up PRs.** A long run of amendments, or a chain of superseded ADRs, is a strong signal: every revision narrowed, removed, or substituted some part of the original. The justification is the *intersection* of what survived.
 - **Compare current shape against current justification.** If the shape is *strictly larger* than what the surviving justification demands — a per-call decorator when the check fires once per request, a request-scoped cache when only one verdict can occur per request, a ContextVar when the data can be passed directly — that excess is residue.
 - **Categorize each excess.** Adapt the pattern-duplication verdicts to this lens:
   * *Load-bearing* — the shape really is justified by something the surviving rationale needs. Note it and move on; don't refactor for taste.

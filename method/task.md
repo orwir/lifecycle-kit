@@ -49,6 +49,14 @@ A test goes when it guards no failure worth guarding, its cut naming why, such a
 
 The plan takes the shape of the `## Plan` and `## Implementation` in the repository's issue templates (`.github/ISSUE_TEMPLATE/`; the kit's `issue_template_task.md` or `issue_template_bug.md` where it has none), as the issue's last two sections, with `**Status:** proposed`. `## Plan` holds what and why, the record kept once the task lands; `## Implementation` holds how and where, for the work alone, and leaves the issue when the task lands (*Landing*). The developer reads the ticket and the code it touches, every path, caller and entry point, then fills each section. `## Plan` takes a WHEN … THEN line per scenario, failure paths included; a D-row per one-way door the ticket leaves open, naming the part it touches as `AGENTS.md` § Task workflow names them; and a `Taken:` line per two-way choice a reader could take the other way. `## Implementation` takes the four answers; every entry point the rule must hold at; a box per file path or step, a step at *Complete* among them; per scenario, the test that guards it, new or existing, or how it is scored, or `no test: <why>` (§ Simplicity first); and a `Taken:` line per minor choice. `## Plan` and the ticket name a file and a section or symbol, never a line, which goes stale as the code moves.
 
+A non-obvious choice that lasts past its task, one later changes are held to, takes an ADR, which holds why; the rule it sets goes where its layer keeps it, such as `architecture.md` for a rule across components. Its box in `## Implementation` names one of three kinds:
+
+- **A new ADR,** for a topic no ADR records.
+- **An amendment,** where the change keeps the decision of the topic's ADR and the reasons its Context gives, or where another topic's decision takes over part of it. The ADR is rewritten in place to read as what holds, a part taken over pointing at the ADR that now holds it, with one dated line under its Status naming the issue where the task has one, and nothing appended below its sections.
+- **A new ADR that supersedes it whole,** where the change reverses the decision or needs reasons its Context does not give, or where one ADR states in one place what several left in force. It states everything that holds on the topic, and the old ADR's Status alone changes, to `Superseded by NNNN`.
+
+One ADR is in force per topic, and none is superseded in part. A choice that ends with its task, or one a doc already holds with its reasons, takes no ADR. Work with an end, such as a campaign of cuts, a checkpoint, a revision area by area or an audit, stays in its issue with what it measures, and only the lasting rules it finds reach an ADR.
+
 Clarify brings the title to the template's rule and rewrites the ticket's Goal and Context where comments moved the case, folding them in, and its brief says so.
 
 A bug's root cause opens `**Confirmed <date>:**` with its evidence, or `**Hypothesis:**` with the evidence that would confirm it, which the first box in `## Implementation` gathers. Coordinates, never payload: an attack is described by its shape and where the evidence sits, and no live person is named.
@@ -75,7 +83,7 @@ The reviewer reads the plan in full against the code, checks each fact it rests 
 3. **Seams** — does the plan cover every entry point, or reuse the one function that owns the rule?
 4. **Defaults and state** — what do absence, a cap or an unknown value mean, and where does each piece of state come from, and when?
 5. **Changes** — who depends on what the plan changes or removes, and is each one named?
-6. **Decisions** — is every one-way door asked, every two-way door written, and none taken silently?
+6. **Decisions** — is every one-way door asked, every two-way door written, and none taken silently? Does every choice § The plan gives an ADR have its box, and each box the kind § The plan gives it?
 
 The developer acts on the return, then renders the Clarify brief.
 

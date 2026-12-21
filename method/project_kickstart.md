@@ -79,10 +79,11 @@ The smell test: **can you add a second transport — another chat platform, a CL
 
 How a repository's tests are shaped is its own decision, recorded in an ADR before the first test and named in `AGENTS.md`'s *Tests and quality gates*. No one shape fits every repository, so the profile has three parts, each chosen:
 
-- **Coverage.** The check's shape, one of three:
+- **Coverage.** The check's shape, one of two:
   - **None:** coverage reported for information, never a gate. It fits where the work round reads each change's tests against `task.md` § Simplicity first.
-  - **A deletion guard,** kept while tests are deliberately cut, so a module's tests cannot go wholesale unseen, and removed when the cut ends.
   - **A floor per module,** set near each module's measured coverage and re-derived at each review of the suite (`codebase_review.md` § 10.B), where a module's tests must not thin unseen.
+
+  A deletion guard, kept while tests are deliberately cut so a module's tests cannot go wholesale unseen, is no shape: the cut's issue sets it and removes it when the cut ends, since work with an end stays in its issue (`task.md` § The plan).
 
   A single fixed floor set well under measured coverage forces no test on any change. Of three repositories measured, one held a 93% floor at 97.66% coverage and another an 80% floor on a module about 20 points above it, and neither floor ever bound; the third held 97% with no floor at all. A repository that kept a fixed floor before its profile records it as one: its number set by hand and moved only by a new ADR. Phase 10 sets it beside measured coverage and names it where it forces no test.
 
@@ -408,7 +409,7 @@ Each document answers a different question. If two docs are answering the same q
 | **Research**     | `docs/product/competitors.md`, `docs/product/feasibility.md` | "What exists already, and how do we compare?" · "What did we learn about building it?" — started in the gauntlet; the comparison stays living, the feasibility record feeds ADRs and architecture |
 | **Architecture** | `docs/architecture/architecture.md` | "What must hold when I change this?" — the rules across components that the code can't state, a section per component naming the code it covers. One file until it outgrows itself |
 | **Guides**       | `docs/guides/*.md`       | "How do I do X?" — deploy, add a provider, extend a capability                          |
-| **Decisions**    | `docs/adr/NNNN-title.md` | "Why did we do it this way?" — one ADR per significant choice, numbered, status-tracked |
+| **Decisions**    | `docs/adr/NNNN-title.md` | "Why did we do it this way?" — one ADR in force per topic, numbered, status-tracked |
 
 ### `vision.md` is seeded, not written
 
@@ -416,13 +417,14 @@ It is started in the gauntlet — the problem and the CUJs in Phase 1, the scope
 
 ### ADRs deserve a special note
 
-[Architecture Decision Records](https://adr.github.io/) are the single highest-leverage documentation habit. One file per significant decision, structured as:
+[Architecture Decision Records](https://adr.github.io/) are the single highest-leverage documentation habit. One ADR in force per topic, structured as:
 
 ```
 # NNNN. Title
 
 ## Status
 Proposed / Accepted / Superseded by NNNN / Deprecated
+Amended <date> (#N where the task has one): <what changed> — one line per amendment
 
 ## Context
 The forces at play. What constraint, pain point, or requirement triggered this?
@@ -434,7 +436,7 @@ What did we actually decide?
 What does this make easier? What does it make harder? What did we give up?
 ```
 
-Write one when you make a non-obvious technical choice. Future-you (and any new contributor) will thank you. Suggested first ADRs to write: storage choice, deployment platform choice, auth model.
+Write one when you make a non-obvious technical choice that lasts; when to amend one or supersede it is `task.md` § The plan, beside this playbook in the kit. Future-you (and any new contributor) will thank you. Suggested first ADRs to write: storage choice, deployment platform choice, auth model.
 
 ### `docs/README.md` as navigation hub
 

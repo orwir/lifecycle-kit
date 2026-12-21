@@ -98,7 +98,7 @@ The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfini
 ## Tests and quality gates
 
 - Tests run with `{{TEST_RUNNER}}` ({{e.g., `pytest`, `vitest`, `jest`, `go test`, `cargo test`, `xctest`}}). See `{{PKG_MANIFEST}}` for config.
-- **The testing profile** is [{{TESTING_ADR}}]({{TESTING_ADR}}), which holds each part's shape and rule, and where the gate reads a floor's number, never the number; a change to any of them is a new ADR ([project_kickstart.md § Record a testing profile](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md)):
+- **The testing profile** is [{{TESTING_ADR}}]({{TESTING_ADR}}), which holds each part's shape and rule, and where the gate reads a floor's number, never the number; a change to any of them amends it or supersedes it whole (the lifecycle kit's `task.md` § The plan; [project_kickstart.md § Record a testing profile](https://github.com/orwir/lifecycle-kit/blob/main/method/project_kickstart.md)):
   * **Coverage:** {{COVERAGE_SHAPE}}.
   * **Layout:** {{TEST_LAYOUT}}.
   * **Harness:** {{HARNESS_RULE}}.
@@ -115,7 +115,7 @@ The bar is the maintainer's. A shortfall in 1 or 2 found after landing is unfini
   * `docs/product/` — vision incl. CUJs, the "what" and "why"; competitors and feasibility, the research behind them; `idea.md` is the frozen origins record — never edit it
   * `docs/architecture/` — the "how": the rules that hold across components and that the code can't state, a section per component naming the code it covers
   * `docs/guides/` — the project's own task-oriented howtos (deploy / publish / package, extend). The lifecycle kit's guides (kickstart, the task, the comprehensive reviews) are not copied here
-  * `docs/adr/` — architecture decision records, one per significant choice
+  * `docs/adr/` — architecture decision records, one in force per topic
 - **A new documentation file is written only where the accepted plan's `## Implementation` has a box for it, or, outside a tracked task, where the user asks for it.** An ADR for a non-obvious decision is proposed as a box; a file a mapping row names that the project lacks is surfaced (*Change → required doc mapping*). A file a kit flow writes (a review's report) is that flow's.
 - **Do not recreate `roadmap.md`** or any equivalent tracking file. Tracked work lives on GitHub: the issues, and the project board where `.lifecycle.toml` names one.
 - Cite code as `file.{{EXT}}:123`. Markdown links in docs use **file-relative paths**, which resolve in every renderer: from a doc under `docs/adr/`, `[{{LOGIC_DIR}}/foo.{{EXT}}](../../{{LOGIC_DIR}}/foo.{{EXT}})`, never a workspace-root path, which 404s outside workspace-aware IDE tooling.
@@ -145,7 +145,7 @@ The reader is looking for something, and every line before it is a line charged 
 | New user command, argument, response format, or UI surface         | the user guide (`README.md`, or `docs/guide.md` once split) and its twins; the front page when its bullets or install steps change  |
 | New env var, config option, or changed default                     | `.env.example` (or equivalent config schema) + the user guide and its twins; also `docs/guides/{{deploy_or_publish_guide}}.md` if it affects shipping |
 | A component or integration added or removed; a rule across components; a path a section of `architecture.md` names, or a file under a folder it names, changed | that section of `docs/architecture/architecture.md`, changed where a rule it states no longer holds or a path it names moved; a new component or integration, a section of its own |
-| Non-obvious design decision                                        | new ADR in `docs/adr/`                                                                                                               |
+| Non-obvious design decision                                        | an ADR in `docs/adr/`: new, amended or superseding (the lifecycle kit's `task.md` § The plan)                                        |
 | Any user-visible change                                            | `CHANGELOG.md` entry under Added / Changed / Fixed / Removed                                                                         |
 | New capability or extension point                                  | `docs/guides/extension_guide.md`                                                                                                     |
 | New/changed UI component or pattern (if the project has a surface) | the design-language reference (e.g. `docs/guides/design_language.md`)                                                                |
@@ -229,7 +229,7 @@ Quick reference for each `{{token}}` used above.
 | `{{VERSION_FILE}}` | `packages/core/__init__.py`, `package.json`, `Cargo.toml`, `pubspec.yaml` | Single source of truth |
 | `{{TEST_RUNNER}}` | `pytest`, `vitest`, `jest`, `go test`, `cargo test`, `xctest`, `flutter test` | One command, one runner |
 | `{{TESTING_ADR}}` | `docs/adr/0001-testing-profile.md` | The ADR that records the testing profile: `project_kickstart.md` § Record a testing profile says what each part takes |
-| `{{COVERAGE_SHAPE}}` | "none: coverage reported for information, never a gate"; "a deletion guard while the suite is cut, removed when the cut ends"; "a floor per module, a few points under its measured coverage, re-derived at each review of the suite" | No shape is the default yet. Where it is none, drop the *A floor the profile keeps* bullet |
+| `{{COVERAGE_SHAPE}}` | "none: coverage reported for information, never a gate"; "a floor per module, a few points under its measured coverage, re-derived at each review of the suite" | No shape is the default yet. Where it is none, drop the *A floor the profile keeps* bullet |
 | `{{TEST_LAYOUT}}` | "journeys first: journeys through the real wiring in `tests/journeys/`, invariant checks in `tests/invariants/`, unit tests of pure logic in `tests/unit/`"; "a mirror: `src/foo/bar.py` is tested in `tests/foo/test_bar.py`" | Where a test goes, and what each kind covers. Journeys first is the default (`project_kickstart.md` § Record a testing profile) |
 | `{{HARNESS_RULE}}` | "fakes only at external I/O (the payment API, the clock); the database and the filesystem are real in every test"; "the device camera is faked, the filesystem never" | What a test may fake, and what always runs real. Faking only external I/O is the default |
 | `{{CHANGELOG_CAP}}` | `120` | **Derive, don't copy** — `project_kickstart.md` § CHANGELOG style |
