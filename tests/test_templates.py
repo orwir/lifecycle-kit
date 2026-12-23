@@ -80,7 +80,7 @@ def test_the_landing_gate_names_the_commands_the_complete_skill_lands_with():
     assert "gh pr merge" not in read(AGENTS)
     # gh's exit code misread a merge from a linked worktree (#69): only `lifecycle merge`.
     assert "gh pr merge" not in land and "--delete-branch" not in land
-    # The kit's command, read as its own guard reads it (readonly._command_name).
+    # The kit's command, caught by whatever path runs it.
     by_name = "by the command's name, `lifecycle` or `lifecycle.cmd` in any case, whatever path"
     caught = phase.split(", and catches ", 1)[1].split(f" {by_name}", 1)
     assert len(caught) == 2

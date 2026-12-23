@@ -142,8 +142,13 @@ class GitHub:
                     branch = self._pull(number)["headRefName"]
                     raise Failed(f"no checks reported on the '{branch}' branch")
                 return json.dumps(checks)
-            case ["pr", "merge", number, "--squash"]:
-                return self._merge(self._pull(number))
+            case ["pr", "merge", number, "--squash", "--match-head-commit", head]:
+                pull = self._pull(number)
+                if head != pull["headRefOid"]:
+                    raise Failed(
+                        "GraphQL: Head branch was modified. Review and try the merge again."
+                    )
+                return self._merge(pull)
             case ["api", path, "-X", "DELETE"] if path.startswith(REFS):
                 return self._delete(unquote(path.removeprefix(REFS)))
             case ["issue", "view", number, "--json", "url", "-q", ".url"]:

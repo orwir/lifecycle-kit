@@ -337,8 +337,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--pr", type=int, help="a pull request: wait on its checks instead")
     p = sub.add_parser(
         "merge",
-        help="squash-merge a pull request, read its state after, and delete its branch on "
-        "GitHub and here where nothing is lost; a linked worktree's branch stays",
+        help="squash-merge a pull request where its head is the commit its branch holds here, "
+        "read its state after, and delete its branch on GitHub and here where nothing is "
+        "lost; a linked worktree's branch stays",
     )
     p.add_argument("pr", type=int, help="the pull request's number")
     p = sub.add_parser(

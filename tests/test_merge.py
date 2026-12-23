@@ -96,11 +96,11 @@ def test_the_primary_checkout_switches_to_the_base_and_deletes_its_branch(clone,
     )
 
 
-def test_a_tip_past_the_prs_head_leaves_the_checkout_where_it_was(clone, monkeypatch):
+def test_a_tip_past_a_merged_prs_head_leaves_the_checkout_where_it_was(clone, monkeypatch):
     git(clone.primary, "switch", "-q", "-c", "feat")
     head = pushed(clone.primary)
     later = commit(clone.primary, "after-the-push")
-    fake_gh(monkeypatch, clone, head)
+    fake_gh(monkeypatch, clone, head, state="MERGED")
     code, lines = merge.merge(clone.primary, PR)
     assert code == merge.MERGED
     assert on(clone.primary) == "feat" and tip(clone.primary, "feat") == later
@@ -293,6 +293,27 @@ def test_a_forks_branch_is_left_on_the_fork(clone, monkeypatch):
     assert lines[1] == "branch feat is on the fork the PR came from: left there"
 
 
+# --- The commit it merges -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("here", ["behind", "ahead", "none"])
+def test_a_head_that_is_not_the_branch_here_is_not_merged(clone, monkeypatch, here):
+    """A commit pushed to the pull request since the review, or one never pushed to it."""
+    tree = clone.task("feat")
+    head = pushed(tree)
+    if here == "behind":
+        git(tree, "reset", "-q", "--hard", "HEAD~1")
+    elif here == "ahead":
+        commit(tree, "after-the-push")
+    else:
+        git(tree, "branch", "-q", "-m", "feat", "other")
+    calls = fake_gh(monkeypatch, clone, head)
+    code, (line,) = merge.merge(tree, PR)
+    assert code == merge.NOT_MERGED and merges(calls) == []
+    assert line.startswith(f"PR #{PR} not merged: its head is {head[:8]}, and ")
+    assert tip(clone.origin, "feat") == head
+
+
 # --- The merge's outcome --------------------------------------------------------------------
 
 
@@ -381,7 +402,7 @@ def test_an_unread_state_deletes_nothing_and_is_never_refused(clone, monkeypatch
     else:
         assert err[0].endswith(
             f"nothing merged or deleted; lifecycle merge {PR} reads it again, and merges it "
-            "if it reads open"
+            "only if it reads open"
         )
     assert len(merges(calls)) == readable
     assert tip(clone.origin, "feat") == head and tip(tree, "feat") == head

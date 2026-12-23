@@ -30,7 +30,7 @@ def pre_bash(event: dict) -> str | None:
     """Why the command is blocked, or None to let it run."""
     if event.get("agent_type") != REVIEWER:
         return None
-    reason = readonly.check(event.get("tool_input", {}).get("command", ""))
+    reason = readonly.check(event.get("tool_input", {}).get("command", ""), cwd=event.get("cwd"))
     return f"BLOCKED for the reviewer: {reason}" if reason else None
 
 
@@ -71,7 +71,9 @@ def agy_pre_command(event: dict) -> dict:
     command = args.get("CommandLine") if isinstance(args, dict) else None
     if not isinstance(command, str):
         return _deny("missing or invalid toolCall.args.CommandLine")
-    reason = readonly.check(command, pwsh=True)
+    # The call's own folder, where it names one, is where its command starts.
+    cwd = str(Path(event.get("cwd") or "", args.get("Cwd") or ""))
+    reason = readonly.check(command, pwsh=True, cwd=cwd)
     return _deny(reason) if reason else {"decision": "allow"}
 
 

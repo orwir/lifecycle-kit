@@ -1,6 +1,7 @@
 import pytest
 from conftest import git
 from lifecycle import doctor, hook, tidy
+from lifecycle.readonly import KIT_BIN
 
 
 def bash(command, **event):
@@ -173,7 +174,7 @@ def test_agy_pre_command_allows_reads_and_blocks_writes_and_pwsh_bypasses(repo, 
     monkeypatch.chdir(repo.root)
     (repo.root / ".lifecycle.toml").write_text("bad = [1\n", encoding="utf-8")
     assert agy_cmd("git diff") == {"decision": "allow"}
-    assert agy_cmd("bin/lifecycle.cmd config") == {"decision": "allow"}
+    assert agy_cmd(f"{KIT_BIN.as_posix()}/lifecycle.cmd config") == {"decision": "allow"}
     assert agy_cmd("LIFECYCLE.BAT doctor") == {"decision": "allow"}
     assert agy_cmd("git log --format='(%h)'") == {"decision": "allow"}
     assert agy_cmd("git diff\r\ngit status") == {"decision": "allow"}
@@ -192,10 +193,23 @@ def test_agy_pre_command_allows_reads_and_blocks_writes_and_pwsh_bypasses(repo, 
         "git diff a'b'# ; git stash",
         'git diff a"b"# ; git stash',
         "git diff a,# '\nb ; git stash # '",
-        "bin/lifecycle.cmd config 'x\" & git stash'",
+        "bin/lifecycle.cmd config",  # the event does not say whose bin/ this is
+        "lifecycle.cmd config 'x\" & git stash'",
     ):
         verdict = agy_cmd(bad)
         assert verdict["decision"] == "deny" and "BLOCKED for the reviewer" in verdict["reason"]
+
+
+def test_agy_pre_command_reads_the_folder_the_call_names(repo):
+    bare = repo.root / "x.git"
+    git(repo.root, "init", "-q", "--bare", str(bare))
+    call = {"args": {"CommandLine": "git diff", "Cwd": str(bare)}}
+    event = {"toolCall": call, "cwd": str(repo.root)}
+    assert hook.agy_pre_command(event)["decision"] == "deny"
+    call["args"]["Cwd"] = "x.git"
+    assert hook.agy_pre_command(event)["decision"] == "deny"
+    call["args"]["Cwd"] = str(repo.root)
+    assert hook.agy_pre_command(event) == {"decision": "allow"}
 
 
 def test_agy_pre_command_fails_closed_on_invalid_payloads():

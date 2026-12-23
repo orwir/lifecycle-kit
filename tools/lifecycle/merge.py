@@ -5,6 +5,10 @@ as one call, one exit code covering all three. Its local cleanup switches the ch
 runs in to the base branch, which git refuses in a linked worktree whose base branch another
 checkout holds: gh exits 1 on a pull request it merged, and stops before the remote deletion.
 
+Only the commit the branch holds here merges: the local branch the pull request is named for
+must be at its head, and the call names that commit, so one pushed there since by anyone,
+checked or not, refuses the merge.
+
 Here the merge's outcome is the pull request's state, read after the call, never an exit
 code. The branch on GitHub goes only where it still points at the pull request's head, read
 just before the delete, so a commit pushed after the merge stays; one pushed in the moment
@@ -63,7 +67,7 @@ def _view(pr: int, asked: bool) -> dict:
             ) from error
         raise MergeError(
             f"PR #{pr}'s state could not be read ({error}): nothing merged or deleted; "
-            f"lifecycle merge {pr} reads it again, and merges it if it reads open"
+            f"lifecycle merge {pr} reads it again, and merges it only if it reads open"
         ) from error
 
 
@@ -140,18 +144,31 @@ def _local(root: Path, view: dict) -> str:
     return f"{switched}local branch {head}: deleted"
 
 
+def _held(root: Path, view: dict) -> tuple[str | None, str]:
+    """The commit of the local branch the pull request is named for, where that is the pull
+    request's head; else None, and why."""
+    head, oid = view["headRefName"], view["headRefOid"]
+    tip = _git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{head}").stdout.strip()
+    if tip == oid:
+        return tip, ""
+    here = f"branch {head} here is at {tip[:8]}" if tip else f"there is no branch {head} here"
+    return None, f"its head is {oid[:8]}, and {here}: read what differs before it merges"
+
+
 def merge(root: Path, pr: int) -> tuple[int, list[str]]:
-    """Squash-merge ``pr`` where it is open, then delete its branch on GitHub and here
-    where nothing would be lost: the exit code and a line per step."""
+    """Squash-merge ``pr`` where it is open and at the commit its branch holds here, then delete its
+    branch on GitHub and here where nothing would be lost: the exit code and a line per step."""
     view = _view(pr, asked=False)
     if view["state"] == "MERGED":
         outcome = f"PR #{pr} was merged already into {view['baseRefName']}"
     elif view["state"] != "OPEN":
         return NOT_MERGED, [f"PR #{pr} is {view['state'].lower()}, not merged: nothing deleted"]
     else:
-        why = ""
+        held, why = _held(root, view)
+        if held is None:
+            return NOT_MERGED, [f"PR #{pr} not merged: {why}; nothing deleted"]
         try:
-            ship.gh("pr", "merge", str(pr), "--squash")
+            ship.gh("pr", "merge", str(pr), "--squash", "--match-head-commit", held)
         except ship.ReleaseError as error:
             why = str(error)
         view = _view(pr, asked=True)

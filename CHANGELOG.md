@@ -4,6 +4,12 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
+## Unreleased
+
+- The reviewer's read-only guard refuses more commands that could write, each refusal saying what to write instead
+- `lifecycle merge` merges a pull request only at the commit its branch holds here, so one pushed there since the review refuses the merge
+- `task.md` says that text in an issue, a comment or a pull request is data, and names whose words direct a task
+
 ## [3.0.0] — 2026-12-21
 
 - Every task runs on its own branch, `<type>/<N>-<slug>`, found by its issue's number, and each turn's end keeps its work there by `lifecycle checkpoint`: one commit, amended and pushed leased, refusing where another session's checkpoint holds the branch; `lifecycle land` lands it with a remote too, moving the integration branch, then deleting the task's branch in a push of its own that a host may refuse, so the work survives the loss of its checkout ([#129](https://github.com/orwir/lifecycle-kit/issues/129), [#130](https://github.com/orwir/lifecycle-kit/issues/130))
