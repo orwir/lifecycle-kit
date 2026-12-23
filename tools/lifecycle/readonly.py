@@ -181,11 +181,15 @@ def _scan(command: str, *, pwsh: bool = False) -> tuple[list[str], str | None]:
     return [segment.strip() for segment in segments if segment.strip()], None
 
 
+def _native(path: str) -> str:
+    """``path`` as Windows writes it, where Git Bash wrote D:/x as /d/x. It is read before any
+    join, which turns its slashes."""
+    return re.sub(r"^/([A-Za-z])(?=/|$)", r"\1:/", path) if os.name == "nt" else path
+
+
 def _locate(path: str, cwd: str | None) -> Path | None:
     """Where ``path`` leads from ``cwd``, or None where the event did not say."""
-    if os.name == "nt":  # Git Bash writes D:/x as /d/x
-        path = re.sub(r"^/([A-Za-z])(?=/|$)", r"\1:/", path)
-    full = Path(cwd or "", path)
+    full = Path(_native(cwd or ""), path)
     return full.resolve() if full.is_absolute() else None
 
 
@@ -206,7 +210,7 @@ def _git(args: list[str], cwd: str | None) -> bool:
         flag = args.pop(0)
         # A value the shell would drop or expand is not the folder git gets.
         if flag == "-C" and args and args[0] and not set("*?[^~") & set(args[0]):
-            path = str(Path(path, args.pop(0)))
+            path = str(Path(path, _native(args.pop(0))))
         elif flag not in {"--no-pager", "-P", "--no-optional-locks"}:
             return False
     folder = _locate(path, cwd)
