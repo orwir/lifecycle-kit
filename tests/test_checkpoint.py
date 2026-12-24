@@ -108,16 +108,32 @@ def test_commits_made_by_hand_fold_into_one_that_holds_them_all(clone):
     assert git(tree, "diff", "--name-only", "origin/next", "HEAD").split() == ["one.txt", "two.txt"]
 
 
+def hook(tree, script):
+    hooks = Path(git(tree, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "hooks"
+    path = hooks / "pre-commit"
+    path.write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
+    path.chmod(0o755)
+
+
+def test_what_a_passing_hook_prints_is_kept(clone):
+    """A secret scan that finds no scanner lets the commit through and says so: the line was
+    dropped, so a commit nothing scanned read like one that was (#72)."""
+    tree = clone.task("task-1")
+    hook(tree, "echo 'the scan did not run' >&2")
+    for text in ("made", "amended"):
+        stage(tree, "work.txt", text)
+        assert checkpoint.checkpoint(tree, "next").lines[0] == "the scan did not run"
+    commit(tree, "one")
+    assert checkpoint.checkpoint(tree, "next").lines[0] == "the scan did not run"
+
+
 def test_a_fold_a_hook_refuses_puts_the_branch_back(clone):
     """Commits made by hand are folded by a soft reset: one the commit then fails would
     leave the work staged on the base, out of every commit."""
     tree = clone.task("task-1")
     commit(tree, "one")
     two = commit(tree, "two")
-    hooks = Path(git(tree, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "hooks"
-    hook = hooks / "pre-commit"
-    hook.write_text("#!/bin/sh\necho 'the hook says no' >&2\nexit 1\n", encoding="utf-8")
-    hook.chmod(0o755)
+    hook(tree, "echo 'the hook says no' >&2\nexit 1")
     kept = checkpoint.checkpoint(tree, "next")
     assert kept.refused
     assert kept.lines == [

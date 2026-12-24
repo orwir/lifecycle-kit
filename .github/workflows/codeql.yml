@@ -1,0 +1,43 @@
+name: codeql
+
+# Reads the Python and these workflows for security flaws, and is red while the pushed branch
+# has an open alert: `analyze` ends green whatever it finds, and a landing reads CI, not the
+# Security tab. Not on main, which only takes commits scanned where they were pushed.
+on:
+  push:
+    branches: [next, 'hotfix/**']
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: actions, python
+      - uses: github/codeql-action/analyze@v4
+
+      - name: Fail on an open alert, or on a scan GitHub has not read
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/code-scanning"
+          # `analyze` stops waiting for GitHub to read its upload after a while, and ends green.
+          read=$(gh api "$api/analyses?ref=$GITHUB_REF&per_page=100" \
+            --jq ".[] | select(.commit_sha == \"$GITHUB_SHA\") | .id")
+          if [ -z "$read" ]; then
+            echo "::error::GitHub has not read this commit's scan: re-run this job"
+            exit 1
+          fi
+          # An alert's own state is the default branch's; its instance's is this branch's.
+          open=$(gh api --paginate "$api/alerts?ref=$GITHUB_REF&per_page=100" --jq \
+            '.[] | select(.state != "dismissed" and .most_recent_instance.state == "open") | .number')
+          if [ -n "$open" ]; then
+            tab="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/security/code-scanning"
+            echo "::error::open CodeQL alerts on $GITHUB_REF_NAME: $tab?query=is:open+branch:$GITHUB_REF_NAME"
+            exit 1
+          fi

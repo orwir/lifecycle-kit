@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # The workflows' actions, each pinned by its major, so only a new major opens a pull request.
+  - package-ecosystem: github-actions
+    directory: /
+    # Where tasks land: a merge into main, the default, would block the next release.
+    target-branch: next
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(deps)

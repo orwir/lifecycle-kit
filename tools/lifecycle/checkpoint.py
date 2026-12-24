@@ -49,22 +49,23 @@ def _refused(lines: list[str], line: str) -> Checkpoint:
     return Checkpoint([*lines, line], refused=True)
 
 
-def _keep(root: Path, branch: str, fork: str, message: Path | None) -> tuple[Kept, str]:
+def _keep(root: Path, branch: str, fork: str, message: Path | None) -> tuple[Kept, list[str]]:
     """Make one commit since ``fork`` hold what is staged, with ``message`` where given:
-    what it came to, and the line saying what was done."""
+    what it came to, and the lines saying what was done. What a hook that let the commit
+    through printed comes first: that a check did not run is said nowhere else."""
     said = ["-F", str(message)] if message else []
     made = tidy._count(root, f"{fork}..HEAD")
     staged = tidy._run(root, "diff", "--cached", "--quiet").returncode != 0
     if made == 0 and not staged:
         line = "nothing staged and no commit since the base: nothing to keep"
-        return ("refused" if message else "nothing"), line
+        return ("refused" if message else "nothing"), [line]
     if made == 1 and not staged and not message:
-        return "kept", f"nothing staged: the commit on {branch} stays as it is"
+        return "kept", [f"nothing staged: the commit on {branch} stays as it is"]
     if made <= 1:
         amend = ["--amend", *(said or ["--no-edit"])] if made else (said or ["-m", WIP])
         done = tidy._run(root, "commit", "-q", *amend)
         if done.returncode != 0:
-            return "refused", f"the commit was refused, nothing changed: {tidy._why(done)}"
+            return "refused", [f"the commit was refused, nothing changed: {tidy._why(done)}"]
         how = "amended" if made else "committed"
     else:
         before = tidy._git(root, "rev-parse", "HEAD")
@@ -73,9 +74,12 @@ def _keep(root: Path, branch: str, fork: str, message: Path | None) -> tuple[Kep
         if done.returncode != 0:
             tidy._run(root, "reset", "-q", "--soft", before)
             why = tidy._why(done)
-            return "refused", f"the fold of {made} commits was refused, the branch put back: {why}"
+            return "refused", [
+                f"the fold of {made} commits was refused, the branch put back: {why}"
+            ]
         how = f"folded {made} commits into"
-    return "kept", f"{how} {_short(root, tidy._git(root, 'rev-parse', 'HEAD'))} on {branch}"
+    head = _short(root, tidy._git(root, "rev-parse", "HEAD"))
+    return "kept", [*done.stderr.splitlines(), f"{how} {head} on {branch}"]
 
 
 def checkpoint(root: Path, integration: str, message: Path | None = None) -> Checkpoint:
@@ -108,8 +112,7 @@ def checkpoint(root: Path, integration: str, message: Path | None = None) -> Che
                 f"origin's {branch} is at {there[:8]}, a commit this branch never held: another "
                 "session's checkpoint; nothing changed, a stop for the maintainer",
             )
-    kept, line = _keep(root, branch, base.base(root, integration), message)
-    lines = [line]
+    kept, lines = _keep(root, branch, base.base(root, integration), message)
     head = tidy._git(root, "rev-parse", "HEAD")
     if kept != "kept" or head is None:
         return Checkpoint(lines, refused=kept == "refused")

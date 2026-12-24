@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Scans the staged changes for secrets before a commit holds them: the repository is public,
+# and GitHub's push protection stops only the formats it knows.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so this commit was not scanned for secrets" >&2
+  exit 0
+fi
+if ! gitleaks git --pre-commit --staged --redact --no-banner --log-level warn --verbose; then
+  # Nothing is staged after `lifecycle checkpoint` puts a refused fold back: git holds it then.
+  echo "pre-commit: gitleaks stopped this commit: to read why, run .githooks/pre-commit, or" \
+    "where nothing is staged, gitleaks git --redact -v" >&2
+  exit 1
+fi
