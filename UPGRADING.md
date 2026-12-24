@@ -7,10 +7,11 @@ asks nothing. A repository on a release before 1.0 first makes the steps up to i
 [this file at v3.1.0](https://github.com/orwir/lifecycle-kit/blob/v3.1.0/UPGRADING.md):
 open it at that tag, since the installed copy no longer holds them.
 A repository's own task makes the steps it owes, oldest release first. Every step,
-released or to come, leaves a repository's accepted ADRs, released CHANGELOG sections
-and frozen records as written whatever files it lists: a step need not repeat it, and a
-step's own exception holds beside it. A task's steps wait under `## Unreleased` at the
-top until a release dates them.
+released or to come, leaves a repository's frozen records (`method/task.md` § The plan)
+as written whatever files it lists, and an ADR in force too, but for a sentence the step
+makes false, which the task corrects: a step need not repeat it, and a step's own
+exception holds beside it. A task's steps wait under `## Unreleased` at the top until a
+release dates them.
 
 ## [3.0.0] — 2026-12-21
 

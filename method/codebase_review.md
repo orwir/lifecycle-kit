@@ -151,9 +151,9 @@ grep -rEn "os\.environ|getenv|os\.getenv" packages apps --include="*.py"
 - **Version string single-source.** Grep for the version string; it should appear in exactly one place. Every reader (deploy workflow, health endpoint, Docker tags) should read from there, not duplicate.
 - **CHANGELOG vs git tags.** Every released tag should have a CHANGELOG section; every CHANGELOG section above the unreleased line should have a tag.
 - **ADR status accuracy.** Each ADR's Status (Proposed / Accepted / Superseded / Deprecated) should match reality. A "Proposed" ADR for a decision shipped six months ago is drift. So is a topic a reader must piece together from several ADRs, an ADR superseded in part, or amendments appended below an ADR's sections: each is fixed by an amendment or by one ADR that supersedes them whole (`task.md` § The plan).
-- **Link rot.** Resolve every cross-link in `docs/`. Broken anchors are silent failures. One dead link is not rot: in an ADR once accepted (Accepted, Superseded or Deprecated), a link into a file of the guides folder (`docs/guides/`) named like one in the kit's `method/`, in the folder `lifecycle where` prints, points at a copy of a kit guide an upgrade before the kit's 1.0 deleted, and stays as written. Every other dead link in an ADR is rot, unless the ADR is a frozen record (below).
+- **Link rot.** Resolve every cross-link in `docs/`. Broken anchors are silent failures. One dead link is not rot: in an ADR in force, a link into a file of the guides folder (`docs/guides/`) named like one in the kit's `method/`, in the folder `lifecycle where` prints, points at a copy of a kit guide an upgrade before the kit's 1.0 deleted, and stays as written. Every other dead link in an ADR is rot, unless the ADR is a frozen record (below).
 - **Module / class docstrings claiming "this calls X" or "used by Y."** Drift candidates — spot-check the high-traffic modules.
-- **Frozen records are exempt.** `docs/reviews/*`, `docs/product/idea.md` and any other record the repository's `AGENTS.md` calls frozen are point-in-time; don't flag them for drift against current code, a dead link included.
+- **Frozen records are exempt.** Those `task.md` § The plan names are point-in-time; don't flag them for drift against current code, a dead link included.
 
 Severity is usually `Drift`. A wrong env-var name in the README, a `--help` example that crashes, or a CHANGELOG that omits a breaking change escalates to `Real bug`.
 
@@ -195,7 +195,7 @@ Most projects have rules like "comments explain *why*, not *what*" and "no PR-hi
 
 #### Deriving the comment-length budget
 
-The budget belongs in `AGENTS.md` as three concrete numbers, because a rule an assistant can't check mechanically is a rule it will argue with. But the numbers are a property of the codebase, not of good taste — derive them once, record them, and re-derive when the codebase changes shape:
+A review that reads narrative in the longest comments derives a budget; one that reads none says so and sets none. The budget belongs in `AGENTS.md` as three concrete numbers, because a rule an assistant can't check mechanically is a rule it will argue with. But the numbers are a property of the codebase, not of good taste, so they are derived and recorded with their sample. A review that meets a budget compares that sample with the tree, and derives again where the budget records none, where the tree has outgrown it or where a cap cuts contracts; where a check already holds the caps, nothing sits above them, and step 3 reads the comments at each cap instead:
 
 1. **Extract every comment block, doc comment, and file header with its line count.** Use the language's own parser or tokenizer where there is one; a scan for the comment prefix is adequate otherwise. Count doc comments separately from ordinary comment blocks — a doc comment is also an API contract, so it legitimately runs longer.
 
@@ -206,7 +206,8 @@ The budget belongs in `AGENTS.md` as three concrete numbers, because a rule an a
 2. **Histogram the lengths and find where the cumulative curve flattens** — usually somewhere in the 90th–95th percentile.
 3. **Read a sample from just above and just below that line.** The cap belongs where the *character* of the content changes, not at a round number: constraints and API contracts below it, narrative above. If the items above still read as contracts, move it up; if the ones below are already essays, move it down. This step is the one that matters — the percentile only finds the candidate.
    **Sample the boundary, not the extreme tail.** The 200-line monsters are obviously narrative and prove nothing about where the line goes; reading them instead of the items a few lines over the candidate is how a cap ends up far too tight, mandating cuts to documentation that was working. If a cleanup pass starts feeling like line-shaving with no reader benefit, the cap is wrong — stop and re-derive rather than grinding through it.
-4. **Write the three numbers into `AGENTS.md`** with the date and the sample size, so the next audit can tell genuine drift from a re-derivation.
+4. **Write the three numbers into `AGENTS.md`** with the date and the sample size, so the next audit can tell genuine drift from a re-derivation: "Comments have a length budget: <n> lines for a comment block, <n> for a doc comment, <n> for a file header, counting prose and not a parameter or return block; past it, cut the prose or move it to an ADR, never append (derived <date> from <n> / <n> / <n> comments; <the check> holds it)."
+5. **Add the check to the gate,** by the language's own parser, over the trees the sample came from: it holds the budget, and the limit of two tracker references a comment, the rule `agents_template.md` gives every repository. Where a repository had just cut every comment past that limit, two were back in two days, and two more were past a length cap.
 
 A worked example, from the repo this check came from: 93% of comment blocks fit in 8 lines and 97% of doc comments in 20, so those became the caps while module headers — which orient a whole file and legitimately run longer — took 25. Two earlier attempts were wrong in both directions: a single 8 for everything flagged 30% of doc comments, most of them ordinary API documentation, and a doc cap of 15 set by reading only the 60-to-200-line outliers flagged another 100 items that turned out to be clean contract prose. **Numbers that transfer between repos are a coincidence; the procedure is what transfers.**
 
@@ -599,7 +600,7 @@ The machinery's close-out applies — delta table, ledger, every item closed, pe
 
 ### 12.1 Self-enforcing rules
 
-- Lock invariants noticed during the review as checks so they don't rot (`task.md` § Simplicity first). Standard set: layer isolation, cross-transport import bans, single version-string source, naming conventions.
+- Lock invariants noticed during the review as checks so they don't rot (`task.md` § Simplicity first). Standard set: layer isolation, cross-transport import bans, single version-string source, naming conventions and, where there is a comment budget (Phase 2), its check.
 - Keep each check tiny — one assertion. If a check would be flaky, prefer a doc note.
 
 ### 12.2 Final scan re-run

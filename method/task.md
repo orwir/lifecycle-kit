@@ -50,6 +50,8 @@ A test goes when it guards no failure worth guarding, its cut naming why, such a
 
 The plan takes the shape of the `## Plan` and `## Implementation` in the repository's issue templates (`.github/ISSUE_TEMPLATE/`; the kit's `issue_template_task.md` or `issue_template_bug.md` where it has none), as the issue's last two sections, with `**Status:** proposed`. `## Plan` holds what and why, the record kept once the task lands; `## Implementation` holds how and where, for the work alone, and leaves the issue when the task lands (*Landing*). The developer reads the ticket and the code it touches, every path, caller and entry point, then fills each section. `## Plan` takes a WHEN … THEN line per scenario, failure paths included; a D-row per one-way door the ticket leaves open, naming the part it touches as `AGENTS.md` § Task workflow names them; and a `Taken:` line per two-way choice a reader could take the other way. `## Implementation` takes the four answers; every entry point the rule must hold at; a box per file path or step, a step at *Complete* among them; per scenario, the test that guards it, new or existing, or how it is scored, or `no test: <why>` (§ Simplicity first); and a `Taken:` line per minor choice. `## Plan` and the ticket name a file and a section or symbol, never a line, which goes stale as the code moves.
 
+A change can make false a sentence it does not touch. The developer finds what states the behaviour the plan alters, in the docs, the ADRs in force and the comments, by searching for the names the change touches (a symbol, a path, a command, a setting, a figure, the docs' own word for the feature) and by the change → doc mapping in `AGENTS.md`, and reads the passages that hit, never every doc. Each file holding such a sentence takes a box. An ADR is in force while its Status is Accepted; a sentence of one that the change makes false with no new choice is corrected in place, with no line in its Status. A frozen record is not rewritten for a later change: a closed review, `docs/product/idea.md`, a released changelog section, an ADR superseded or deprecated (all but its Status), and what `AGENTS.md` calls frozen.
+
 A non-obvious choice that lasts past its task, one later changes are held to, takes an ADR, which holds why; the rule it sets goes where its layer keeps it, such as `architecture.md` for a rule across components. Its box in `## Implementation` names one of three kinds:
 
 - **A new ADR,** for a topic no ADR records.
@@ -83,7 +85,7 @@ The reviewer reads the plan in full against the code, checks each fact it rests 
 2. **Scale** — does each scenario say what the user sees at real scale, while it waits, retries or fails?
 3. **Seams** — does the plan cover every entry point, or reuse the one function that owns the rule?
 4. **Defaults and state** — what do absence, a cap or an unknown value mean, and where does each piece of state come from, and when?
-5. **Changes** — who depends on what the plan changes or removes, and is each one named?
+5. **Changes** — who depends on what the plan changes or removes, what states it (§ The plan's search), and is each one named?
 6. **Decisions** — is every one-way door asked, every two-way door written, and none taken silently? Does every choice § The plan gives an ADR have its box, and each box the kind § The plan gives it?
 
 The developer acts on the return, then renders the Clarify brief.
@@ -117,7 +119,7 @@ Each reviewer reads the whole diff and every new file. The base reviewer verifie
 2. **Simplicity** — what could go? Does a restructure delete concepts or only move them? Is a special case bolted onto a flow whose shape should change?
 3. **Invariants** — is each rule the diff adds enforced by a check, or by a test where § Simplicity first earns one, and does it hold at every sibling entry point?
 4. **Tests** — does each test the diff adds stand on a ground § Simplicity first names, fail without the change where it guards what the change adds or fixes, and assert its behaviour at that one level, a join tested across it rather than mocked on each side, the contract rather than its wording? Does the plan name, per scenario, the test that guards it, how it is scored, or a `no test:` reason that holds? A new test that guards no failure worth guarding, or repeats what a journey asserts, is a finding of the same severity a missing test would be. Which tests does the change make obsolete, and are they gone? Does each test the change deletes from the suite name its ground, a repeat its planted defect?
-5. **Truth** — is every sentence the diff adds, or leaves beside what it changes, true of the code: docs, help, messages, comments? Does anything outside the diff still name what it removed or renamed?
+5. **Truth** — is every sentence the diff adds, or leaves beside what it changes, true of the code: docs, help, messages, comments? Does anything outside the diff but a frozen record still name what it removed or renamed, or state what it changed as it was before (§ The plan's search)? Does each doc, ADR and comment the diff writes keep the rules `AGENTS.md` sets for one?
 
 Then it asks `codebase_review.md` § At task time.
 

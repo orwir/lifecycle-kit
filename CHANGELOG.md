@@ -4,6 +4,10 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
+## Unreleased
+
+- A task keeps true what states the behaviour it changes: its plan has a box for each doc, ADR in force and comment the change makes false, found by searching for the names it touches, and both rounds ask for one missed; the work round also holds what a diff writes in them to the rules `AGENTS.md` sets, and an upgrade step corrects an ADR in force it makes false. A comment length budget leaves the AGENTS template for the codebase review that derives it, with its date, its sample and a check ([#126](https://github.com/orwir/lifecycle-kit/issues/126))
+
 ## [3.2.0] — 2026-12-24
 
 - Cloud sessions move the board's cards and leave no landed branch: `lifecycle board` sets the issue's status where the host refuses GraphQL, and `.github/workflows/branches.yml`, which a repository calls by a short file of its own, deletes each branch whose every commit has landed
