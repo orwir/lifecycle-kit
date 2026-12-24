@@ -4,7 +4,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
-## Unreleased
+## [3.3.0] — 2026-12-24
 
 - A task keeps true what states the behaviour it changes: its plan has a box for each doc, ADR in force and comment the change makes false, found by searching for the names it touches, and both rounds ask for one missed; the work round also holds what a diff writes in them to the rules `AGENTS.md` sets, and an upgrade step corrects an ADR in force it makes false. A comment length budget leaves the AGENTS template for the codebase review that derives it, with its date, its sample and a check ([#126](https://github.com/orwir/lifecycle-kit/issues/126))
 - `lifecycle checkpoint` prints what a commit hook that let the commit through wrote, such as a secret scan saying it did not run, where it dropped it ([#72](https://github.com/orwir/lifecycle-kit/issues/72))
