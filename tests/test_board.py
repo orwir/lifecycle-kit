@@ -29,8 +29,6 @@ FOUR = [
     choice("p", "In Progress"),
     choice("d", "Done"),
 ]
-# A board an older kit set up, whose Todo was named Ready.
-OLDER = [FOUR[0], choice("r", "Ready", "BLUE"), *FOUR[2:]]
 # The statuses a repository's issues take, spelled as GitHub spells them.
 PLANNING = [
     {"id": f"S-{name}", "name": name}
@@ -364,21 +362,8 @@ def test_a_fresh_board_keeps_every_id_and_takes_the_four_in_order(monkeypatch):
     (sent,) = fake.mutations("updateProjectV2Field(")
     backlog = {"name": "Backlog", "color": "GRAY", "description": ""}
     assert sent["variables"]["o"] == [backlog, *FRESH]
-    assert done.created and done.number == 7
+    assert done.number == 7
     assert done.options == ["Backlog (added)"]
-
-
-def test_an_older_kit_s_ready_becomes_todo_with_its_id_so_its_cards_stay(monkeypatch):
-    fake = FakeGh(OLDER)
-    done, lines = run_setup(monkeypatch, fake)
-    (sent,) = fake.mutations("updateProjectV2Field(")
-    assert [(o["id"], o["name"]) for o in sent["variables"]["o"]] == [
-        ("b", "Backlog"),
-        ("r", "Todo"),
-        ("p", "In Progress"),
-        ("d", "Done"),
-    ]
-    assert done.options == ["Todo (was Ready)"] and lines == ["Status: Todo (was Ready)"]
 
 
 def test_an_extra_option_goes_back_after_done_with_its_id(monkeypatch):
@@ -396,12 +381,11 @@ def test_an_extra_option_goes_back_after_done_with_its_id(monkeypatch):
     assert done.extras == ["In Review"]
 
 
-def test_a_board_holding_todo_and_ready_gets_no_field_write_and_names_ready(monkeypatch):
-    # An older board with a Todo added by hand, or rewritten by an older kit's setup.
-    fake = FakeGh([FOUR[0], choice("r", "Ready"), *FOUR[2:], FOUR[1]])
+def test_a_board_holding_the_four_and_another_gets_no_field_write_and_names_it(monkeypatch):
+    fake = FakeGh([FOUR[0], choice("x", "In Review"), *FOUR[1:]])
     done, lines = run_setup(monkeypatch, fake)
-    assert not fake.mutations("updateProjectV2Field(") and done.extras == ["Ready"]
-    assert lines == ["Status keeps options beyond the four, where they are: Ready"]
+    assert not fake.mutations("updateProjectV2Field(") and done.extras == ["In Review"]
+    assert lines == ["Status keeps options beyond the four, where they are: In Review"]
 
 
 def test_a_board_set_up_already_is_written_to_nowhere(monkeypatch):
@@ -410,15 +394,15 @@ def test_a_board_set_up_already_is_written_to_nowhere(monkeypatch):
     done, lines = run_setup(monkeypatch, fake)
     mutations = [sent for _, sent in fake.calls if sent and sent["query"].startswith("mutation")]
     assert mutations == [] and not fake.commands("project", "item-add")
-    assert (done.written, done.linked, done.options, lines) == (0, False, [], [])
+    assert (done.options, lines) == ([], [])
     assert not fake.made_views() and done.view is None and done.rename is None
 
 
 def test_an_unlinked_repository_is_linked(monkeypatch):
     fake = FakeGh(FOUR, linked=())
-    done, lines = run_setup(monkeypatch, fake)
+    _, lines = run_setup(monkeypatch, fake)
     (sent,) = fake.mutations("linkProjectV2ToRepository")
-    assert sent["variables"] == {"p": "P", "r": "R"} and done.linked
+    assert sent["variables"] == {"p": "P", "r": "R"}
     assert lines == ["linked to o/r"]
 
 
@@ -454,7 +438,7 @@ def test_each_card_takes_the_column_its_issue_state_gives(monkeypatch):
         "#1: Backlog",
         "#2: Done",
     ]
-    assert (done.written, done.left) == (5, 2)
+    assert done.left == 2
 
 
 @pytest.mark.parametrize(
@@ -502,7 +486,7 @@ def test_an_issue_past_clarify_takes_in_progress_wherever_setup_writes_its_card(
         open_issue(8, body=PLANNED),  # reopened: its card was archived in Done
     ]
     fake = FakeGh(FOUR, items=items, issues=issues, archived={8: "Done"})
-    done, lines = run_setup(monkeypatch, fake)
+    _, lines = run_setup(monkeypatch, fake)
     sets = [(sent["variables"]["i"], sent["variables"]["v"]) for sent in fake.mutations("Value(")]
     assert sets == [("ADDED-3", "p"), ("ADDED-4", "b"), ("ADDED-8", "p"), ("A", "p"), ("B", "d")]
     assert lines == [
@@ -518,7 +502,6 @@ def test_an_issue_past_clarify_takes_in_progress_wherever_setup_writes_its_card(
         "#3: issue status In progress (was Backlog)",
         "#8: issue status In progress (was Backlog)",
     ]
-    assert done.written == 5
     assert fake.set_statuses() == [(f"I{n}", "S-In progress") for n in (1, 3, 8)]
 
 
@@ -535,7 +518,7 @@ def test_a_card_held_in_backlog_under_a_plan_is_collected_and_left_there(monkeyp
     assert fake.mutations("Value(") == []
     # The header counts the lines below it: a card left in Backlog is collected, not written.
     assert lines == ["cards to write: 1", "#5: Backlog, brought back from the archive"]
-    assert (done.written, done.parked) == (1, [1, 5])
+    assert done.parked == [1, 5]
 
 
 def test_a_card_closed_as_not_planned_or_duplicate_is_left_with_no_status(monkeypatch):

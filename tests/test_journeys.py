@@ -10,7 +10,7 @@ import json
 import pytest
 from conftest import commit, git
 from github import SITE, GitHub
-from lifecycle import ci, cli, kit_version, ship
+from lifecycle import ci, cli, ship
 
 SETTINGS = (
     '[branches]\nintegration = "next"\n\n'
@@ -138,62 +138,6 @@ def test_a_task_lands_on_the_integration_branch(github, lifecycle):
     code, _, err = lifecycle(clone.primary, "tidy", "--remove")
     assert (code, err) == (0, "")
     assert not tree.exists() and git(clone.primary, "branch", "--list", branch) == ""
-
-
-def test_a_task_lands_with_no_remote(clone_of, lifecycle):
-    """The complete skill's landing in a clone with no remote: `land` from the task's
-    worktree, tidy there keeping it, then tidy from the primary checkout removing it."""
-    clone = clone_of()
-    git(clone.primary, "remote", "remove", "origin")
-    tree = clone.tmp / "task-1"
-    git(clone.primary, "worktree", "add", "-q", "-b", "task-1", str(tree), "next")
-    made = commit(tree, "work")
-    short = git(tree, "rev-parse", "--short", made)
-
-    assert lifecycle(tree, "land") == (
-        0,
-        f"{posix(clone.primary)}: fast-forwarded next by 1 commit(s) to {short}\n",
-        "",
-    )
-    assert git(clone.primary, "rev-parse", "next") == made
-    again = f"next holds HEAD ({short}) already: nothing to land\n"
-    assert lifecycle(tree, "land") == (0, again, "")
-
-    code, out, err = lifecycle(tree, "tidy")
-    assert (code, err) == (0, "")
-    assert out.splitlines() == [
-        f"primary checkout {posix(clone.primary)}: no origin/next in this clone, nothing to "
-        "follow: what landed is judged against the local next",
-        f"kept {posix(tree)}: the checkout this runs in",
-        "no other landed worktree or branch to remove",
-    ]
-    code, out, err = lifecycle(clone.primary, "tidy")
-    assert (code, err) == (0, "")
-    assert out.splitlines()[1:] == [
-        f"landed {posix(tree)}, branch task-1",
-        "1 other landed worktree(s): on the maintainer's word, `lifecycle tidy --remove` "
-        "removes them",
-    ]
-    code, _, err = lifecycle(clone.primary, "tidy", "--remove")
-    assert (code, err) == (0, "")
-    assert not tree.exists() and git(clone.primary, "branch", "--list", "task-1") == ""
-    assert lifecycle(clone.primary, "doctor") == (0, f"on kit {kit_version()}, nothing to do\n", "")
-
-
-def test_a_refused_landing_exits_1_and_changes_nothing(clone_of, lifecycle):
-    clone = clone_of()
-    git(clone.primary, "remote", "remove", "origin")
-    tree = clone.tmp / "task-1"
-    git(clone.primary, "worktree", "add", "-q", "-b", "task-1", str(tree), "next")
-    commit(tree, "work")
-    before = commit(clone.primary, "landed-since")
-    assert lifecycle(tree, "land") == (
-        1,
-        "next has 1 commit(s) HEAD lacks: rebase onto next, run the gate, then land again; "
-        "nothing changed\n",
-        "",
-    )
-    assert git(clone.primary, "rev-parse", "next") == before
 
 
 def test_a_red_push_read_by_hand_names_its_failed_step(github, lifecycle):

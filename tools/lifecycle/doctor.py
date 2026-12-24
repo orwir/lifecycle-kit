@@ -2,7 +2,7 @@
 
 The method is served live from the installed kit, so a release reaches every repository at
 once and asks nothing of one unless it breaks what the repository holds or fixes a recipe
-the repository copied, which its ``UPGRADING.md`` step says. Each finding names its fix.
+whose old text it still holds, which its ``UPGRADING.md`` step says. Each finding names its fix.
 Every check is offline: nothing here asks the kit's remote.
 """
 
@@ -11,14 +11,12 @@ from __future__ import annotations
 import json
 import subprocess
 from dataclasses import dataclass
-from pathlib import Path
 
 from . import is_kit, kit_version
 from . import release as _release
 from . import tidy as _tidy
 from .config import Config
 
-NOTE = "note"
 UPDATE_KIT = "update-kit"
 REBASE = "rebase"
 TIDY = "tidy"
@@ -32,13 +30,9 @@ UPDATE_COMMAND = (
 
 @dataclass(frozen=True)
 class Finding:
-    level: str
     message: str
     #: The remedy: UPDATE_KIT, REBASE or TIDY.
     fix: str
-
-    def as_dict(self) -> dict:
-        return {"level": self.level, "message": self.message, "fix": self.fix}
 
 
 #: The branch the marketplace serves: the kit's default branch, which only a release moves.
@@ -66,7 +60,6 @@ def _served(config: Config, installed: str) -> list[Finding]:
         return []
     return [
         Finding(
-            NOTE,
             f"the kit's latest release is {version} and the installed kit is "
             f"{installed}: the rounds run on {installed}'s skills until it is updated "
             f"({UPDATE_COMMAND})",
@@ -93,7 +86,6 @@ def _behind(config: Config) -> list[Finding]:
         return []
     return [
         Finding(
-            NOTE,
             f"this branch is {missing} commit(s) behind {landed}, where the kit's tasks land: "
             f"before a task reads the code, `git fetch origin` and `git rebase {landed}`, "
             "then read AGENTS.md again",
@@ -117,11 +109,10 @@ def _primary(config: Config, found: list[Finding]) -> list[Finding]:
     if lag.state != "behind":
         return []
     rebase = any(finding.fix == REBASE for finding in found)
-    if rebase and lag.path is not None and _same(lag.path, config.root):
+    if rebase and lag.path is not None and _tidy._same(lag.path, config.root):
         return []
     return [
         Finding(
-            NOTE,
             f"the primary checkout ({lag.path.as_posix()}) has {config.integration} "
             f"{lag.behind} commit(s) behind origin/{config.integration}: `lifecycle tidy` "
             "fast-forwards it; until then a session there reads its older AGENTS.md, and "
@@ -129,13 +120,6 @@ def _primary(config: Config, found: list[Finding]) -> list[Finding]:
             TIDY,
         )
     ]
-
-
-def _same(one: Path, other: Path) -> bool:
-    try:
-        return one.samefile(other)
-    except OSError:
-        return False
 
 
 def check(config: Config, installed: str | None = None) -> list[Finding]:

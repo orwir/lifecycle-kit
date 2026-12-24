@@ -15,10 +15,10 @@ def no_waiting(monkeypatch):
         monkeypatch.setattr(module, name, 0)
 
 
-def workflows(root, text="on:\n  push:\n    branches: [main]\n  pull_request:\n"):
+def workflows(root, text="on:\n  push:\n    branches: [main]\n  pull_request:\n", name="ci.yml"):
     folder = root / ".github" / "workflows"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "ci.yml").write_text(text, encoding="utf-8")
+    (folder / name).write_text(text, encoding="utf-8")
     return root
 
 
@@ -30,16 +30,24 @@ def run(number=1, conclusion="success", status="completed"):
         "status": status,
         "conclusion": conclusion if status == "completed" else "",
         "url": URL.format(number),
+        "headSha": COMMIT,
+        "headBranch": "main",
+        "event": "push",
     }
+
+
+def later(number, commit=NEWER):
+    """Workflow ``number``'s run of a later push."""
+    return {**run(number), "databaseId": 9, "headSha": commit, "url": URL.format(9)}
 
 
 def check(name="test", bucket="pass", workflow="ci"):
     return {"name": name, "bucket": bucket, "link": f"https://x/{name}", "workflow": workflow}
 
 
-def fake_gh(monkeypatch, pushes=((),), jobs=None, newest=None, checks=((),), down=0):
+def fake_gh(monkeypatch, pushes=((),), jobs=None, newest=(), checks=((),), down=0):
     """``ship.gh`` answering each push's ``run list`` with the next of ``pushes``, the
-    newest-run ``run list`` with ``newest``, ``run view`` with ``jobs`` by run id, and each ``pr
+    newest runs' ``run list`` with ``newest``, ``run view`` with ``jobs`` by run id, and each ``pr
     checks`` with the next of ``checks`` (``None`` being gh's "no checks reported"); its first
     ``down`` calls fail."""
     calls, pushes, checks, failing = [], list(pushes), list(checks), [down]
@@ -55,7 +63,7 @@ def fake_gh(monkeypatch, pushes=((),), jobs=None, newest=None, checks=((),), dow
         if args[:2] == ("run", "list"):
             if "--commit" in args:
                 return json.dumps(list(next_of(pushes)))
-            return json.dumps([newest] if newest else [])
+            return json.dumps(list(newest))
         if args[:2] == ("run", "view"):
             return json.dumps({"jobs": (jobs or {}).get(args[2], [])})
         if args[:2] == ("pr", "view"):
@@ -131,26 +139,24 @@ def test_runs_that_succeeded_were_skipped_or_neutral_passed(monkeypatch, tmp_pat
 
 
 def test_a_run_cancelled_on_a_branch_still_at_the_commit_failed(monkeypatch, tmp_path):
-    fake_gh(monkeypatch, pushes=[[run(1, "cancelled")]], newest={"headSha": COMMIT, "url": "u"})
+    fake_gh(monkeypatch, pushes=[[run(1, "cancelled")]], newest=[run(1, "cancelled")])
     code, line = ci.push(workflows(tmp_path), COMMIT, "main")
     assert code == ci.FAILED and "ci1 ended cancelled" in line
 
 
 def test_a_run_a_later_push_cancelled_was_superseded(monkeypatch, tmp_path):
-    newest = {"headSha": NEWER, "url": URL.format(9)}
-    calls = fake_gh(monkeypatch, pushes=[[run(1, "cancelled")]], newest=newest)
+    newest = [later(2, "0" * 40), later(1)]  # another workflow's run is no word on this one's
+    fake_gh(monkeypatch, pushes=[[run(1, "cancelled")]], newest=newest)
     code, line = ci.push(workflows(tmp_path), COMMIT, "main")
     assert code == ci.SUPERSEDED
     assert line == (
         f"superseded: main moved on to def67890, whose push cancelled ci1 {URL.format(1)}: "
         f"read that commit's CI, {URL.format(9)}"
     )
-    assert calls[-1][2:6] == ("--workflow", "11", "--branch", "main")
 
 
 def test_a_superseded_run_beside_a_failed_one_is_a_failure(monkeypatch, tmp_path):
-    newest = {"headSha": NEWER, "url": URL.format(9)}
-    fake_gh(monkeypatch, pushes=[[run(1, "cancelled"), run(2, "failure")]], newest=newest)
+    fake_gh(monkeypatch, pushes=[[run(1, "cancelled"), run(2, "failure")]], newest=[later(1)])
     assert ci.push(workflows(tmp_path), COMMIT, "main")[0] == ci.FAILED
 
 
@@ -178,6 +184,41 @@ def test_an_expected_run_that_never_appears_is_missing(monkeypatch, tmp_path):
         "is expected from .github/workflows/ci.yml: read it again with the same command"
     )
     assert commit_reads(calls) == ci.FIND_READS
+
+
+def test_a_run_the_search_does_not_find_yet_is_read_from_the_newest_runs(monkeypatch, tmp_path):
+    """GitHub's search lacked a run for more than ten minutes after it had passed (#114)."""
+    fake_gh(monkeypatch, newest=[later(1), run(1)])
+    code, line = ci.push(workflows(tmp_path), COMMIT, "main")
+    assert (code, line) == (ci.PASSED, f"passed on abc12345 (main): ci1 {URL.format(1)}")
+
+
+@pytest.mark.parametrize(
+    ("second", "code", "line"),
+    [
+        (
+            "on: push\n",
+            ci.MISSING,
+            "missing: 1 of 2 expected workflow(s) ran, of .github/workflows/ci.yml, "
+            f".github/workflows/docs.yml; passed on abc12345 (main): ci1 {URL.format(1)}: read "
+            "it again with the same command, and where it stays missing, check the paths filter "
+            "of the one that did not run",
+        ),
+        (
+            "on: {push: {}}\n",
+            ci.PASSED,
+            f"passed on abc12345 (main): ci1 {URL.format(1)}; 1 of 2 expected workflow(s) ran, "
+            "of .github/workflows/ci.yml, .github/workflows/docs.yml (its on: could not be read)",
+        ),
+    ],
+    ids=["read", "unread"],
+)
+def test_fewer_workflows_than_the_push_starts_is_missing_and_an_unread_one_named(
+    monkeypatch, tmp_path, second, code, line
+):
+    fake_gh(monkeypatch, pushes=[[run(1)]])
+    root = workflows(workflows(tmp_path), second, "docs.yml")
+    assert ci.push(root, COMMIT, "main") == (code, line)
 
 
 def test_a_missing_run_names_a_workflow_counted_only_as_unread(monkeypatch, tmp_path):
@@ -293,11 +334,11 @@ ALPHA = PUSH_TO.format("['releases/**', '!releases/**-alpha']")
     ],
 )
 def test_whether_a_workflow_runs_on_an_event_for_a_branch(tmp_path, text, event, branch, runs):
-    assert ci.runs_on(workflows(tmp_path, text), event, branch) is runs
+    assert bool(ci.expecting(workflows(tmp_path, text), event, branch)) is runs
 
 
 def test_a_repository_without_workflows_runs_no_ci(tmp_path):
-    assert ci.runs_on(tmp_path, "push", "main") is False
+    assert not ci.expecting(tmp_path, "push", "main")
 
 
 # --- The command ----------------------------------------------------------------------------

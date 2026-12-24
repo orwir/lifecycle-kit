@@ -75,9 +75,6 @@ def test_root_hooks_and_reviewer_hooks_match_antigravity_contract():
     assert "hooks" not in root_hooks
     session_handlers = root_hooks["lifecycle"]["SessionStart"]
     assert isinstance(session_handlers, list) and len(session_handlers) == 1
-    assert session_handlers[0]["command"] == (
-        '"./bin/lifecycle" hook agy-session-start || bin\\lifecycle.cmd hook agy-session-start'
-    )
     assert "PLUGIN_ROOT" not in session_handlers[0]["command"]
     assert session_handlers[0]["command"].rsplit(" hook ", 1)[1] in events
 
@@ -88,9 +85,6 @@ def test_root_hooks_and_reviewer_hooks_match_antigravity_contract():
     assert groups[0]["matcher"] == "run_command"
     handlers = groups[0]["hooks"]
     assert len(handlers) == 1
-    assert handlers[0]["command"] == (
-        '"./bin/lifecycle" hook agy-pre-command || bin\\lifecycle.cmd hook agy-pre-command'
-    )
     assert "PLUGIN_ROOT" not in handlers[0]["command"]
     assert handlers[0]["command"].rsplit(" hook ", 1)[1] in events
 

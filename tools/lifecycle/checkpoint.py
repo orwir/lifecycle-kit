@@ -84,12 +84,12 @@ def checkpoint(root: Path, integration: str, message: Path | None = None) -> Che
     branch = tidy._git(root, "symbolic-ref", "--quiet", "--short", "HEAD")
     if branch is None:
         return _refused([], "a detached HEAD: switch to the task's branch first; nothing changed")
+    landed_on = (
+        f"on {branch}, which tasks land on: a task's work goes on its own branch "
+        "(task.md § The flow); nothing changed"
+    )
     if branch in (integration, tidy._default(root)):
-        return _refused(
-            [],
-            f"on {branch}, which tasks land on: a task's work goes on its own branch "
-            "(task.md § The flow); nothing changed",
-        )
+        return _refused([], landed_on)
     admin = tidy._git(root, "rev-parse", "--absolute-git-dir")
     under_way = tidy._under_way(Path(admin)) if admin else None
     if under_way:
@@ -97,9 +97,11 @@ def checkpoint(root: Path, integration: str, message: Path | None = None) -> Che
     remote = tidy._run(root, "remote", "get-url", "origin").returncode == 0
     there = None
     if remote:
-        there, unread = merge._on_origin(root, branch)
+        there, unread, default = merge._on_origin(root, branch)
         if unread:
             return _refused([], f"origin's {branch} could not be read, nothing changed: {unread}")
+        if branch == default:
+            return _refused([], landed_on)
         if there is not None and not _held(root, branch, there):
             return _refused(
                 [],

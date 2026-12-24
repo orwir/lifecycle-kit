@@ -1,166 +1,52 @@
-"""`lifecycle land` lands a task: with a remote, a push of its commit, then a leased push
-deleting the task's branch there only where that branch's work has landed, a deletion
-refused leaving the landing standing; with none, the integration branch fast-forwarded to
-the task's commit where it is checked out, or nothing changed and the line saying why, a
-rebase told from any other refusal."""
-
-import subprocess
+"""`lifecycle land` lands a task: a push of its commit, then a leased push deleting the
+task's branch on origin only where all that branch holds has landed, a deletion refused
+leaving the landing standing; or nothing changed, and the line saying why."""
 
 import pytest
 from conftest import commit, git
 from lifecycle import checkpoint, land, merge, tidy
 
 
-@pytest.fixture
-def local(clone):
-    """The clone with its remote gone: a repository with no remote, on next."""
-    git(clone.primary, "remote", "remove", "origin")
-    return clone
-
-
-def task(local, name):
-    path = local.tmp / name
-    git(local.primary, "worktree", "add", "-q", "-b", name, str(path), "next")
-    return path
-
-
-def head(cwd, ref="HEAD"):
-    return git(cwd, "rev-parse", ref)
-
-
 def short(cwd, ref):
     return git(cwd, "rev-parse", "--short", ref)
 
 
-def test_a_worktrees_commit_lands_where_the_primary_checkout_holds_the_branch(local):
-    tree = task(local, "task-1")
-    made = commit(tree, "work")
-    landing = land.land(tree, "next")
-    assert landing == land.Landing(
-        f"{local.primary.as_posix()}: fast-forwarded next by 1 commit(s) to {short(tree, made)}"
-    )
-    assert head(local.primary) == made
-    assert (local.primary / "work.txt").exists()
-    assert git(local.primary, "status", "--porcelain") == ""
-
-
-def test_edits_the_fast_forward_leaves_alone_stay_in_place(local):
-    (local.primary / "shared.txt").write_text("a long-lived local edit", encoding="utf-8")
-    tree = task(local, "task-1")
-    made = commit(tree, "work")
-    landing = land.land(tree, "next")
-    assert not landing.refused
-    assert landing.line.endswith("its edits left in place: shared.txt")
-    assert head(local.primary) == made
-    assert (local.primary / "shared.txt").read_text(encoding="utf-8") == "a long-lived local edit"
-
-
-def test_a_clashing_edit_refuses_and_changes_nothing(local):
-    (local.primary / "shared.txt").write_text("mine", encoding="utf-8")
-    before = head(local.primary)
-    tree = task(local, "task-1")
-    made = commit(tree, "shared", "theirs")
-    landing = land.land(tree, "next")
-    assert landing.refused
-    assert landing.line == (
-        f"{local.primary.as_posix()}: the fast-forward of next to {short(tree, made)} was "
-        "refused, nothing changed: error: Your local changes to the following files would be "
-        "overwritten by merge: shared.txt"
-    )
-    assert head(local.primary) == before
-    assert (local.primary / "shared.txt").read_text(encoding="utf-8") == "mine"
-
-
-def test_a_branch_moved_since_the_task_was_cut_asks_for_a_rebase(local):
-    tree, other = task(local, "task-1"), task(local, "task-2")
-    commit(tree, "work")
-    landed = commit(other, "other")
-    assert not land.land(other, "next").refused
-    assert land.land(tree, "next") == land.Landing(
-        "next has 1 commit(s) HEAD lacks: rebase onto next, run the gate, then land again; "
-        "nothing changed",
-        refused=True,
-    )
-    assert head(local.primary) == landed
-
-
-@pytest.mark.parametrize("since", [False, True], ids=["at-the-tip", "behind-the-tip"])
-def test_a_head_on_the_branch_already_has_nothing_to_land(local, since):
-    """A task done on the branch itself, or a landing run again after another task
-    landed: never sent to rebase."""
-    tree = task(local, "task-1")
-    made = commit(tree, "work")
-    assert not land.land(tree, "next").refused
-    if since:
-        other = task(local, "task-2")
-        commit(other, "other")
-        assert not land.land(other, "next").refused
-    before = head(local.primary)
-    assert land.land(tree, "next") == land.Landing(
-        f"next holds HEAD ({short(tree, made)}) already: nothing to land"
-    )
-    assert head(local.primary) == before
-
-
-def test_a_branch_checked_out_nowhere_moves_by_fast_forward_alone(local):
-    git(local.primary, "switch", "-q", "-c", "mine")
-    tree = task(local, "task-1")
-    made = commit(tree, "work")
-    assert land.land(tree, "next") == land.Landing(
-        f"fast-forwarded next by 1 commit(s) to {short(tree, made)}, checked out nowhere"
-    )
-    assert head(local.primary, "refs/heads/next") == made
-    assert git(local.primary, "branch", "--show-current") == "mine"
-
-
-def test_no_integration_branch_here_refuses_and_names_the_setting(local):
-    tree = task(local, "task-1")
-    commit(tree, "work")
-    assert land.land(tree, "main") == land.Landing(
-        "no branch main in this clone to land on: name the integration branch in .lifecycle.toml",
-        refused=True,
-    )
-
-
-def test_a_rebase_holding_the_branch_refuses_and_changes_nothing(local):
-    """A checkout mid-rebase lists as detached, so none is named as holding the branch:
-    git's fetch refuses it, and the line quotes git."""
-    commit(local.primary, "before")
-    tree = task(local, "task-1")
-    made = commit(tree, "work")
-    before = head(local.primary, "refs/heads/next")
-    rebase = ["git", "-C", str(local.primary), "rebase", "-x", "false", "HEAD~1"]
-    assert subprocess.run(rebase, capture_output=True, check=False).returncode != 0
-    landing = land.land(tree, "next")
-    assert landing.refused
-    assert landing.line.startswith(
-        f"the fast-forward of next to {short(tree, made)} was refused, nothing changed: "
-        "fatal: refusing to fetch into branch 'refs/heads/next'"
-    )
-    assert head(local.primary, "refs/heads/next") == before
-
-
-def test_a_head_with_no_commit_has_nothing_to_land(local):
-    tree = task(local, "task-1")
+def test_a_head_with_no_commit_has_nothing_to_land(clone):
+    tree = clone.task("task-1")
     git(tree, "switch", "-q", "--orphan", "empty")
     assert land.land(tree, "next") == land.Landing(
         "no commit at HEAD: nothing to land", refused=True
     )
 
 
-def test_a_checkpoint_never_given_the_landings_message_does_not_land(clone):
+@pytest.mark.parametrize("above", [False, True], ids=["at-head", "below-head"])
+def test_a_checkpoint_never_given_the_landings_message_does_not_land(clone, above):
     """Its placeholder message would stay on the integration branch for good."""
     tree = clone.task("task-1")
     (tree / "work.txt").write_text("mine", encoding="utf-8")
     git(tree, "add", "work.txt")
     assert not checkpoint.checkpoint(tree, "next").refused
+    if above:
+        commit(tree, "by hand")
     before = git(clone.origin, "rev-parse", "refs/heads/next")
     assert land.land(tree, "next") == land.Landing(
-        'HEAD is a checkpoint, "wip: checkpoint": give it the landing\'s message by '
-        "`lifecycle checkpoint -F <file>` first; nothing changed",
+        'a commit to land is a checkpoint, "wip: checkpoint": `lifecycle checkpoint -F <file>` '
+        "keeps the work as one commit with the landing's message; nothing changed",
         refused=True,
     )
     assert git(clone.origin, "rev-parse", "refs/heads/next") == before
+
+
+def test_an_integration_branch_nowhere_refuses_and_makes_none_on_origin(clone):
+    """The default name, `main`, in a repository on another branch: a push would create it."""
+    tree = clone.task("task-1")
+    commit(tree, "mine")
+    assert land.land(tree, "main") == land.Landing(
+        "no branch main here, or on origin as last fetched: name the integration branch in "
+        ".lifecycle.toml, or `git fetch origin`, then land again; nothing changed",
+        refused=True,
+    )
+    assert git(clone.origin, "branch", "--list", "main") == ""
 
 
 def test_a_task_branch_on_origin_at_a_patch_head_lacks_stays_and_the_landing_goes_on(clone):
@@ -174,10 +60,42 @@ def test_a_task_branch_on_origin_at_a_patch_head_lacks_stays_and_the_landing_goe
     mine = commit(tree, "mine")
     assert land.land(tree, "next") == land.Landing(
         f"pushed {short(tree, mine)} to origin's next",
-        branch=f"branch task-1 on origin is at {theirs[:8]}, a patch HEAD does not hold: left",
+        branch=f"branch task-1 on origin is at {theirs[:8]}, with a commit whose patch HEAD "
+        "does not hold: left",
     )
     assert git(clone.origin, "rev-parse", "refs/heads/next") == mine
     assert git(clone.origin, "rev-parse", "refs/heads/task-1") == theirs
+
+
+def test_a_task_branch_with_another_commit_under_the_landed_one_stays(clone):
+    """The tip's patch has landed, and another session's commit below it has not."""
+    tree = clone.task("task-1")
+    commit(tree, "theirs")
+    tip = commit(tree, "mine")
+    git(tree, "push", "-q", "origin", "task-1")
+    git(tree, "reset", "-q", "--hard", "origin/next")
+    git(tree, "cherry-pick", tip)
+    landing = land.land(tree, "next")
+    assert not landing.refused and landing.branch.endswith("does not hold: left")
+    assert git(clone.origin, "rev-parse", "refs/heads/task-1") == tip
+
+
+def test_a_task_branch_holding_a_merge_stays_though_both_its_sides_landed(clone):
+    """A rebase drops the merge with what it changed itself, and each side lands by patch."""
+    tree = clone.task("task-1")
+    commit(tree, "mine")
+    git(tree, "switch", "-q", "-c", "side", "origin/next")
+    commit(tree, "side")
+    git(tree, "switch", "-q", "task-1")
+    git(tree, "merge", "-q", "--no-ff", "--no-commit", "side")
+    merged = commit(tree, "only-in-the-merge")
+    git(tree, "push", "-q", "origin", "task-1")
+    clone.land(clone.task("task-2"))
+    git(tree, "fetch", "-q", "origin")
+    git(tree, "rebase", "-q", "origin/next")
+    landing = land.land(tree, "next")
+    assert not landing.refused and "with a commit whose patch HEAD does not hold" in landing.branch
+    assert git(clone.origin, "rev-parse", "refs/heads/task-1") == merged
 
 
 def test_a_task_branch_the_host_will_not_delete_stays_and_the_landing_stands(clone):

@@ -11,8 +11,8 @@ from lifecycle.config import load
 
 @pytest.mark.parametrize("branch", ["main", load(KIT_ROOT).integration, "hotfix/a-fix"])
 def test_ci_runs_on_a_push_where_the_kit_lands_or_ships(branch):
-    assert ci.runs_on(KIT_ROOT, "push", branch)
+    assert ci.expecting(KIT_ROOT, "push", branch)
 
 
 def test_ci_runs_on_no_other_push():
-    assert not ci.runs_on(KIT_ROOT, "push", "probe/1.2.3")
+    assert not ci.expecting(KIT_ROOT, "push", "probe/1.2.3")

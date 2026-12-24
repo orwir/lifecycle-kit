@@ -120,8 +120,6 @@ def agy_session_start(event: dict) -> dict:
         except ConfigError as error:
             entries.append((resolved, str(error)))
             continue
-        if config is None:
-            continue
         findings = doctor.check(config)
         if findings:
             entries.append((config.root, findings))

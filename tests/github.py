@@ -16,7 +16,9 @@ SITE = f"https://github.com/{OWNER}/{NAME}"
 BOARD = 9
 PROJECT, FIELD = "P", "F"
 COLUMNS = {"Backlog": "b", "Todo": "t", "In Progress": "p", "Done": "d"}
-PUSH_RUNS = "databaseId,workflowName,workflowDatabaseId,status,conclusion,url"
+PUSH_RUNS = (
+    "databaseId,workflowName,workflowDatabaseId,status,conclusion,url,headSha,headBranch,event"
+)
 CHECKS = "name,bucket,link,workflow"
 PULL = {"state", "headRefName", "headRefOid", "baseRefName", "isCrossRepository"}
 RUN = {"status", "conclusion", "url", "jobs"}
@@ -107,9 +109,12 @@ class GitHub:
                 found = [
                     r
                     for r in self.runs
-                    if (r["sha"], r["branch"], r["event"]) == (sha, branch, "push")
+                    if (r["headSha"], r["headBranch"], r["event"]) == (sha, branch, "push")
                 ]
                 return json.dumps([{key: r[key] for key in PUSH_RUNS.split(",")} for r in found])
+            case ["run", "list", "--limit", "50", "--json", fields] if fields == PUSH_RUNS:
+                newest = reversed(self.runs)
+                return json.dumps([{key: r[key] for key in fields.split(",")} for r in newest])
             case ["run", "list", "--workflow", file, "--branch", branch, *rest] if rest == [
                 "--event",
                 "workflow_dispatch",
@@ -118,7 +123,7 @@ class GitHub:
                 "--json",
                 "databaseId",
             ]:
-                found = [r for r in self.runs if (r["file"], r["branch"]) == (file, branch)]
+                found = [r for r in self.runs if (r["file"], r["headBranch"]) == (file, branch)]
                 return json.dumps(
                     [
                         {"databaseId": r["databaseId"]}
@@ -194,8 +199,8 @@ class GitHub:
             "conclusion": conclusion,
             "url": f"{SITE}/actions/runs/{number}",
             "jobs": jobs,
-            "sha": sha,
-            "branch": branch,
+            "headSha": sha,
+            "headBranch": branch,
             "event": event,
             "file": file,
         }

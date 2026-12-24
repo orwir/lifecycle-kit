@@ -24,8 +24,7 @@ git-ignored files go with it, and git cannot restore those. A session's start ru
 ``start``, the fast-forward and the branches alone, saying only what changed.
 
 A clone with no ``origin/<integration>``, as one with no remote, has nothing to follow, and
-the work is judged landed against its local integration branch, which ``lifecycle land``
-moves in the checkout that holds it.
+the work is judged landed against its local integration branch.
 """
 
 from __future__ import annotations
@@ -365,9 +364,12 @@ def _ancestor(root: Path, commit: str, of: str) -> bool:
 
 
 def _on(root: Path, commit: str, upstream: str) -> bool:
-    """``commit`` is on ``upstream``, or a patch-equivalent of it is."""
+    """``commit`` is on ``upstream``, or a patch-equivalent of it is. A merge has no patch:
+    `git cherry` skips it and answers for the commits it brought in."""
     if _ancestor(root, commit, upstream):
         return True
+    if _git(root, "rev-parse", "--verify", "--quiet", f"{commit}^2") is not None:
+        return False
     cherry = _git(root, "cherry", upstream, commit, f"{commit}^")
     return bool(cherry) and all(line.startswith("-") for line in cherry.splitlines())
 

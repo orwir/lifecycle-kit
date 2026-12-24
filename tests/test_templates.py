@@ -137,11 +137,7 @@ def test_a_choice_after_go_has_its_own_lead_at_every_site(path, heading):
 
 def test_a_plan_opens_with_the_status_board_setup_reads():
     for path in TEMPLATES:
-        assert "Added at Clarify" not in read(path)
         assert section(body(path), "## Plan").strip().startswith("**Status:**")
-        verification = flat(section(body(path), "### Verification"))
-        assert "command to run" not in verification
-        assert "commands to run" not in verification
 
 
 def test_the_plan_keeps_what_lasts_and_implementation_ends_the_issue():
@@ -166,19 +162,12 @@ def test_both_templates_share_their_plan_hints_and_point_at_the_rule():
         assert bug == task, heading
     decisions = flat(hint(section(body(BUG), "### Decisions")))
     assert "[task.md § Doors](" in decisions
-    assert "one-way" not in decisions
-    assert "hard to undo" not in decisions
 
 
-def test_no_template_brings_back_a_wording_a_past_task_removed():
-    """The bug template's old impact slot and optional sections (9e368b1), and a PR
-    Verification of checkboxes every PR ticks, which carry no proof."""
-    assert "who or what is affected" not in section(body(BUG), "## Context")
-    for path in TEMPLATES:
-        assert "delete optional" not in read(path)
+def test_the_pr_templates_verification_holds_no_checkboxes():
+    """Every pull request ticked them, so they carried no proof (#83)."""
     pr = re.sub(r"<!--.*?-->", "", read(METHOD / "pr_template.md"), flags=re.S)
     assert not re.search(r"^\s*- \[[ xX]\]", section(pr, "## Verification"), re.M)
-    assert "checklist" not in flat(section(read(KICKSTART), "### PR template"))
 
 
 def test_a_section_ends_at_the_next_heading_of_its_level_or_above():
@@ -207,27 +196,3 @@ def test_the_kits_gate_runs_what_ci_runs_and_its_push_hook_runs_no_suite():
         assert [command for command in gate if re.search(check, command)], check
     hook = read(ROOT / ".githooks" / "pre-push").splitlines()
     assert [line for line in hook if "pytest" in line and not line.startswith("#")] == []
-
-
-# Claims that the push hook runs the suite or the gate, or that a gate comes from the hooks.
-HOOK_OWNS_THE_SUITE = (
-    "the pre-push hook runs the gate",
-    "are the push hook's",
-    "the pre-push stage is the local ci gate",
-    "the gate its git hooks or ci run",
-    "fail the *push*",
-    "the hook is the mechanical gate",
-    "`.pre-commit-config.yaml` for the local gate",
-)
-
-
-def test_no_kit_text_has_the_push_hook_own_the_suite_or_set_the_gate():
-    """Where the skills make the pushes, the suite is the gate's and CI's, never the hook's."""
-    texts = [*METHOD.glob("*.md"), *SKILLS.glob("*/SKILL.md"), ROOT / "docs" / "guide.md"]
-    found = [
-        (path.name, claim)
-        for path in texts
-        for claim in HOOK_OWNS_THE_SUITE
-        if claim in flat(read(path)).lower()
-    ]
-    assert found == []

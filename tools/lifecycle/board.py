@@ -22,13 +22,11 @@ a card to follow that sits outside the column, writes nothing. A write that fail
 partway is not rolled back: each sets a value or a place, so a run again with the
 same arguments makes the same order.
 
-Setup writes the Status options in one call that replaces the whole list: an option
-sent without its id is a new option, and every card that held the old one loses its
-Status, which also empties each built-in workflow that set it. So every existing
-option goes back with its id; Ready, the name an older kit gave Todo, is renamed
-Todo with its id, so its cards keep their order. No API creates or turns on a workflow
-or the sync, or reads a workflow's value or whether the sync is on, so setup names the
-ones to make or confirm in the web UI.
+Setup writes the Status options in one call that replaces the whole list: an option sent
+without its id is a new option, and every card that held the old one loses its Status, which
+also empties each built-in workflow that set it. So every existing option goes back with its
+id. No API creates or turns on a workflow or the sync, or reads a workflow's value or
+whether the sync is on, so setup names the ones to make or confirm in the web UI.
 
 Setup gives an open issue's card the column its plan says: In Progress once the plan
 has a status, since the clarify skill moves the card there before it writes one, and
@@ -51,20 +49,18 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+
+from . import ship
 
 _FENCE = re.compile(r"^(```|~~~)")
 _STATUS = re.compile(r"^\*\*Status:\*\*\s*(.*?)\s*$")
 
 FIELD = "Status"
+#: The Status options setup writes, each a column a move takes.
 STATUSES = ("Backlog", "Todo", "In Progress", "Done")
-#: The columns a move takes: every Status option setup writes.
-COLUMNS = STATUSES
 COLORS = {"Backlog": "GRAY", "Todo": "BLUE", "In Progress": "YELLOW", "Done": "GREEN"}
-#: The option an older kit's board holds for Todo, which setup renames, keeping its id.
-OLD, NEW = "Ready", "Todo"
 #: The columns an open issue's card sits in, each the name of the status it gives the issue.
 OPEN = STATUSES[:-1]
 #: The close reasons Done would turn into completed.
@@ -142,17 +138,10 @@ class BoardError(Exception):
 
 
 def gh(*args: str, stdin: str | None = None) -> str:
-    result = subprocess.run(
-        ["gh", *args],
-        input=stdin,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    if result.returncode != 0:
-        raise BoardError(f"gh {' '.join(args[:2])} failed: {result.stderr.strip()}")
-    return result.stdout
+    try:
+        return ship.gh(*args, stdin=stdin)
+    except ship.ReleaseError as error:
+        raise BoardError(str(error)) from error
 
 
 def graphql(step: str, query: str, **variables: object) -> dict:
@@ -264,10 +253,10 @@ def planned(body: str | None) -> bool:
     return "|" not in status and re.match(r"(?:proposed|accepted)\b", status) is not None
 
 
-def _sent(choice: dict, name: str | None = None) -> dict:
+def _sent(choice: dict) -> dict:
     return {
         "id": choice["id"],
-        "name": name or choice["name"],
+        "name": choice["name"],
         "color": choice["color"],
         "description": choice.get("description") or "",
     }
@@ -276,20 +265,16 @@ def _sent(choice: dict, name: str | None = None) -> dict:
 def statuses(existing: list[dict]) -> tuple[list[dict] | None, list[str]]:
     """The option list to write, or None where all four are there; the options kept beyond them.
 
-    The four come first, in the board's order, each with its id where it has one, and an
-    older kit's Ready becomes Todo wherever Todo is missing. Every other option goes back
-    after Done, as it is.
+    The four come first, in the board's order, each with its id where it has one. Every
+    other option goes back after Done, as it is.
     """
     by_name = {choice["name"]: choice for choice in existing}
-    renamed = OLD in by_name and NEW not in by_name
-    if renamed:
-        by_name[NEW] = by_name.pop(OLD)
     kept = {by_name[name]["id"] for name in STATUSES if name in by_name}
     extras = [choice for choice in existing if choice["id"] not in kept]
-    if not renamed and all(name in by_name for name in STATUSES):
+    if all(name in by_name for name in STATUSES):
         return None, [choice["name"] for choice in extras]
     written = [
-        _sent(by_name[name], name)
+        _sent(by_name[name])
         if name in by_name
         else {"name": name, "color": COLORS[name], "description": ""}
         for name in STATUSES
@@ -302,11 +287,8 @@ class Setup:
     owner: str
     number: int
     url: str
-    created: bool = False
     options: list[str] = field(default_factory=list)
     extras: list[str] = field(default_factory=list)
-    linked: bool = False
-    written: int = 0
     left: int = 0
     workflows: list[str] = field(default_factory=list)
     public: bool = True
@@ -335,9 +317,14 @@ def setup(
     owner = owner or repo["owner"]["login"]
     created = number is None
     if number is None:
-        made = json.loads(
-            gh("project", "create", "--owner", owner, "--title", repo["name"], "--format", "json")
-        )
+        titled = ("--owner", owner, "--title", repo["name"])
+        try:
+            made = json.loads(gh("project", "create", *titled, "--format", "json"))
+        except BoardError as error:
+            raise BoardError(
+                f"{error} (cut off, it may have made the board all the same: look for it among "
+                f"{owner}'s projects first, and name it by --number)"
+            ) from error
         number = int(made["number"])
         report(
             f"created board {owner}/{number}: {made['url']} "
@@ -352,7 +339,6 @@ def setup(
                 f"run lifecycle board setup --number {number} again)"
             ) from error
         raise
-    done.created = created
     return done
 
 
@@ -455,13 +441,7 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
     if written is not None:
         reply = graphql("writing the Status options", _OPTIONS, f=status["id"], o=written)
         choices = reply["updateProjectV2Field"]["projectV2Field"]["options"]
-        was = {choice["id"]: choice["name"] for choice in status["options"]}
-        for choice in written[: len(STATUSES)]:
-            before = was.get(choice.get("id"))
-            if not before:
-                done.options.append(f"{choice['name']} (added)")
-            elif before != choice["name"]:
-                done.options.append(f"{choice['name']} (was {before})")
+        done.options = [f"{choice['name']} (added)" for choice in written if "id" not in choice]
         kept = f"; kept after Done: {', '.join(done.extras)}" if done.extras else ""
         report(f"Status: {', '.join(done.options)}{kept}")
     elif done.extras:
@@ -471,7 +451,6 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
     linked = {node["nameWithOwner"] for node in project["repositories"]["nodes"]}
     if repo["nameWithOwner"] not in linked:
         graphql("linking the repository", _LINK, p=project["id"], r=repo["id"])
-        done.linked = True
         report(f"linked to {repo['nameWithOwner']}")
 
     items = [item for item in _items(owner, number) if not item["archived"]]
@@ -521,7 +500,6 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
         added = graphql(step, _ADD, p=project["id"], c=issue["id"])["addProjectV2ItemById"]["item"]
         had = (added.get("fieldValueByName") or {}).get("name")
         held[issue["url"]] = ((added.get("content") or {}).get("status") or {}).get("name")
-        done.written += 1
         if had and had != "Done":
             if had == "Backlog" and issue["url"] in under_way:
                 done.parked.append(issue["number"])
@@ -537,7 +515,6 @@ def _hold(repo: dict, owner: str, number: int, report: Callable[[str], None]) ->
         target = columns[item["url"]] = column(item["url"])
         step = f"putting #{item['number']} in {target}"
         graphql(step, _SET, p=project["id"], i=item["id"], f=status["id"], v=ids[target])
-        done.written += 1
         report(f"#{item['number']}: {target}{why(target)}")
     _align(repo, issues, columns, held, report)
 

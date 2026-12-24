@@ -1,10 +1,13 @@
 """Wait on the CI a push started, or on a pull request's checks, and say how it ended.
 
-A push's CI is the runs that push started (``gh run list --commit --event push --branch``);
-a pull request's is every check ``gh pr checks`` lists, third-party ones included. Whether
-CI is expected at all is read from the repository's workflows: their ``on:`` triggers and
-branch and tag filters, never their ``paths``, so a push a ``paths`` filter skipped reads as
-missing, not as passed. Nothing unread is ever reported as passed.
+A push's CI is the runs that push started, by GitHub's search and, since the search can lack
+a run for minutes after it ended, by the repository's newest runs; a pull request's is every
+check ``gh pr checks`` lists, third-party ones included. What CI is expected is read from the
+repository's workflows: their ``on:`` triggers and branch and tag filters, never their
+``paths``, so a push a ``paths`` filter skipped reads as missing, not as passed, and so does
+one where fewer workflows ran than it starts. A pull request where some check ran is judged
+by those listed alone: its ``missing`` holds the task, so a workflow its paths miss would
+hold it for good.
 """
 
 from __future__ import annotations
@@ -183,13 +186,13 @@ def _on_branch(filters: dict[str, list[str]], branch: str) -> bool:
     return not ("tags" in filters or "tags-ignore" in filters)
 
 
-def expecting(root: Path, event: str, branch: str) -> list[str]:
+def expecting(root: Path, event: str, branch: str) -> dict[str, str | None]:
     """The workflows under ``.github/workflows/`` that run on ``event`` for ``branch`` (the
-    pushed branch for a push, the base for a pull request), each a path, and where it was
-    counted only because it could not be read, why: never a false "no CI"."""
+    pushed branch for a push, the base for a pull request), by path: each with None, or, where
+    it is counted only because it could not be read, what was not: never a false "no CI"."""
     names = (event, f"{event}_target") if event == "pull_request" else (event,)
     folder = root / ".github" / "workflows"
-    found = []
+    found: dict[str, str | None] = {}
     for path in sorted(folder.glob("*.y*ml")) if folder.is_dir() else []:
         where = path.relative_to(root).as_posix()
         try:
@@ -197,7 +200,7 @@ def expecting(root: Path, event: str, branch: str) -> list[str]:
         except (OSError, UnicodeDecodeError):
             events = None
         if events is None:
-            found.append(f"{where} (its on: could not be read)")
+            found[where] = "its on: could not be read"
             continue
         for name in (name for name in names if name in events):
             filters = events[name]
@@ -207,17 +210,17 @@ def expecting(root: Path, event: str, branch: str) -> list[str]:
                 filters = None
                 runs = True
             if runs:
-                found.append(
-                    where
-                    if filters is not None
-                    else f"{where} (its {name} filters could not be read)"
+                found[where] = (
+                    None if filters is not None else f"its {name} filters could not be read"
                 )
                 break
     return found
 
 
-def runs_on(root: Path, event: str, branch: str) -> bool:
-    return bool(expecting(root, event, branch))
+def _named(expected: dict[str, str | None]) -> str:
+    return ", ".join(
+        f"{where} ({unread})" if unread else where for where, unread in expected.items()
+    )
 
 
 # --- The wait -------------------------------------------------------------------------------
@@ -262,10 +265,10 @@ def _running(checks: list[Check]) -> str:
     )
 
 
-def _missing(found: str, where: str, expected: list[str]) -> str:
+def _missing(found: str, where: str, expected: dict[str, str | None]) -> str:
     return (
         f"missing: no {found} appeared on {where} after {FIND_READS} reads a minute apart, "
-        f"though CI is expected from {', '.join(expected)}: read it again with the same command, "
+        f"though CI is expected from {_named(expected)}: read it again with the same command, "
         "and where it stays missing, check that workflow's paths filter"
     )
 
@@ -277,11 +280,25 @@ def _links(checks: list[Check]) -> str:
 # --- A push ---------------------------------------------------------------------------------
 
 
+_RUN = "databaseId,workflowName,workflowDatabaseId,status,conclusion,url,headSha,headBranch,event"
+
+
+def _newest(ref: str) -> list[dict]:
+    """The runs of pushes to ``ref`` among the repository's newest, newest first, filtered
+    here: a filter given to GitHub goes through its search, which can lag (#114)."""
+    listed = json.loads(ship.read("run", "list", "--limit", "50", "--json", _RUN))
+    return [run for run in listed if (run["event"], run["headBranch"]) == ("push", ref)]
+
+
 def _push_runs(commit: str, ref: str) -> list[Check]:
-    listed = ship.read(
-        "run", "list", "--commit", commit, "--event", "push", "--branch", ref, "--limit", "50",
-        "--json", "databaseId,workflowName,workflowDatabaseId,status,conclusion,url",
+    searched = json.loads(
+        ship.read(
+            "run", "list", "--commit", commit, "--event", "push", "--branch", ref,
+            "--limit", "50", "--json", _RUN,
+        )
     )  # fmt: skip
+    newest = [run for run in _newest(ref) if run["headSha"] == commit]
+    runs = {run["databaseId"]: run for run in (*searched, *newest)}
     return [
         Check(
             key=str(run["databaseId"]),
@@ -291,7 +308,7 @@ def _push_runs(commit: str, ref: str) -> list[Check]:
             conclusion=run["conclusion"] or run["status"],
             url=run["url"],
         )
-        for run in json.loads(listed)
+        for run in runs.values()
     ]
 
 
@@ -310,15 +327,6 @@ def _why(run: Check) -> str:
     return f"{run.name} ended {run.conclusion}{at}: {run.url}"
 
 
-def _newest(run: Check, ref: str) -> dict | None:
-    listed = ship.read(
-        "run", "list", "--workflow", run.workflow, "--branch", ref, "--event", "push",
-        "--limit", "1", "--json", "headSha,url",
-    )  # fmt: skip
-    found = json.loads(listed)
-    return found[0] if found else None
-
-
 def push(root: Path, commit: str, ref: str) -> tuple[int, str]:
     """The CI a push of ``commit`` to ``ref`` started, waited on to its end."""
     short = commit[:8]
@@ -334,7 +342,10 @@ def push(root: Path, commit: str, ref: str) -> tuple[int, str]:
         return RUNNING, _running(runs)
     failed, superseded = [], []
     for run in (run for run in runs if not run.passed):
-        newest = _newest(run, ref) if run.conclusion == "cancelled" else None
+        later = _newest(ref) if run.conclusion == "cancelled" else []
+        newest = next(
+            (one for one in later if str(one["workflowDatabaseId"]) == run.workflow), None
+        )
         if newest and newest["headSha"] != commit:
             superseded.append(
                 f"{ref} moved on to {newest['headSha'][:8]}, whose push cancelled "
@@ -346,7 +357,14 @@ def push(root: Path, commit: str, ref: str) -> tuple[int, str]:
         return FAILED, f"failed on {short} ({ref}): " + "; ".join(failed)
     if superseded:
         return SUPERSEDED, "superseded: " + "; ".join(superseded)
-    return PASSED, f"passed on {short} ({ref}): {_links(runs)}"
+    passed, ran = f"passed on {short} ({ref}): {_links(runs)}", len({run.workflow for run in runs})
+    fewer = f"{ran} of {len(expected)} expected workflow(s) ran, of {_named(expected)}"
+    if ran < sum(not unread for unread in expected.values()):
+        return MISSING, (
+            f"missing: {fewer}; {passed}: read it again with the same command, and where it "
+            "stays missing, check the paths filter of the one that did not run"
+        )
+    return PASSED, f"{passed}; {fewer}" if ran < len(expected) else passed
 
 
 # --- A pull request -------------------------------------------------------------------------

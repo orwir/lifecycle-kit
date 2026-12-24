@@ -43,7 +43,7 @@ from lifecycle.readonly import (
         "git log HEAD~1>/dev/null",
         "lifecycle config",
         "lifecycle where",
-        "lifecycle doctor --json",
+        "lifecycle doctor",
         "sort -r notes.txt",
         "git log --oneline --output-indicator-new=+",
         "git grep --or -e a -e b",

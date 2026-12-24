@@ -26,6 +26,14 @@ def test_found_from_a_subdirectory(tmp_path):
     assert config.root == tmp_path.resolve() and config.integration == "next"
 
 
+def test_an_integration_branch_left_unquoted_is_refused(tmp_path):
+    """As a number it equals no branch's name, so a checkpoint went onto the branch and tidy
+    deleted it."""
+    (tmp_path / ".lifecycle.toml").write_text("[branches]\nintegration = 2.0\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match=r"\[branches\] integration must be text in quotes"):
+        load(tmp_path)
+
+
 def test_a_typo_fails_loudly(tmp_path):
     with pytest.raises(ConfigError, match="protcted"):
         parse({"branches": {"protcted": "main"}}, tmp_path)

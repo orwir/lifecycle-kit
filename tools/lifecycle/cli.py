@@ -37,12 +37,9 @@ def _config() -> Config:
 
 def _doctor(args: argparse.Namespace) -> int:
     findings = doctor.check(_config())
-    if args.json:
-        print(json.dumps([finding.as_dict() for finding in findings], indent=2, ensure_ascii=False))
-        return 0
     print(f"on kit {kit_version()}" + ("" if findings else ", nothing to do"))
     for finding in findings:
-        print(f"{finding.level}: {finding.message}")
+        print(f"note: {finding.message}")
     return 0
 
 
@@ -238,7 +235,7 @@ def _hook(args: argparse.Namespace) -> int:
 
 def _columns() -> str:
     """The columns a move takes, a name with a space quoted as the shell needs it."""
-    return ", ".join(f'"{name}"' if " " in name else name for name in board.COLUMNS)
+    return ", ".join(f'"{name}"' if " " in name else name for name in board.STATUSES)
 
 
 def _check_board(args: argparse.Namespace) -> None:
@@ -255,7 +252,7 @@ def _check_board(args: argparse.Namespace) -> None:
         if args.after is not None:
             fail("--after is a move's: setup places no card")
         return
-    if targets[-1] in board.COLUMNS:
+    if targets[-1] in board.STATUSES:
         args.column, targets = targets[-1], targets[:-1]
     elif len(targets) > 1 and not targets[-1].isdigit():
         fail(f"{targets[-1]!r} is not a column: {columns}")
@@ -290,8 +287,7 @@ def parser() -> argparse.ArgumentParser:
     sub = root.add_subparsers(dest="command", required=True)
     sub.add_parser("where", help="the installed kit's folder, which holds agents/ and method/")
     sub.add_parser("config", help="this repository's .lifecycle.toml, resolved, as JSON")
-    p = sub.add_parser("doctor", help="what this repository needs before its next task")
-    p.add_argument("--json", action="store_true", help="the findings as JSON, each with its fix")
+    sub.add_parser("doctor", help="what this repository needs before its next task")
     summary = (
         "put issues' cards in a board column in the order given, at its top or after "
         "--after's card (Todo only on the maintainer's triage call); setup creates a board "
@@ -357,9 +353,9 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser(
         "land",
         help="land a task: push HEAD to origin's integration branch, then delete the task's "
-        "branch there where its commit is HEAD or HEAD its rebase; with no remote, "
-        "fast-forward the integration branch where it is checked out, or where no checkout "
-        "holds it; nothing moves where the branch has a commit HEAD lacks",
+        "branch there where HEAD holds all its commits, or their patches; nothing moves where "
+        "the integration branch has a commit HEAD lacks, or is nowhere, where a commit to land "
+        f'is still named "{checkpoint.WIP}", or with no remote',
     )
     sub.add_parser(
         "base",
@@ -407,9 +403,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         _check_board(args)
     if args.command == "ci":
         _check_ci(args)
-    if args.directory:
-        os.chdir(args.directory)
     try:
+        if args.directory:
+            os.chdir(args.directory)
         if args.command == "where":
             print(KIT_ROOT.as_posix())
             return 0
@@ -437,6 +433,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         board.BoardError,
         ship.ReleaseError,
         merge.MergeError,
+        OSError,
     ) as error:
-        print(f"lifecycle: {error}", file=sys.stderr)
+        # Windows' own error for a program not found names none.
+        unnamed = isinstance(error, FileNotFoundError) and not error.filename
+        windows = getattr(error, "winerror", None) is not None
+        hint = ": `git` and `gh` must be on PATH" if unnamed and windows else ""
+        print(f"lifecycle: {error}{hint}", file=sys.stderr)
         return 1

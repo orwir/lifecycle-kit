@@ -264,7 +264,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Refuse a ref other than the integration or a hotfix branch
         run: |
           case "$GITHUB_REF" in
@@ -301,7 +301,7 @@ jobs:
     env:
       VERSION: ${{ needs.refuse.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Refuse a head the review did not read
         env:
           REVIEWED: ${{ inputs.commit }}
@@ -317,10 +317,10 @@ jobs:
             echo "::error::v$VERSION is tagged already, or the tags could not be read"; exit 1
           fi
       - name: Login to registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with: { registry: ghcr.io, username: ${{ github.actor }}, password: ${{ secrets.GITHUB_TOKEN }} }
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true

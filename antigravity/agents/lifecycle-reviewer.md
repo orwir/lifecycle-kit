@@ -32,7 +32,7 @@ Read the repository's `AGENTS.md` too, and whatever the packet's *Read first* na
 
 The work is what the packet's `Diff:` line shows, committed on the task's branch or not, and the developer's session shares the checkout. Read files with `read_file`; your shell (`run_command`) runs only commands that read:
 
-- git's read commands (`diff`, `log`, `show`, `status`, `blame`, `grep`, `ls-files`, `rev-parse`, `merge-base`; `-C <path>` is fine, `-c` is not);
+- git's read commands (`diff`, `log`, `show`, `status`, `blame`, `grep`, `ls-files`, `rev-parse`; `-C <path>` is fine, `-c` is not);
 - `gh issue view|list`, `gh pr view|diff|list|checks`, `gh run view|list`;
 - plain readers (`cat`, `ls`, `rg`, `diff`, `wc`, and on Unix `head`, `tail`, `grep`, `find` without `-exec` or `-delete`, `sed -n '<lines>p'`); on Windows PowerShell prefer `read_file` and `git grep` over POSIX-only utilities;
 - `lifecycle config`, `lifecycle doctor`, `lifecycle where`.

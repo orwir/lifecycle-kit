@@ -42,8 +42,8 @@ def test_session_start_names_a_key_the_kit_no_longer_reads_as_unknown(repo):
 
 def test_session_start_lists_each_finding(monkeypatch, repo):
     found = [
-        doctor.Finding(doctor.NOTE, "one", doctor.TIDY),
-        doctor.Finding(doctor.NOTE, "two", doctor.REBASE),
+        doctor.Finding("one", doctor.TIDY),
+        doctor.Finding("two", doctor.REBASE),
     ]
     monkeypatch.setattr(doctor, "check", lambda config: found)
     assert hook.session_start({"cwd": str(repo.root)}) == "lifecycle kit:\n- one\n- two"
@@ -68,7 +68,7 @@ def test_a_fresh_session_start_says_the_pass_before_doctor_and_outlives_its_fail
     monkeypatch, clone
 ):
     startup = {"cwd": str(clone.primary), "source": "startup"}
-    found = [doctor.Finding(doctor.NOTE, "one", doctor.REBASE)]
+    found = [doctor.Finding("one", doctor.REBASE)]
     monkeypatch.setattr(doctor, "check", lambda config: found)
     monkeypatch.setattr(tidy, "start", lambda root, integration: tidy.Report(("did",)))
     assert hook.session_start(startup) == "lifecycle kit:\n- tidy: did\n- one"
@@ -90,7 +90,7 @@ def test_agy_session_start_never_falls_back_to_kit_checkout_cwd(kit_checkout, mo
 
 def test_agy_session_start_injects_findings_and_is_quiet_when_clean(repo, tmp_path, monkeypatch):
     assert hook.agy_session_start({"cwd": str(tmp_path)}) == {}
-    found = [doctor.Finding(doctor.NOTE, "one", doctor.TIDY)]
+    found = [doctor.Finding("one", doctor.TIDY)]
     monkeypatch.setattr(doctor, "check", lambda config: found)
     reply = hook.agy_session_start({"cwd": str(repo.root)})
     assert reply == {"injectSteps": [{"systemMessage": {"systemMessage": "lifecycle kit:\n- one"}}]}
@@ -112,7 +112,7 @@ def test_agy_session_start_checks_cwd_and_multi_workspace_paths_isolating_errors
     monkeypatch.setattr(
         doctor,
         "check",
-        lambda config: [doctor.Finding(doctor.NOTE, f"note for {config.root.name}", doctor.TIDY)],
+        lambda config: [doctor.Finding(f"note for {config.root.name}", doctor.TIDY)],
     )
     event = {
         "cwd": str(repo.root),
@@ -138,9 +138,7 @@ def test_agy_session_start_prefixes_single_finding_when_multi_workspace_or_outsi
         doctor,
         "check",
         lambda config: (
-            [doctor.Finding(doctor.NOTE, "needs tidy", doctor.TIDY)]
-            if config.root == second.resolve()
-            else []
+            [doctor.Finding("needs tidy", doctor.TIDY)] if config.root == second.resolve() else []
         ),
     )
 

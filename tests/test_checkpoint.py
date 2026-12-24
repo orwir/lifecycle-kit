@@ -82,6 +82,32 @@ def test_work_on_the_integration_branch_is_never_kept_or_pushed_there(clone):
     assert on_origin(clone, "next") == before
 
 
+def test_work_on_origins_default_branch_is_never_kept_or_pushed_there(clone):
+    """In a clone with no `origin/HEAD`, as a cloud session's, only origin names it: the
+    kit's `main`, which its marketplace serves, took a checkpoint."""
+    git(clone.origin, "branch", "main", "next")
+    git(clone.origin, "symbolic-ref", "HEAD", "refs/heads/main")
+    git(clone.primary, "remote", "set-head", "origin", "--delete")
+    git(clone.primary, "switch", "-q", "-c", "main")
+    before = git(clone.primary, "rev-parse", "HEAD")
+    stage(clone.primary, "work.txt", "mine")
+    kept = checkpoint.checkpoint(clone.primary, "next")
+    assert kept.refused and kept.lines[0].startswith("on main, which tasks land on: ")
+    assert git(clone.primary, "rev-parse", "HEAD") == on_origin(clone, "main") == before
+
+
+def test_commits_made_by_hand_fold_into_one_that_holds_them_all(clone):
+    """The fold is pushed over the commits it replaces: one it dropped would be lost."""
+    tree = clone.task("task-1")
+    commit(tree, "one")
+    commit(tree, "two")
+    git(tree, "push", "-q", "origin", "task-1")
+    assert not checkpoint.checkpoint(tree, "next").refused
+    assert git(tree, "rev-list", "--count", "origin/next..HEAD") == "1"
+    assert on_origin(clone, "task-1") == git(tree, "rev-parse", "HEAD")
+    assert git(tree, "diff", "--name-only", "origin/next", "HEAD").split() == ["one.txt", "two.txt"]
+
+
 def test_a_fold_a_hook_refuses_puts_the_branch_back(clone):
     """Commits made by hand are folded by a soft reset: one the commit then fails would
     leave the work staged on the base, out of every commit."""

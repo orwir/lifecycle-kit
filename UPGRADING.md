@@ -1,9 +1,9 @@
 # Upgrading
 
 What each major kit release asks of every repository on the kit, newest first: a step
-for each change that breaks what a repository holds, or fixes a recipe it copied, one
-step per line, each naming the file it changes. A patch or a minor release asks nothing;
-before 1.0, minor releases carried steps too.
+for each change that breaks what a repository holds, or fixes a recipe whose old text it
+still holds, one step per line, each naming the file it changes. A patch or a minor release
+asks nothing; before 1.0, minor releases carried steps too.
 A repository's own task makes the steps it owes, oldest release first. Every step,
 released or to come, leaves a repository's accepted ADRs, released CHANGELOG sections
 and frozen records as written whatever files it lists: a step need not repeat it, and a
@@ -19,7 +19,7 @@ top until a release dates them.
 ## [2.0.0] — 2026-12-09
 
 - in `.github/ISSUE_TEMPLATE/task.md` and `bug.md`, where the repository copied the kit's issue templates, the capture comment and the plan take the kit's new text: `## Plan` keeps Status, Behaviour, Decisions and Departures, and a last `## Implementation`, which the complete skill deletes when the task lands, holds Simplicity, Steps (formerly *Technical details*, with the **Seams:** line), Verification and Notes (the minor `Taken:` lines and the `Watch:` lines); issues already open keep their bodies (`git grep -n "### Technical details" .github/ISSUE_TEMPLATE` lists the copies).
-- in `AGENTS.md` and any other tracked doc that names the board's Ready column (`git grep -n -w Ready` lists the candidates), Ready becomes Todo, `lifecycle board <N>... Ready` among them, since the kit's `lifecycle board` refuses Ready as no column; then, on GitHub, where `.lifecycle.toml` names a `[board]`, on the maintainer's go-ahead: run `lifecycle board setup`, which renames the board's Ready to Todo keeping its cards and their order, and sets each open issue's status to its card's column; then the maintainer turns on "Sync with issue status" and makes each other workflow step it prints in the board's web UI, since no API turns either on, or reads a workflow's value or the sync: the upgrade's hand-back carries those lines for the maintainer, and counts only the setup run as made.
+- in `AGENTS.md` and any other tracked doc that names the board's Ready column (`git grep -n -w Ready` lists the candidates), Ready becomes Todo, `lifecycle board <N>... Ready` among them, since the kit's `lifecycle board` refuses Ready as no column; then, on GitHub, where `.lifecycle.toml` names a `[board]`, on the maintainer's go-ahead: rename a Ready column to Todo in the board's web UI, which keeps its cards and their order, then run `lifecycle board setup`, which sets each open issue's status to its card's column; then the maintainer turns on "Sync with issue status" and makes each other workflow step it prints in the board's web UI, since no API turns either on, or reads a workflow's value or the sync: the upgrade's hand-back carries those lines for the maintainer, and counts only the setup run as made.
 
 ## [1.0.0] — 2026-12-02
 
@@ -47,7 +47,7 @@ top until a release dates them.
 ## [0.17.0] — 2026-11-23
 
 - in `CONTRIBUTING.md`, beyond what the CONTRIBUTING template's port changes, the release checklist's milestone steps (confirm the milestone is clean before the bump, the dispatch step's recheck of that milestone on a moved branch, close it after the ship, and the hotfix note that skips them) stay as the repository's own text where it has an open milestone holding an open issue (`gh api "repos/{owner}/{repo}/milestones?state=open" --jq '.[] | select(.open_issues > 0) | .title'` lists them), worded to run for a release a milestone names and no other, and go with the port where it has none; the milestones themselves stay as they are, and the steps are renumbered to match.
-- on GitHub, where `.lifecycle.toml` names a `[board]`, on the maintainer's go-ahead: run `lifecycle board setup`, which keeps each Status option's id while it adds the missing of Backlog, Ready, In Progress and Done, links the repository and files its open issues and its cards with no Status; then the maintainer makes, in the board's web UI, each workflow step it prints and checks each value it asks to confirm, Auto-add's repository and filter `is:issue is:open -label:kit-gap` among them, since no API turns a workflow on or reads its value: the upgrade's hand-back carries those lines for the maintainer, and counts only the setup run as made.
+- on GitHub, where `.lifecycle.toml` names a `[board]`, on the maintainer's go-ahead: rename a Ready column to Todo in the board's web UI, then run `lifecycle board setup`, which keeps each Status option's id while it adds the missing of Backlog, Todo, In Progress and Done, links the repository and files its open issues and its cards with no Status; then the maintainer makes, in the board's web UI, each workflow step it prints and checks each value it asks to confirm, Auto-add's repository and filter `is:issue is:open -label:kit-gap` among them, since no API turns a workflow on or reads its value: the upgrade's hand-back carries those lines for the maintainer, and counts only the setup run as made.
 
 ## [0.15.0] — 2026-11-22
 

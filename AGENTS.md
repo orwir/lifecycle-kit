@@ -46,7 +46,7 @@ Work lands on `next` from the task's branch, and reaches `main` only by a releas
 | a `.lifecycle.toml` key | `docs/guide.md` § Settings |
 | anything a repository picks up | the task's one line under `## Unreleased` in `CHANGELOG.md`, linking its issue where it has one |
 | a change that breaks what a repository holds: a command, a flag, a setting key or a path its tracked files may name (its docs, permission rules, hooks, scripts, CI), replaced, renamed or removed, a new command a skill runs in place of another among them; or a change to what a key or a file it holds means | a step under `## Unreleased` in `UPGRADING.md` naming the files it changes, and for a spelling replaced, renamed or removed the old one, with the `git grep` that lists it, since the installed kit names only the new spelling; the release is major |
-| a fix to a recipe a repository instantiates (a workflow, a hook, a script in `project_kickstart.md`) | a step under `## Unreleased` in `UPGRADING.md` naming the file each repository made from it, never a changelog line alone, since the copy changes by no other route; the release is major, though nothing breaks |
+| a fix to a recipe a repository instantiates (a workflow, a hook, a script in `project_kickstart.md`) | where a repository on the kit still holds the old text, a step under `## Unreleased` in `UPGRADING.md` naming the file each repository made from it, never a changelog line alone, since the copy changes by no other route; the release is major, though nothing breaks |
 | a guide added, renamed or removed | its line in `method/README.md` |
 
 ## Releases
@@ -55,7 +55,7 @@ The version lives in `.claude-plugin/plugin.json` and `.antigravity-plugin/plugi
 
 - **patch** — a guide, a skill or the tools, fixed or clarified.
 - **minor** — something added, changed or removed that breaks nothing: a skill, a subcommand, a setting, a rule, a template's text.
-- **major** — anything with a step in `UPGRADING.md` (§ Change → docs): a change that breaks what a repository holds, or a fix to a recipe it instantiated, major though it is a fix.
+- **major** — anything with a step in `UPGRADING.md` (§ Change → docs): a change that breaks what a repository holds, or a fix to a recipe whose old text it still holds, major though it is a fix.
 
 A patch or a minor release asks nothing of a repository. Repositories stay on their cached copy until the version changes, so a commit without a bump reaches no one.
 

@@ -43,10 +43,11 @@ class Refused(ReleaseError):
 _REFUSED = re.compile(r"HTTP 4\d\d")
 
 
-def gh(*args: str) -> str:
+def gh(*args: str, stdin: str | None = None) -> str:
     try:
         result = subprocess.run(
             ["gh", *args],
+            input=stdin,
             capture_output=True,
             text=True,
             encoding="utf-8",

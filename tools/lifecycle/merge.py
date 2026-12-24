@@ -71,12 +71,22 @@ def _view(pr: int, asked: bool) -> dict:
         ) from error
 
 
-def _on_origin(root: Path, head: str) -> tuple[str | None, str | None]:
-    """The branch's commit on origin, None where it has none; or why it could not be read."""
-    listed = _git(root, "ls-remote", "origin", f"refs/heads/{head}", timeout=ship.CALL_SECONDS)
+def _on_origin(root: Path, head: str) -> tuple[str | None, str | None, str | None]:
+    """The branch's commit on origin, None where it has none; why it could not be read, None
+    where it was; and, by the same read, the branch origin names as its default."""
+    ref = f"refs/heads/{head}"
+    listed = _git(root, "ls-remote", "--symref", "origin", "HEAD", ref, timeout=ship.CALL_SECONDS)
     if listed.returncode != 0:
-        return None, tidy._why(listed)
-    return (listed.stdout.split()[0] if listed.stdout.strip() else None), None
+        return None, tidy._why(listed), None
+    tip = default = None
+    for line in listed.stdout.splitlines():
+        value, _, name = line.partition("\t")
+        target = value.removeprefix("ref: refs/heads/")
+        if name == "HEAD" and target != value:
+            default = target
+        elif name == ref and target == value:
+            tip = value
+    return tip, None, default
 
 
 def _remote(root: Path, pr: int, view: dict) -> str:
@@ -85,7 +95,7 @@ def _remote(root: Path, pr: int, view: dict) -> str:
     again = f"lifecycle merge {pr} reads it again"
     if view.get("isCrossRepository"):
         return f"branch {head} is on the fork the PR came from: left there"
-    tip, unread = _on_origin(root, head)
+    tip, unread, _ = _on_origin(root, head)
     if unread:
         return f"branch {head} on origin could not be read, so it is left ({unread}); {again}"
     if tip is None:
@@ -98,7 +108,7 @@ def _remote(root: Path, pr: int, view: dict) -> str:
     try:
         ship.gh("api", f"repos/{{owner}}/{{repo}}/git/refs/heads/{quote(head)}", "-X", "DELETE")
     except ship.ReleaseError as error:
-        tip, unread = _on_origin(root, head)
+        tip, unread, _ = _on_origin(root, head)
         if not unread and tip is None:
             return f"branch {head} on origin: gone, though its delete reported an error ({error})"
         if isinstance(error, ship.Refused):

@@ -60,7 +60,7 @@ def test_a_method_folder_without_the_kits_manifest_is_any_repository(kit_checkou
 def test_the_kit_notes_an_installed_kit_older_than_the_served_release(kit_checkout, monkeypatch):
     kit = kit_clone(kit_checkout, monkeypatch)
     (finding,) = doctor.check(kit, installed="9.9.8")
-    assert (finding.level, finding.fix) == (doctor.NOTE, doctor.UPDATE_KIT)
+    assert finding.fix == doctor.UPDATE_KIT
     assert "latest release is 9.9.9" in finding.message and "9.9.8" in finding.message
     assert "the rounds run on 9.9.8's skills until it is updated" in finding.message
     assert doctor.check(kit, installed="9.9.9") == []
@@ -88,7 +88,7 @@ def test_the_kit_notes_a_fresh_branch_behind_its_integration_branch(kit_checkout
     land(kit, "next")
     land(kit, "next")
     (finding,) = doctor.check(kit, installed="9.9.9")
-    assert (finding.level, finding.fix) == (doctor.NOTE, doctor.REBASE)
+    assert finding.fix == doctor.REBASE
     assert "2 commit(s) behind origin/next" in finding.message
     assert "`git rebase origin/next`" in finding.message and "AGENTS.md again" in finding.message
 
@@ -140,7 +140,6 @@ def test_a_primary_checkout_behind_origin_is_noted_from_a_linked_worktree(clone_
     assert tidy_notes(tree) == []
     clone.land(tree)
     (finding,) = tidy_notes(tree)
-    assert finding.level == doctor.NOTE
     assert finding.message.startswith(
         f"the primary checkout ({clone.primary.as_posix()}) has next 1 commit(s) behind "
         "origin/next: `lifecycle tidy` fast-forwards it;"

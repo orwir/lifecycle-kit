@@ -6,7 +6,6 @@ instead of leaving a default in force.
 
 from __future__ import annotations
 
-import subprocess
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -67,18 +66,12 @@ class Config:
 
 
 def find_root(start: Path | None = None) -> Path | None:
-    """The nearest directory holding ``.lifecycle.toml``, else the git top level."""
+    """The nearest directory holding ``.lifecycle.toml``, from ``start`` up."""
     here = (start or Path.cwd()).resolve()
     for directory in (here, *here.parents):
         if (directory / FILE).is_file():
             return directory
-    result = subprocess.run(
-        ["git", "-C", str(here), "rev-parse", "--show-toplevel"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return Path(result.stdout.strip()) if result.returncode == 0 else None
+    return None
 
 
 def _check_keys(table: dict, schema: str, where: str) -> None:
@@ -93,6 +86,14 @@ def _strings(value: object, where: str) -> tuple[str, ...]:
     return tuple(value)
 
 
+def _text(value: object, where: str) -> str | None:
+    """``value`` where it is text or absent: a branch written as a number, ``2.0``, would
+    equal no branch's name, and every check that protects the branch would miss it."""
+    if value is not None and not isinstance(value, str):
+        raise ConfigError(f"{FILE}: {where} must be text in quotes, not {value!r}")
+    return value
+
+
 def parse(data: dict, root: Path) -> Config:
     _check_keys(data, "", "the top level")
     for section in ("branches", "board", "gate", "release", "review"):
@@ -103,6 +104,7 @@ def parse(data: dict, root: Path) -> Config:
     branches = data.get("branches", {})
     board = data.get("board", {})
     gate = data.get("gate", {})
+    release = data.get("release", {})
     lenses = {}
     review_lenses = data.get("review", {}).get("lenses", {})
     if not isinstance(review_lenses, dict):
@@ -124,11 +126,11 @@ def parse(data: dict, root: Path) -> Config:
         raise ConfigError(f"{FILE}: [board] needs both owner and number")
     return Config(
         root=root,
-        integration=branches.get("integration", "main"),
-        board_owner=board.get("owner"),
+        integration=_text(branches.get("integration", "main"), "[branches] integration"),
+        board_owner=_text(board.get("owner"), "[board] owner"),
         board_number=board.get("number"),
         gate=_strings(gate.get("commands", []), "[gate] commands"),
-        release_workflow=data.get("release", {}).get("workflow") or None,
+        release_workflow=_text(release.get("workflow"), "[release] workflow") or None,
         lenses=lenses,
     )
 
@@ -136,10 +138,10 @@ def parse(data: dict, root: Path) -> Config:
 def load(start: Path | None = None) -> Config | None:
     """The repository's settings, or None when it has no ``.lifecycle.toml``."""
     root = find_root(start)
-    if root is None or not (root / FILE).is_file():
+    if root is None:
         return None
     try:
         data = tomllib.loads((root / FILE).read_text(encoding="utf-8"))
-    except tomllib.TOMLDecodeError as error:
+    except ValueError as error:  # a syntax error, or bytes that are not UTF-8
         raise ConfigError(f"{FILE}: {error}") from error
     return parse(data, root)

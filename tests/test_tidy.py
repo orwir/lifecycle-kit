@@ -156,8 +156,8 @@ def test_a_bare_first_entry_is_named_and_nothing_is_fast_forwarded(clone):
 
 
 def test_with_no_origin_the_work_is_judged_against_the_local_branch(clone):
-    """A clone with no remote lands its tasks on its local integration branch, by
-    `lifecycle land`: tidy follows nothing, and removes what landed there."""
+    """A clone with no remote has nothing for tidy to follow: it removes what is on the
+    local integration branch."""
     tree, other = clone.task("task-1"), clone.task("task-2")
     commit(tree, "task-1")
     commit(other, "task-2")
@@ -520,7 +520,14 @@ def test_a_detached_worktree_whose_reflog_cannot_be_read_stays(clone, monkeypatc
     assert tree.exists()
 
 
-@pytest.mark.parametrize("extra", [(), ("--relative-paths",)], ids=["absolute", "relative"])
+HELP = subprocess.run(["git", "worktree", "add", "-h"], capture_output=True, text=True).stdout
+RELATIVE = pytest.param(
+    ("--relative-paths",),
+    marks=pytest.mark.skipif("relative-paths" not in HELP, reason="this git has no such option"),
+)
+
+
+@pytest.mark.parametrize("extra", [(), RELATIVE], ids=["absolute", "relative"])
 def test_a_detached_worktree_whose_folder_is_gone_goes_by_its_entry(clone, extra):
     tree = clone.worktree("scratch", "--detach", *extra)
     shutil.rmtree(tree)

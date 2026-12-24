@@ -26,14 +26,12 @@ def test_doctor_opens_with_the_release_then_each_finding(monkeypatch, capsys, re
     from lifecycle import doctor, kit_version
 
     found = [
-        doctor.Finding(doctor.NOTE, "one", doctor.TIDY),
-        doctor.Finding(doctor.NOTE, "two", doctor.REBASE),
+        doctor.Finding("one", doctor.TIDY),
+        doctor.Finding("two", doctor.REBASE),
     ]
     monkeypatch.setattr(doctor, "check", lambda config: found)
     code, out, _ = run(monkeypatch, capsys, ["doctor"], cwd=repo.root)
     assert code == 0 and out.splitlines() == [f"on kit {kit_version()}", "note: one", "note: two"]
-    code, out, _ = run(monkeypatch, capsys, ["doctor", "--json"], cwd=repo.root)
-    assert code == 0 and json.loads(out)[0] == {"level": "note", "message": "one", "fix": "tidy"}
 
 
 def test_a_broken_guard_blocks_only_the_reviewer(monkeypatch, capsys):

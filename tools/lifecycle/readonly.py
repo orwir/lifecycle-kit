@@ -253,7 +253,7 @@ def _reader(name: str, args: list[str]) -> bool:
     if name == "grep":
         return not any(arg.startswith(GREP_WRITES) for arg in args)
     if name == "lifecycle":
-        return args in (["config"], ["where"], ["doctor"], ["doctor", "--json"])
+        return args in (["config"], ["where"], ["doctor"])
     if name == "find":
         return not FIND_WRITES.intersection(args)
     if name == "sed":
