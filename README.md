@@ -22,7 +22,9 @@ The agent:
 - stops if the repository is empty: a new project starts from its idea instead, and your ideas home moves the idea into the new repository and runs the method's kickstart, which does this same setup;
 - sets the kit up on this machine if it is missing, without your go-ahead: the Claude Code or Antigravity plugin, or a clone on PATH with the agent's skills and your global agent instructions pointed at it;
 - turns the kit on in the repository (in Claude Code, you run `/reload-plugins` when it asks; Antigravity enables its plugin globally) and writes its settings from what it finds there, asking you what it cannot tell;
-- adds one line to the repository's `AGENTS.md` saying its tasks run by the kit's `task.md`, and hands you the diff.
+- adds one line to the repository's `AGENTS.md` saying its tasks run by the kit's `task.md`;
+- where its tasks run in cloud sessions, adds a GitHub workflow with write access to the repository, which deletes each branch once every commit on it has landed;
+- hands you the diff.
 
 Anything else outside the repository, such as a branch on GitHub, waits for your go-ahead.
 

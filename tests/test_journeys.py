@@ -100,6 +100,9 @@ def test_a_task_lands_on_the_integration_branch(github, lifecycle):
     git(tree, "fetch", "-q", "origin")
     git(tree, "rebase", "-q", "origin/next")
     pushed = git(tree, "rev-parse", "HEAD")
+    code, out, err = lifecycle(tree, "checkpoint")
+    assert (code, err) == (0, "") and out.endswith(f"pushed to origin's {branch}\n")
+    assert git(clone.origin, "rev-parse", f"refs/heads/{branch}") == pushed
     code, out, err = lifecycle(tree, "land")
     assert (code, err) == (0, "")
     assert out == (

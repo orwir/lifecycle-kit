@@ -73,9 +73,12 @@ def test_the_landing_gate_names_the_commands_the_complete_skill_lands_with():
     commands = re.findall(r"`([^`]+)`", gate)
     land = read(SKILLS / "complete" / "SKILL.md")
     assert commands and [command for command in commands if f"`{command}" not in land] == []
-    # Step 3's own commands of the kit, but the CI read, which lands nothing.
+    # Step 3's own commands of the kit, but the CI read and the checkpoint, which land nothing.
     step = land.split("3. **Land", 1)[1].split("4. **Close", 1)[0]
-    landing = set(re.findall(r"`(lifecycle [a-z]+)", step)) - {"lifecycle ci"}
+    landing = set(re.findall(r"`(lifecycle [a-z]+)", step)) - {
+        "lifecycle ci",
+        "lifecycle checkpoint",
+    }
     assert landing and landing <= set(commands)
     assert "gh pr merge" not in read(AGENTS)
     # gh's exit code misread a merge from a linked worktree (#69): only `lifecycle merge`.

@@ -6,6 +6,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ## Unreleased
 
+- Cloud sessions move the board's cards and leave no landed branch: `lifecycle board` sets the issue's status where the host refuses GraphQL, and `.github/workflows/branches.yml`, which a repository calls by a short file of its own, deletes each branch whose every commit has landed
 - What no longer earned its place leaves the method: `design_workflow.md` keeps no stamp on a drawn screen and no gate over one, and a round starts by holding the design file against the screen instead ([#44](https://github.com/orwir/lifecycle-kit/issues/44), [#76](https://github.com/orwir/lifecycle-kit/issues/76)); no coverage floor is the default for a new repository ([#88](https://github.com/orwir/lifecycle-kit/issues/88)); the AGENTS template asks a guard to catch a landing command by name and path, no longer in any case ([#102](https://github.com/orwir/lifecycle-kit/issues/102)); and `UPGRADING.md` links the steps from before 1.0 instead of holding them
 
 ## [3.1.0] — 2026-12-24

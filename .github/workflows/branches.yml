@@ -1,0 +1,40 @@
+name: branches
+
+# Deletes each branch whose every commit has landed: a host may refuse the session that landed
+# a task to delete its branch (method/task.md § Landing). Other repositories call this one
+# (docs/guide.md § Put a repository on the kit), so its steps name no branch of this one's.
+on:
+  push:
+    branches: [next]
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  landed:
+    runs-on: ubuntu-latest
+    env:
+      ONTO: ${{ github.ref_name }}
+      DEFAULT: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every branch and all its history: a shallow clone cannot tell what has landed.
+          fetch-depth: 0
+
+      - name: Delete each branch whose every commit is on the one pushed
+        run: |
+          # Only a name with a slash, as a task's has: `main` or `staging` holds nothing of its own.
+          landed=$(git for-each-ref --merged "refs/remotes/origin/$ONTO" \
+            --format='%(refname:lstrip=3) %(objectname)' 'refs/remotes/origin/*/**')
+          while read -r branch at; do
+            case $branch in '' | "$ONTO" | "$DEFAULT") continue ;; esac
+            # Leased on the commit read, and never a red run: a landing's CI read waits on this one.
+            if said=$(git push --force-with-lease="refs/heads/$branch:$at" \
+              origin ":refs/heads/$branch" 2>&1); then
+              echo "$branch: deleted, it was at $at"
+            else
+              echo "::warning::$branch: left, its deletion refused: ${said//$'\n'/; }"
+            fi
+          done <<< "$landed"

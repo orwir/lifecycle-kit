@@ -290,7 +290,8 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("doctor", help="what this repository needs before its next task")
     summary = (
         "put issues' cards in a board column in the order given, at its top or after "
-        "--after's card (Todo only on the maintainer's triage call); setup creates a board "
+        "--after's card (Todo only on the maintainer's triage call), or, where the host "
+        "refuses GraphQL, set the issues' status alone, with no place; setup creates a board "
         "or fixes one in place"
     )
     p = sub.add_parser(

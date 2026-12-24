@@ -22,6 +22,12 @@ a card to follow that sits outside the column, writes nothing. A write that fail
 partway is not rolled back: each sets a value or a place, so a run again with the
 same arguments makes the same order.
 
+A host may refuse GraphQL, as a cloud session's does, and every call above goes by it. A
+move there sets the issue's status by REST instead, and the sync moves the card. Nothing
+there places a card, adds a missing one or brings an archived one back, so ``--after`` is
+refused. Done is not written on a closed issue, since it could turn one closed as not
+planned into completed.
+
 Setup writes the Status options in one call that replaces the whole list: an option sent
 without its id is a new option, and every card that held the old one loses its Status, which
 also empties each built-in workflow that set it. So every existing option goes back with its
@@ -67,6 +73,8 @@ OPEN = STATUSES[:-1]
 UNDONE = ("NOT_PLANNED", "DUPLICATE")
 #: The project setting that keeps issue and card in step, which no API reads or turns on.
 SYNC = "Sync with issue status"
+#: What a host that refuses GraphQL answers, in the message gh repeats.
+NO_GRAPHQL = "GraphQL is not available"
 #: The built-in workflows a board keeps on, each with the value or filter it holds.
 WORKFLOWS = (
     ("Item closed", "Status: Done"),
@@ -191,6 +199,52 @@ def _card(issue: int, column: str, project_id: str) -> str:
     raise BoardError(f"--after {issue}: #{issue} has no card on the board")
 
 
+def _by_status(
+    issues: Sequence[int], column: str, after: int | None, report: Callable[[str], None]
+) -> list[str]:
+    """``column`` as each issue's status, by REST: the move where the host refuses GraphQL.
+    No item id comes back, since only GraphQL reads a card."""
+    if after is not None:
+        raise BoardError(
+            f"--after {after}: this host refuses GraphQL, which alone places a card; "
+            "nothing changed"
+        )
+
+    def call(issue: int, *args: str) -> dict:
+        return json.loads(gh("api", f"repos/{{owner}}/{{repo}}/issues/{issue}", *args))
+
+    try:
+        closed = {issue: call(issue)["state"] == "closed" for issue in issues}
+    except BoardError as error:
+        raise BoardError(f"reading the issues: {error}; nothing changed") from error
+    status = column.capitalize()  # GitHub's own spelling: "In progress"
+    for issue in issues:
+        if column == "Done" and closed[issue]:
+            report(
+                f"#{issue}: closed already, no status written; its card is in Done where the "
+                "board's Item closed workflow was on at the close"
+            )
+            continue
+        try:
+            got = (call(issue, "-X", "PATCH", "-f", f"status={status}").get("status") or {}).get(
+                "name"
+            )
+        except BoardError as error:
+            raise BoardError(
+                f"moving #{issue} to {column}: {error}; the issues before it are set"
+            ) from error
+        if _key(got) != _key(status):
+            raise BoardError(
+                f"moving #{issue} to {column}: GitHub left its status at {got or 'none'}; "
+                "the issues before it are set"
+            )
+        report(
+            f'#{issue}: status {status}; a card the board shows follows where its "{SYNC}" '
+            "is on, its place in the column not set"
+        )
+    return []
+
+
 def move(
     issues: Sequence[int],
     column: str,
@@ -202,9 +256,15 @@ def move(
     """Put ``issues`` in ``column`` in their order, at its top or after ``after``'s card.
 
     Each card is added to the board if needed and reported once placed; the item ids.
+    Where the host refuses GraphQL, each issue takes the column as its status instead.
     """
     board = ("--owner", owner, "--format", "json")
-    urls = [_url(issue) for issue in issues]
+    try:
+        urls = [_url(issue) for issue in issues]
+    except BoardError as error:
+        if NO_GRAPHQL not in str(error):
+            raise
+        return _by_status(issues, column, after, report)
     project_id = json.loads(gh("project", "view", str(number), *board))["id"]
     fields = json.loads(gh("project", "field-list", str(number), *board))["fields"]
     field_id, option_id = option(fields, column)

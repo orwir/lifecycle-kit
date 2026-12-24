@@ -1,6 +1,7 @@
-"""The kit's own release workflow moves `main`, which only goes forward and which every
-repository on the kit updates from: its scripts, run on a scratch origin, ship the reviewed
-commit and nothing else."""
+"""The kit's workflows that write to a repository, their scripts run on a scratch origin.
+`release.yml` moves `main`, which only goes forward and which every repository on the kit
+updates from: it ships the reviewed commit and nothing else. `branches.yml` deletes branches:
+only those whose every commit has landed."""
 
 import json
 import os
@@ -13,14 +14,13 @@ from pathlib import Path
 import pytest
 from conftest import git
 
-WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "release.yml"
+WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
 
 
-def scripts():
-    """Each step's `run` block, in order."""
-    blocks = re.findall(
-        r"^ +run: \|\n((?: {10}.*\n|\n)+)", WORKFLOW.read_text(encoding="utf-8"), re.M
-    )
+def scripts(workflow):
+    """Each of its steps' `run` block, in order."""
+    text = (WORKFLOWS / workflow).read_text(encoding="utf-8")
+    blocks = re.findall(r"^ +run: \|\n((?: {10}.*\n|\n)+)", text, re.M)
     return [textwrap.dedent(block) for block in blocks]
 
 
@@ -58,7 +58,7 @@ def test_only_the_reviewed_commit_moves_main_and_makes_its_tag(clone_of, tmp_pat
 
     def ship(commit):
         """The job on ``commit``: whether every step passed, and origin's `main` and tags."""
-        steps = scripts()
+        steps = scripts("release.yml")
         assert len(steps) == 2
         passed = all(
             subprocess.run(
@@ -86,3 +86,39 @@ def test_only_the_reviewed_commit_moves_main_and_makes_its_tag(clone_of, tmp_pat
     assert ship(reviewed) == (True, after)
     assert ship(reviewed) == (True, after)
     assert ship(behind) == (False, after)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the workflow runs on Linux, by its own bash")
+def test_only_a_branch_whose_every_commit_landed_is_deleted(clone_of, tmp_path):
+    clone = clone_of()
+    tree = clone.primary
+
+    def branch(name, commits=0):
+        git(tree, "switch", "-q", "-C", name, "origin/next")
+        for n in range(commits):
+            git(tree, "commit", "-q", "--allow-empty", "-m", f"{name} {n}")
+        git(tree, "push", "-q", "-f", "origin", name)
+
+    kept = ("feat/2-ahead", "staging", "trunk/default", "fix/3-moved")
+    for name in ("feat/1-landed", "fix/a/b", *kept):
+        branch(name, commits=name == "feat/2-ahead")
+    checkout = tmp_path / "checkout"
+    git(tmp_path, "clone", "-q", "-b", "next", str(clone.origin), str(checkout))
+    branch("fix/3-moved", commits=1)  # another session's checkpoint, since the run's read
+
+    def run(onto):
+        (step,) = scripts("branches.yml")
+        env = {**os.environ, "ONTO": onto, "DEFAULT": "trunk/default"}
+        done = subprocess.run(
+            ["bash", "-e", "-c", step], cwd=checkout, env=env, capture_output=True, text=True
+        )
+        listed = git(clone.origin, "for-each-ref", "--format=%(refname:short)", "refs/heads")
+        return done, set(listed.split())
+
+    before = {"next", "feat/1-landed", "fix/a/b", *kept}
+    unread, left = run("absent")
+    assert unread.returncode != 0 and before <= left
+    done, after = run("next")
+    assert done.returncode == 0, done.stderr
+    assert left - after == {"feat/1-landed", "fix/a/b"}
+    assert "::warning::fix/3-moved: left" in done.stdout

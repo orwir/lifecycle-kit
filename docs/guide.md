@@ -44,11 +44,24 @@ Agent instructions. Commit nothing: the maintainer reads the diff and gives the 
    Claude Code loads it on `/reload-plugins`: ask the maintainer to run it, and go on once `lifecycle where` answers. If it never answers, stop and report what it printed. A new session holds none of this: there the maintainer pastes the install prompt again, and the steps go on from the first one not done. In Antigravity the plugin ships enabled globally, so no per-repository settings file is needed: `.lifecycle.toml` alone gates `SessionStart`.
 4. **Write `.lifecycle.toml`** at the root, by *Settings* below, from what the repository says: its integration branch, a board its `CONTRIBUTING.md` or `AGENTS.md` names (`lifecycle board setup` fixes it in place, on the maintainer's go-ahead), the gate, which runs everything its CI runs on the tree (`method/project_kickstart.md` § Day-zero guardrails), never the hooks' subset, a release workflow in `.github/workflows/`, and a lens table for each surface a person or a language model reads, with the paths that hold it and the docs a lens reviewer reads it against. Leave out a table the repository has no use for, and ask the maintainer what the repository does not settle.
 5. **Name the kit in `AGENTS.md`:** one line saying the repository's tasks run by the lifecycle kit's `task.md`, in `method/` of the folder `lifecycle where` prints, with its clarify, review, complete and release skills; where the repository has no `AGENTS.md`, it starts with that line. Nothing else is copied: the kit reads its issue templates from `method/` where the repository has none, and the maintainer copies a template by hand where they want one.
-6. **Hand back** the diff, `.lifecycle.toml`, `AGENTS.md` and, in Claude Code, `.claude/settings.json`, with each setting step 4 could not read from the repository and what was asked for it.
+6. **Where its tasks run in cloud sessions,** whose host refuses to delete a branch, add `.github/workflows/branches.yml`. It calls the kit's own, at the last release, which deletes each branch with a `/` in its name once every commit on it has landed:
+
+   ```yaml
+   name: branches
+   on:
+     push:
+       branches: [main]  # the integration branch
+   permissions:
+     contents: write  # a called workflow has no more than its caller grants
+   jobs:
+     landed:
+       uses: orwir/lifecycle-kit/.github/workflows/branches.yml@main
+   ```
+7. **Hand back** the diff, `.lifecycle.toml`, `AGENTS.md`, the workflow of step 6 where it was added and, in Claude Code, `.claude/settings.json`, with each setting step 4 could not read from the repository and what was asked for it.
 
 ## What a repository holds
 
-`.lifecycle.toml`, its hand-written settings (*Settings*), and the line in its `AGENTS.md` that names the kit. The guides are not copied in: every agent reads them from the installed kit, in `method/` of the folder `lifecycle where` prints, and links on GitHub point at the kit. A repository's own guides, such as `design_language.md`, keep their folder.
+`.lifecycle.toml`, its hand-written settings (*Settings*), the line in its `AGENTS.md` that names the kit and, where its tasks run in cloud sessions, the workflow that deletes landed branches. The guides are not copied in: every agent reads them from the installed kit, in `method/` of the folder `lifecycle where` prints, and links on GitHub point at the kit. A repository's own guides, such as `design_language.md`, keep their folder.
 
 ## Staying current
 
@@ -59,7 +72,7 @@ Where a clone has linked worktrees, a task that lands from one moves the integra
 The commands behind it, each with its `--help`:
 
 - `lifecycle doctor` says what a repository needs before its next task, opening with the installed release.
-- `lifecycle board` puts issues' cards in a board column; `lifecycle board setup` creates a board or fixes one in place.
+- `lifecycle board` puts issues' cards in a board column, by the issue's status where the host refuses GraphQL, as a cloud session's does, which sets no place in the column; `lifecycle board setup` creates a board or fixes one in place.
 - `lifecycle base` prints the commit a task's work is measured from.
 - `lifecycle lenses` names the reviewers a task's diff calls.
 - `lifecycle checkpoint` keeps a task's work as its branch's one commit, made the first time and amended after, and pushes it to `origin` leased, refusing on the integration and default branches, and where `origin`'s copy is at a commit the branch never held, another session's checkpoint; `-F <file>` gives it the landing's message.

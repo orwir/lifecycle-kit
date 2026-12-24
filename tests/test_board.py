@@ -311,6 +311,46 @@ def test_a_number_naming_no_issue_writes_nothing(monkeypatch):
     assert fake.writes() == []
 
 
+class RestGh:
+    """`gh` on a host that refuses GraphQL: issue 4 closed, 6 open and taking no status."""
+
+    def __init__(self):
+        self.written = []
+
+    def __call__(self, *args, stdin=None):
+        if args[0] != "api" or args[1] == "graphql":
+            raise board.BoardError("gh failed: HTTP 403: GitHub GraphQL is not available here")
+        number = int(args[1].removeprefix("repos/{owner}/{repo}/issues/"))
+        if number == 8:
+            raise board.BoardError("gh api failed: Not Found (HTTP 404)")
+        found = {"state": "closed" if number == 4 else "open", "status": {"name": "Backlog"}}
+        if args[2:]:
+            assert args[2:5] == ("-X", "PATCH", "-f")
+            self.written.append((number, args[5]))
+            if number != 6:
+                found["status"] = {"name": args[5].removeprefix("status=")}
+        return json.dumps(found)
+
+
+def test_where_graphql_is_refused_a_move_sets_the_issues_status(monkeypatch):
+    """No card moved from a cloud session. A status left unset is silent, and Done written on an
+    issue closed as not planned would make it completed."""
+    fake = RestGh()
+    items, lines = run_move(monkeypatch, fake, [12, 7], "In Progress")
+    assert items == [] and [line.split(";")[0] for line in lines] == [
+        "#12: status In progress",
+        "#7: status In progress",
+    ]
+    assert fake.written == [(12, "status=In progress"), (7, "status=In progress")]
+    fake.written.clear()
+    run_move(monkeypatch, fake, [4], "Done")
+    with pytest.raises(board.BoardError, match="Not Found"):
+        run_move(monkeypatch, fake, [12, 8, 9], "Todo")
+    assert fake.written == []
+    with pytest.raises(board.BoardError, match="moving #6 to Todo: GitHub left its status at"):
+        run_move(monkeypatch, fake, [6], "Todo")
+
+
 def test_a_board_with_no_such_column_writes_nothing(monkeypatch):
     fake = MoveGh(options=[choice("b", "Backlog"), choice("d", "Done")])
     with pytest.raises(board.BoardError, match="no 'Todo' option"):
