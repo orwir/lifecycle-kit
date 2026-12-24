@@ -2,7 +2,7 @@
 
 You are working in `orwir/lifecycle-kit`: the maintainer's project lifecycle — the method in `method/`, the `lifecycle` command in `tools/`, and the skills, reviewer and Claude Code and Antigravity adapters over them ([docs/guide.md](docs/guide.md#how-the-kit-is-built)). Every repository on the kit runs what lands here, so a change here is a change to all of them.
 
-**Hard gates:** never commit, push or tag without the maintainer's explicit go-ahead, except WIP commits pushed to the task's branch (`method/task.md` § The flow); never bypass hooks with `--no-verify`; never commit or print secrets.
+**Hard gates:** never commit, push or tag without the maintainer's explicit go-ahead, except WIP commits pushed to the task's branch (`method/task.md` § The flow); never ship a release, by a push or by starting its workflow, without that release's own "proceed"; never bypass hooks with `--no-verify`; never commit or print secrets.
 
 ## Commands
 
@@ -35,7 +35,7 @@ A kit issue runs the task every repository on the kit runs (`method/task.md`), b
 
 ## Branching and commits
 
-Work lands on `next` from the task's branch, and reaches `main` only by a release (§ Releases). GitHub's default branch stays `main`, which the marketplace serves; no branch is protected. One Conventional Commit per task (`feat:`, `fix:`, `docs:`, `refactor:`), its subject imperative and under 72 characters, its body as `method/task.md` § Landing says; a release's commit is `chore(release): v<version>`.
+Work lands on `next` from the task's branch, and reaches `main` only by a release (§ Releases). GitHub's default branch stays `main`, which the marketplace serves; by GitHub's rulesets `main` only goes forward and a `v*` tag never moves. One Conventional Commit per task (`feat:`, `fix:`, `docs:`, `refactor:`), its subject imperative and under 72 characters, its body as `method/task.md` § Landing says; a release's commit is `chore(release): v<version>`.
 
 ## Change → docs
 
@@ -68,7 +68,7 @@ The kit's release section, which the release skill (`skills/release/SKILL.md`) r
 - **The release branch** is `next`, brought onto its remote head by `git fetch origin` and `git rebase origin/next` (§ Task workflow), or, for a fix that must ship without what `next` holds, a `hotfix/<name>` branch cut from the last release's tag, wherever these lines name `next`.
 - **The version** lives in `.claude-plugin/plugin.json` and `.antigravity-plugin/plugin.json`, picked by the list above over what landed since the last tag (`git log v<last>..origin/next`).
 - **The release commit** renames `## Unreleased` to `## [<version>] — <date>`, dated the day of the commit, in `CHANGELOG.md` and, where it holds one, `UPGRADING.md`; those files and both `plugin.json` files are committed by name as `chore(release): v<version>` and pushed with `git push origin HEAD:next`, which ships nothing.
-- **Checks:** none beyond the gate and CI.
-- **Ship the reviewed commit,** not `next`'s head, so whatever landed since waits for the next release: `git tag v<version> <sha>`, then `git push --atomic origin <sha>:refs/heads/main v<version>`. `main` only fast-forwards; a push refused because `main` holds a commit `next` lacks ships nothing, its tag included: delete the local tag (`git tag -d v<version>`), which every worktree shares, and stop for the maintainer.
-- **Verify:** the atomic push succeeded, `main` and the tag both at the shipped commit.
+- **Checks:** none beyond the gate and CI. Until `main` holds `.github/workflows/release.yml`, the stop names the terminal push below as the maintainer's step in place of `lifecycle release`: GitHub starts by hand only a workflow its default branch holds.
+- **Ship the reviewed commit,** not `next`'s head, so whatever landed since waits for the next release: `lifecycle release <sha>`, or, with no session at hand, the form of the same workflow on GitHub (Actions, release, Run workflow), given the full SHA. In one push it fast-forwards `main` to the commit and makes its tag, or it fails with neither moved; a refusal because `main` holds a commit `next` lacks stops for the maintainer. Where the workflow cannot run, the maintainer makes its push from a terminal: `git push --atomic origin <sha>:refs/heads/main <sha>:refs/tags/v<version>`.
+- **Verify:** after `git fetch --tags origin`, `origin/main` and the tag are both at the shipped commit.
 - **A hotfix branch** is merged into `next` once it ships, by the skill.

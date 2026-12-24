@@ -9,6 +9,10 @@ integration = "next"
 owner = "orwir"
 number = 17
 
+[release]
+# Fast-forwards main to the reviewed commit and tags it (AGENTS.md § Releasing).
+workflow = "release.yml"
+
 [gate]
 # Everything CI runs, save its check off Windows that the scripts keep their executable bit.
 # The pre-push hook runs only the two ruff checks: the skills run this gate on the tree

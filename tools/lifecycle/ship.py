@@ -1,12 +1,11 @@
 """Ship a reviewed commit: dispatch the release workflow on it and watch the run to its end.
 
-The workflow is the repository's own (``[release] workflow``), built on the kickstart's
-recipe. Before it builds, it refuses a ref other than the integration branch or a hotfix
-branch, a head other than the commit the review read, and a version released already, each
-in a step named in ``REFUSALS``; then it builds, ships and tags. A tag pushed from a checkout
-ships nothing, so this dispatch is the one way a release starts. Once GitHub has taken the
-dispatch, an outcome this command did not see is reported as in flight, never as failed: the
-run may still ship.
+The workflow is the repository's own (``[release] workflow``). One built on the kickstart's
+recipe refuses, before it builds, a ref other than the integration branch or a hotfix branch,
+a head other than the commit the review read, and a version released already, each in a step
+named in ``REFUSALS``; then it builds, ships and tags. Any other step that fails is reported
+by its own name. Once GitHub has taken the dispatch, an outcome this command did not see is
+reported as in flight, never as failed: the run may still ship.
 """
 
 from __future__ import annotations

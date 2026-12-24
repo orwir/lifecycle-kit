@@ -1,0 +1,44 @@
+name: release
+
+# Ships the commit the release review read: main fast-forwards to it and its tag is made, in
+# one push (AGENTS.md § Releasing). `lifecycle release` starts it, or its form on GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit the release review read, as its full SHA
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    env:
+      COMMIT: ${{ inputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # All of it: a shallow clone cannot tell a fast-forward, nor what a branch holds.
+          fetch-depth: 0
+
+      - name: Refuse anything but the full SHA of a release commit on next or a hotfix branch
+        run: |
+          if ! [[ $COMMIT =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::not a commit's full SHA: $COMMIT"; exit 1
+          fi
+          on=$(git branch -r --contains "$COMMIT" --list origin/next 'origin/hotfix/*')
+          if [ -z "$on" ]; then
+            echo "::error::$COMMIT is on neither next nor a hotfix branch"; exit 1
+          fi
+          # A release commit names this heading's version; a task landed since brings it back.
+          changelog=$(git show "$COMMIT:CHANGELOG.md")
+          if grep -q '^## Unreleased' <<< "$changelog"; then
+            echo "::error::$COMMIT is not a release commit: its changelog holds unreleased lines"; exit 1
+          fi
+
+      - name: Move main to the commit and tag it
+        run: |
+          version=$(git show "$COMMIT:.claude-plugin/plugin.json" | jq -er .version)
+          git push --atomic origin "$COMMIT:refs/heads/main" "$COMMIT:refs/tags/v$version"
