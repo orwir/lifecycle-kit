@@ -14,8 +14,7 @@ number = 17
 workflow = "release.yml"
 
 [gate]
-# Everything CI runs, save its check off Windows that the scripts keep their executable bit
-# and CodeQL's scan, which GitHub runs and reads.
+# Everything CI runs, save CodeQL's scan, whose alerts GitHub holds.
 # The pre-push hook runs only the two ruff checks: the skills run this gate on the tree
 # before they land, and CI reads the landed commit.
 commands = [

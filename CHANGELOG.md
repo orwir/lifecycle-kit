@@ -8,6 +8,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 - A task keeps true what states the behaviour it changes: its plan has a box for each doc, ADR in force and comment the change makes false, found by searching for the names it touches, and both rounds ask for one missed; the work round also holds what a diff writes in them to the rules `AGENTS.md` sets, and an upgrade step corrects an ADR in force it makes false. A comment length budget leaves the AGENTS template for the codebase review that derives it, with its date, its sample and a check ([#126](https://github.com/orwir/lifecycle-kit/issues/126))
 - `lifecycle checkpoint` prints what a commit hook that let the commit through wrote, such as a secret scan saying it did not run, where it dropped it ([#72](https://github.com/orwir/lifecycle-kit/issues/72))
+- The kickstart names the checks that may run in one place alone, and what each states: in CI, what the gate cannot settle, such as a dependency audit or CodeQL; in a commit hook, the rebuild of a committed generated file, its file list held by a test to every input. The AGENTS template, the adoption steps and the codebase review follow it ([#127](https://github.com/orwir/lifecycle-kit/issues/127))
 
 ## [3.2.0] — 2026-12-24
 

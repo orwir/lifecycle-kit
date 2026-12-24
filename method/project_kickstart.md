@@ -13,7 +13,7 @@ Upstream of this playbook sits `idea_gauntlet.md` (beside it in the kit): the ga
 Three principles drive every decision below. When in doubt, return to these.
 
 1. **Single source of truth.** Every fact — version number, deployed SHA, release notes, tracked work, runtime config — lives in exactly one place. Other places *read* it; they never restate it. A version string duplicated across four files is three bugs waiting to happen.
-2. **Local mirrors CI.** Every check CI runs on the tree also runs locally before the push: the git hooks run the fast ones, and the gate, which the task workflow runs on the tree before it lands, runs all of them, the full suite among them; where people push to the integration branch by hand, the pre-push hook runs the suite too. CI's secret scan of commits has its local twin in the commit hook's scan of what is staged. "Passes on my machine" stops being a failure mode. If a check only runs in CI, contributors discover failures late and react by retrying, not fixing. CI still reads what no local run can, a clean checkout on a fresh resolve of the dependencies, so its run on each push is read too.
+2. **Local mirrors CI.** Every check CI runs on the tree also runs locally before the push, but for what only CI can settle (*Pre-commit: local == CI*): the git hooks run the fast ones, and the gate, which the task workflow runs on the tree before it lands, runs all of them, the full suite among them; where people push to the integration branch by hand, the pre-push hook runs the suite too. "Passes on my machine" stops being a failure mode. If a check only runs in CI, contributors discover failures late and react by retrying, not fixing. CI still reads what no local run can, a clean checkout on a fresh resolve of the dependencies, so its run on each push is read too.
 3. **Documentation layered by audience.** A user wants to install the thing. A contributor wants to change the thing. A future-you wants to remember *why*. Each audience gets its own file in its own place. Mixing them produces a README no one finishes reading.
 
 Everything else — branching, release process, CI layout, folder structure — is just these three principles applied to a specific problem.
@@ -58,11 +58,11 @@ project/
 
 ### Day-zero guardrails
 
-Before your first commit lands, wire up a local hook config and a gate that between them run the same checks as CI. The principle (covered in depth in *Pre-commit: local == CI* later in this doc) is that identical commands run at every layer — editor, local git hook, the gate, CI — so a check passing locally means it passes CI, short of what only a clean checkout shows. Two hook stages, distinct loops, and the gate:
+Before your first commit lands, wire up a local hook config and a gate that between them run the same checks as CI. The principle (covered in depth in *Pre-commit: local == CI* later in this doc) is that identical commands run at every layer — editor, local git hook, the gate, CI — so a check passing locally means it passes CI, short of what only CI can settle or a clean checkout shows. Two hook stages, distinct loops, and the gate:
 
 - **Commit-stage (fast loop, changed files only):** linter, formatter, trailing-whitespace / config-file (YAML / TOML / JSON) sanity checks, large-file guard, **secret scan** (e.g. gitleaks). Should add no perceivable latency to `git commit`.
 - **Push-stage (fast, full tree):** linter and formatter re-run on the **entire source tree** (not just changed files), and the type checker if the project uses one. Where people push to the integration branch by hand, outside the kit's skills, it runs the gate's suite and floor too, so no hand push goes out unread.
-- **The gate (CI parity, full tree):** everything CI runs on the tree — the push stage's checks, the **full test suite**, and, where the testing profile keeps a coverage floor (*Record a testing profile*), the **same threshold CI enforces** — as the commands `AGENTS.md` and `.lifecycle.toml` name as the gate. CI's secret scan of commits (*CI/CD recipe*) stays CI's: the gate reads the tree, not its commits, and the commit stage scans what is staged. The task workflow runs it before the work round, and again before it lands wherever an edit followed that run, so where the kit's skills land the work, the suite runs there and in CI, not a second time in the hook on the tree the gate just read. If the gate skips that threshold, the floor isn't actually enforced — CI catches it minutes later, after the push has already landed.
+- **The gate (CI parity, full tree):** everything CI runs on the tree — the push stage's checks, the **full test suite**, and, where the testing profile keeps a coverage floor (*Record a testing profile*), the **same threshold CI enforces** — as the commands `AGENTS.md` and `.lifecycle.toml` name as the gate. What the gate cannot settle stays CI's (*Pre-commit: local == CI*). The task workflow runs the gate before the work round, and again before it lands wherever an edit followed that run, so where the kit's skills land the work, the suite runs there and in CI, not a second time in the hook on the tree the gate just read. If the gate skips that threshold, the floor isn't actually enforced — CI catches it minutes later, after the push has already landed.
 
 The exact tools depend on language (lint/format/test-runner names differ across Python, Go, Rust, TypeScript, Swift, etc.), but the *category list above* is constant. Get all of it in place before the first feature commit — retrofitting hooks after dozens of commits means a noisy "fix everything" pass, which discourages the cleanup that's the whole point.
 
@@ -235,7 +235,7 @@ concurrency:         # by ref: a push's run and a PR's run never cancel each oth
   cancel-in-progress: true
 ```
 
-Jobs: install deps, lint, format check, type check (if applicable), tests with any coverage floor the testing profile keeps, and a secret scan where the repository runs one in CI. Nothing else belongs here.
+Jobs: install deps, lint, format check, type check (if applicable), tests with any coverage floor the testing profile keeps, and, where the repository runs one, a check the gate cannot settle (*Pre-commit: local == CI*), such as a secret scan of commits or a dependency audit. Nothing else belongs here.
 
 A secret scan in CI reads commits — the push's, the pull request's, or all history — never the commit hook's scan of the staged diff run through the hook manager, which finds nothing staged in a CI checkout. A scan of the push's commits may leave unread those of a push whose run a later push cancelled: only a full-history scan is sure to read them, the release's (*Release process*) or the code review's.
 
@@ -350,13 +350,17 @@ A deploy that silently half-landed is worse than a deploy that obviously failed.
 
 ### 3. `codeql.yml` — security scanning (public repos only)
 
-CodeQL catches the "I accidentally introduced a SQL injection" class of bugs without you thinking about it. It's free for public repos; on private repos it requires the paid GitHub Code Security add-on (the former GHAS), sold only on organization Team/Enterprise plans. **On private personal repos it's not available** — the workflow will run but SARIF upload fails. Skip this file on private personal projects; add it the day the repo goes public or moves to an org with Code Security.
+CodeQL catches the "I accidentally introduced a SQL injection" class of bugs without you thinking about it. It's free for public repos; on private repos it requires the paid GitHub Code Security add-on (the former GHAS), sold only on organization Team/Enterprise plans. **On private personal repos it's not available** — the workflow will run but SARIF upload fails. Skip this file on private personal projects; add it the day the repo goes public or moves to an org with Code Security. It runs in CI alone, so the comment over `[gate] commands` names it (*Pre-commit: local == CI*).
 
 ---
 
 ## Pre-commit: local == CI
 
-Pre-commit hooks are wasted potential if they run different commands than CI. Make them identical: each check the hooks share with CI runs CI's own command, and the gate runs everything CI runs on the tree. The commit stage's hygiene checks (whitespace, config files, large files) and its scan of the staged diff are its own, outside that rule, and CI's scan of commits (*CI/CD recipe*) is CI's, outside the gate.
+Pre-commit hooks are wasted potential if they run different commands than CI. Make them identical: each check the hooks share with CI runs CI's own command, and the gate runs everything CI runs on the tree. Three kinds of check run in one place alone, and no other:
+
+- **The commit stage's own:** hygiene, such as whitespace, config files and large files, and the scan of the staged diff.
+- **In CI alone, what the gate cannot settle:** a check whose answer lies outside the tree, or with a service only CI reaches. CI's scan of commits (*CI/CD recipe*) is always one. Any other is named, with its reason, in the comment over `[gate] commands`: a dependency audit, which reads today's advisories, or CodeQL, whose alerts GitHub holds.
+- **In a commit hook alone, the rebuild of a generated file the repository commits,** where the build needs a toolchain neither the gate nor CI has otherwise. A comment beside the hook says that nothing else checks the file, and a test the gate runs holds the hook's file list to every input the build reads: in one repository the hook watched one input of several, and 31 of the 76 commits that skipped the rebuild landed a stale stylesheet.
 
 Two stages:
 

@@ -3,6 +3,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from conftest import git
 
 ROOT = Path(__file__).resolve().parents[1]
 METHOD = ROOT / "method"
@@ -199,3 +200,12 @@ def test_the_kits_gate_runs_what_ci_runs_and_its_push_hook_runs_no_suite():
         assert [command for command in gate if re.search(check, command)], check
     hook = read(ROOT / ".githooks" / "pre-push").splitlines()
     assert [line for line in hook if "pytest" in line and not line.startswith("#")] == []
+
+
+def test_the_scripts_run_by_path_are_committed_executable():
+    """Off Windows git skips a hook with no executable bit, and the command does not start.
+    Git's index holds the bit, so this reads the same on Windows, where a file has none."""
+    listed = git(ROOT, "ls-files", "-s", "bin/lifecycle", ".githooks").splitlines()
+    modes = {line.split("\t")[1]: line.split()[0] for line in listed}
+    assert {"bin/lifecycle", ".githooks/pre-commit", ".githooks/pre-push"} <= modes.keys()
+    assert [path for path, mode in modes.items() if mode != "100755"] == []
