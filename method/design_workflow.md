@@ -84,31 +84,34 @@ drawing beside them.
   real metrics, chrome the OS won't allow, copy too long for its space in the real font — is
   settled by the approved drawing, a strong draft (step 4), so the work goes on and the maintainer judges it at the hand-back beside the
   closed drawing; one that changes scope or behaviour stops for the maintainer first.
-- Close runs before the work round, so its re-stamp is in the diff the reviewers read and in
-  what the gate checks; the hand-back's *You see* links the closed design file.
+- Close runs before the work round; the hand-back's *You see* links the closed design file.
 - A change to what a drawn screen shows, a line of copy included, has a plan: its look is a
   decision, never one obvious change with nothing to decide.
 
 The loop:
 
-1. **Prepare.** Settle what the drawing must respect before anything is drawn: the *fixed*
-   functional constraints (fidelity guarantees, platform conventions, the accessibility floor,
-   the stack it must build in), the *open* axes, the shipped tokens and primitives, and what's
-   out of scope. Search the tracker: a gap already filed, even one whose issue rejected the fix
-   the drawing would propose, is a question for the maintainer, not a new ticket. Where the
-   stack's ability is in doubt — a custom title bar, a control the toolkit lacks — prototype
-   the mechanism first, so the round never draws what can't be built.
-2. **Draw.** Re-read the design file first: the maintainer may have edited it by hand. Draw the
-   target look *and* every state the work needs at real scale — first run, errors, the longest
-   locale, both themes — plus the foundations behind it (a states/components gallery), from the
-   shipped tokens rather than adjectives. What the round adds waits on a page of its own until
-   the close, and a note says only what the drawing can't (both below); the case for the design
+1. **Prepare.** Re-read the design file, which the maintainer may have edited by hand, and hold
+   it against the screen as the tree the task starts from draws it. What a commit since the
+   last close moved is brought into the file, or the round draws back what that commit fixed;
+   any other difference is asked about, never overwritten. Then settle what the drawing must
+   respect before anything is drawn: the *fixed* functional constraints (fidelity guarantees,
+   platform conventions, the accessibility floor, the stack it must build in), the *open* axes,
+   the shipped tokens and primitives, and what's out of scope. Search the tracker: a gap
+   already filed, even one whose issue rejected the fix the drawing would propose, is a
+   question for the maintainer, not a new ticket. Where the stack's ability is in doubt — a
+   custom title bar, a control the toolkit lacks — prototype the mechanism first, so the round
+   never draws what can't be built.
+2. **Draw.** Before a redraw, re-read the file: the maintainer edits it too. Draw the target
+   look *and* every state the work needs at real scale — first run, errors, the longest locale,
+   both themes — plus the foundations behind it (a states/components gallery), from the shipped
+   tokens rather than adjectives. What the round adds waits on a page of its own until the
+   close, and a note says only what the drawing can't (both below); the case for the design
    goes to the maintainer with the review (step 3), not onto the canvas. Competing variants sit
    side by side, or behind a toggle set apart from the state parameters (below), until the
-   maintainer picks: a variant among the states
-   passes for one. A prototype simulates only what is judged by feel — a timer, a sync, a
-   drag — and reaches every other state through a toggle that draws it: a prototype that
-   re-implements the app's logic has to be ported again at every close.
+   maintainer picks: a variant among the states passes for one. A prototype simulates only what
+   is judged by feel — a timer, a sync, a drag — and reaches every other state through a toggle
+   that draws it: a prototype that re-implements the app's logic has to be ported again at
+   every close.
 3. **Review.** End the round with a short summary for the maintainer: what changed on the
    canvas, and each open decision as a question with a recommended answer. The maintainer
    judges by eye on the canvas, corrects, and approves the drawing; nothing is built before it.
@@ -128,26 +131,25 @@ The loop:
 5. **Codify.** Fold the surviving deltas (a new token, a new pattern) back into
    `design_language.md` so the next screen inherits them — never let a screen carry private
    styling the reference doesn't know about. That codification is what keeps moment 2 from
-   silently re-opening the drift moment 1 closed. **Record the pairing too** — one row per
+   silently re-opening the drift moment 1 closed. **Record the screen too** — one row per
    shipped screen naming the design file that draws it and the source files that decide what
    it draws. Two checks over that table are worth a test: every shipped screen has a row, so
    a screen cannot ship undrawn, and no two rows claim the same screen.
-6. **Close.** Before the change is judged, bring the design file to the code the change will ship:
-   redraw each delta from the ledger, collapse each decided fork to its line in the notes,
-   move what the round added to its surface's page, fold in or delete every other file the
-   round made (a spec for work still open stays until it ships), cut the notes back to what a
-   note holds, and say so in one line. The maintainer then reads the drawing and the code
-   together, and the close lands with the change. A prototype takes only the deltas it
-   simulates; logic with no look or feel of its own stays in the code. The design file claims
-   to be the current screen, so a delta left out is drift on the day it ships, and the next
-   round on the screen starts from it.
+6. **Close.** Before the change is judged, bring the design file to the code the change will
+   ship, the ledger only a guide to it: redraw each delta, collapse each decided fork to its
+   line in the notes, move what the round added to its surface's page, fold in or delete every
+   other file the round made (a spec for work still open stays until it ships), cut the notes
+   back to what a note holds, and say so in one line. The maintainer then reads the drawing and
+   the code together, and the close lands with the change; a correction to what the screen
+   shows re-opens it first. A prototype takes only the deltas it simulates; logic with no look
+   or feel of its own stays in the code. The design file claims to be the current screen, so a
+   delta left out is drift on the day it ships, and the next round on the screen starts from
+   it.
 
-A change that moves a screen's code without changing what it shows draws nothing: its plan
-says so, and its close only re-stamps the pairing.
+A change that moves a screen's code without changing what it shows draws nothing.
 
 **One round per screen, from its first redraw to its close.** A round puts the design file
-ahead of the code until the change ships and closes, and the pairing's stamp hashes only the
-code, so nothing on the codebase side sees that. Three rules keep the window honest:
+ahead of the code until the change ships and closes. Two rules keep the window honest:
 
 - No second round on the screen while one is open: a close made mid-round would vouch for a
   design file that also draws unshipped changes.
@@ -155,19 +157,6 @@ code, so nothing on the codebase side sees that. Three rules keep the window hon
   reverted on the canvas to the design file as it stood before the round. So is a design file
   closed by a change that then does not ship: its pre-close version comes back from the
   canvas's history.
-- A re-stamp the screen's code needs meanwhile, from a change that leaves its look alone, goes
-  ahead: it vouches only for the screen's own file, and the round's additions wait on their page
-  until its close.
-
-**Close before the change is judged, and let the gate hold it.** The maintainer approved the
-drawing before the build, and judges the code and the closed design file together, so the
-file is drawn from the code the change will ship, with the ledger only a guide to it. A
-correction to what the screen shows re-opens the close before the change lands, whether or not
-it moves the code the pairing hashes: copy kept in a catalog moves no stamp. A check the
-repository puts in its gate (`[gate] commands`) and its CI names each pairing whose code the
-change moved since its stamp. The
-same close re-stamps a screen whose code moved without changing what it shows — nothing to
-redraw — so no stale pairing waits for a release.
 
 **One surface, one design file.** The second check above is the rule made mechanical, and it
 is worth the machinery because the alternative is seductive. When a change touches one region
@@ -199,7 +188,7 @@ state the screen is in: who reads it, what the data holds, what was just done. T
 
 - **Backdrop:** one neutral tone behind every frame, outside both themes, as a photo editor's
   pasteboard is mid-grey, so the frame's edge shows in light and dark alike.
-- **Head:** the screen's name and its route, nothing more; the pairing keeps its sources.
+- **Head:** the screen's name and its route, nothing more; its row (step 5) keeps its sources.
 - **View bar:** the view parameters, the same ones in the same order and words on every file,
   pinned while the file scrolls. A surface with one locale says it has one.
 - **Frame:** the screen at the chosen viewport, full height, in its real chrome. It never
@@ -228,18 +217,6 @@ supply only its values: a control bar each file builds for itself grows its own 
 same control. A canvas of static frames keeps the same split, with the view parameters as its
 columns or variable modes and the state parameters as its rows.
 
-**A pairing with a stamp tells you when it went stale.** Hash each row's sources into the row
-when its design file closes; a script that recomputes the hash then names the design files
-that have fallen behind the code, and the reading is free and repeatable. Stamp a row only when
-its own design file closes, never in bulk, and only if its sources haven't moved since the
-close was drawn: a bulk stamp marks screens nobody closed as current. A design file that draws
-several screens closes for all of them at once. Without a stamp, drift is discovered by audit —
-which is to say, long after the cheapest moment to fix it. The gate checks the pairings each
-change moved, and the release the whole table. The change that moved a screen closes it, which
-is a bare re-stamp when the look did not change, so the gate spends a redraw only where the
-design moved, and a pairing someone else left stale blocks a change only through code the
-two share.
-
 **What a note holds.** One notes card per surface, six to nine short fields, each something a
 reader of the drawing would otherwise get wrong:
 
@@ -261,9 +238,9 @@ review sees it go. A note may say more while its round is open; the close cuts i
 **Keep no log beside the design.** The canvas's versions, the commits and the issues already
 hold the history, so a record of rounds kept beside them — in a file on the canvas, in its
 notes, in the assistant's memory — is a copy that grows every round and is never read whole.
-Keep the current state only: each surface's pairing and stamp, and any round still open. An
-index of design files names each file and its surface in one line, never a summary of what a
-page draws or decides: a summary kept in two places drifts.
+Keep the current state only: each surface's row, and any round still open. An index of design
+files names each file and its surface in one line, never a summary of what a page draws or
+decides: a summary kept in two places drifts.
 
 **Where this comes from.** Figma's own guidance files work by product surface, keeps longer
 documentation outside the design file, splits a file heading toward hundreds of frames per

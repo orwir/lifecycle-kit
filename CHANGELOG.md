@@ -4,6 +4,10 @@ What each kit release changed, newest first: one line per task, linking its issu
 
 ---
 
+## Unreleased
+
+- What no longer earned its place leaves the method: `design_workflow.md` keeps no stamp on a drawn screen and no gate over one, and a round starts by holding the design file against the screen instead ([#44](https://github.com/orwir/lifecycle-kit/issues/44), [#76](https://github.com/orwir/lifecycle-kit/issues/76)); no coverage floor is the default for a new repository ([#88](https://github.com/orwir/lifecycle-kit/issues/88)); the AGENTS template asks a guard to catch a landing command by name and path, no longer in any case ([#102](https://github.com/orwir/lifecycle-kit/issues/102)); and `UPGRADING.md` links the steps from before 1.0 instead of holding them
+
 ## [3.1.0] — 2026-12-24
 
 - What the 2026-12 codebase review found: `lifecycle checkpoint` never commits on `origin`'s default branch, though the clone does not know it; `lifecycle land` lands no commit still named `wip: checkpoint`, makes no integration branch the clone does not know, keeps a task's branch on `origin` that holds anything not landed, and refuses with no remote; `lifecycle ci` reads `missing` where a push ran fewer workflows than it starts, and finds a run GitHub's search does not list yet; an integration branch, a board owner or a release workflow that is not text is an error; a missing `git` or `gh` gets one line; the kickstart's recipe names the action majors that run on Node 24; `lifecycle doctor --json` and the rename of a board's Ready column are gone ([#134](https://github.com/orwir/lifecycle-kit/issues/134), [#101](https://github.com/orwir/lifecycle-kit/issues/101), [#114](https://github.com/orwir/lifecycle-kit/issues/114))

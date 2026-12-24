@@ -204,7 +204,7 @@ breached.
   component inventory, the state contract, the canonical pattern per job, and the responsive
   rules. Update the theme/config file to match.
 - **Self-enforcing rules, one assertion each:** a lint banning raw values outside the token file
-  `[web]`; a snapshot of the token set; the component-reuse rule in `AGENTS.md`; and, where the project keeps a design file per screen, the screen-to-file pairing (`design_workflow.md` § *Round*). A doc is
+  `[web]`; a snapshot of the token set; the component-reuse rule in `AGENTS.md`; and, where the project keeps a design file per screen, the row per screen naming its file (`design_workflow.md` § *Round*). A doc is
   advisory; a lint holds the line — add it now that the system is worth enforcing.
 - **Checks on what renders:** an automated accessibility check over the primary screens, and
   screenshot comparison where the stack allows. A lint reads the source, not what ships.

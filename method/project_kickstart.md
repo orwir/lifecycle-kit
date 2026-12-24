@@ -80,7 +80,7 @@ The smell test: **can you add a second transport — another chat platform, a CL
 How a repository's tests are shaped is its own decision, recorded in an ADR before the first test and named in `AGENTS.md`'s *Tests and quality gates*. No one shape fits every repository, so the profile has three parts, each chosen:
 
 - **Coverage.** The check's shape, one of two:
-  - **None:** coverage reported for information, never a gate. It fits where the work round reads each change's tests against `task.md` § Simplicity first.
+  - **None,** the default: coverage reported for information, never a gate. The work round reads each change's tests against `task.md` § Simplicity first.
   - **A floor per module,** set near each module's measured coverage and re-derived at each review of the suite (`codebase_review.md` § 10.B), where a module's tests must not thin unseen.
 
   A deletion guard, kept while tests are deliberately cut so a module's tests cannot go wholesale unseen, is no shape: the cut's issue sets it and removes it when the cut ends, since work with an end stays in its issue (`task.md` § The plan).
@@ -92,8 +92,6 @@ How a repository's tests are shaped is its own decision, recorded in an ADR befo
 
   In one repository a mirror's suites each mocked the layers beside them, so nothing tested the joins between them, and two of an independent audit's defects sat at such joins. Each of its first journeys then failed on a defect planted at a join, yet none caught an export sent to a channel instead of privately, which only a focused test guarded: journeys first, not journeys only.
 - **Harness.** What a test may fake and what always runs real. The default fakes only external I/O, such as a third-party API, the network and the clock, and runs the database and the filesystem real, so a journey crosses every join the product does. On a desktop or CLI app, *Tests never touch the user's data* is part of it.
-
-Coverage has no default shape yet: the evidence so far favours no floor, with coverage reported for information only.
 
 ### Tests never touch the user's data
 
