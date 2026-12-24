@@ -10,6 +10,7 @@ What each kit release changed, newest first: one line per task, linking its issu
 - `lifecycle checkpoint` prints what a commit hook that let the commit through wrote, such as a secret scan saying it did not run, where it dropped it ([#72](https://github.com/orwir/lifecycle-kit/issues/72))
 - The kickstart names the checks that may run in one place alone, and what each states: in CI, what the gate cannot settle, such as a dependency audit or CodeQL; in a commit hook, the rebuild of a committed generated file, its file list held by a test to every input. The AGENTS template, the adoption steps and the codebase review follow it ([#127](https://github.com/orwir/lifecycle-kit/issues/127))
 - The kickstart's release recipe reads the version's notes before it builds, and stops where `CHANGELOG.md` has none under `## [X.Y.Z]`, the heading its changelog style now names: read last, missing notes would fail a release already live, leaving it no tag ([#49](https://github.com/orwir/lifecycle-kit/issues/49))
+- On Windows the kit starts `python`, `git` and `gh` from PATH alone, and names the one it does not find there
 
 ## [3.2.0] — 2026-12-24
 

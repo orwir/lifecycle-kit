@@ -34,6 +34,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import program
+
 #: The reflog subjects of a commit made on the branch, ``commit (amend)`` among them.
 MADE = ("commit", "cherry-pick:", "revert:", "am:")
 AMEND = "commit (amend):"
@@ -101,13 +103,7 @@ class Report:
 
 
 def _run(root: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        ["git", "-C", str(root), *args],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
+    return program.run("git", "-C", str(root), *args)
 
 
 def _git(root: Path, *args: str) -> str | None:

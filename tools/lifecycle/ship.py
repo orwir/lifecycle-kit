@@ -15,6 +15,8 @@ import re
 import subprocess
 import time
 
+from . import program
+
 #: The recipe's refusal steps, by the name each carries in the workflow.
 WRONG_REF = "Refuse a ref other than the integration or a hotfix branch"
 MOVED = "Refuse a head the review did not read"
@@ -44,15 +46,7 @@ _REFUSED = re.compile(r"HTTP 4\d\d")
 
 def gh(*args: str, stdin: str | None = None) -> str:
     try:
-        result = subprocess.run(
-            ["gh", *args],
-            input=stdin,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-            timeout=CALL_SECONDS,
-        )
+        result = program.run("gh", *args, stdin=stdin, timeout=CALL_SECONDS)
     except subprocess.TimeoutExpired as error:
         raise ReleaseError(f"gh {' '.join(args[:2])} gave no answer in {CALL_SECONDS} s") from error
     if result.returncode != 0:

@@ -2,4 +2,12 @@ line-length = 100
 target-version = "py311"
 
 [lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "TID251"]
+
+[lint.flake8-tidy-imports.banned-api]
+"subprocess.run".msg = "start it by lifecycle.program.run, which finds it on PATH alone"
+"subprocess.Popen".msg = "start it by lifecycle.program.run, which finds it on PATH alone"
+
+[lint.per-file-ignores]
+"tools/lifecycle/program.py" = ["TID251"]
+"tests/*" = ["TID251"]

@@ -11,8 +11,9 @@ branch only moves forward, never behind the commit a branch was cut from it at.
 
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
+
+from . import program
 
 
 class BaseError(Exception):
@@ -20,13 +21,7 @@ class BaseError(Exception):
 
 
 def _git(root: Path, *args: str) -> str | None:
-    result = subprocess.run(
-        ["git", "-C", str(root), *args],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
+    result = program.run("git", "-C", str(root), *args)
     return result.stdout.strip() if result.returncode == 0 else None
 
 

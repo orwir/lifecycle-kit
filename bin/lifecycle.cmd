@@ -1,5 +1,9 @@
 @echo off
 rem The kit's one command for cmd and PowerShell: runs tools/lifecycle with Python 3.11+.
+rem cmd looks for a bare name in the current folder before PATH, and that folder can be a
+rem checkout holding a python.bat of its own: this variable, by being set, stops it.
+setlocal
+set "NoDefaultCurrentDirectoryInExePath=1"
 where python >nul 2>&1
 if errorlevel 1 goto :try_py
 call python -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>&1

@@ -28,7 +28,7 @@ import subprocess
 from pathlib import Path
 from urllib.parse import quote
 
-from . import ship, tidy
+from . import program, ship, tidy
 
 #: Exit codes: merged, whatever the cleanup did; or not merged, the pull request as it was.
 MERGED, NOT_MERGED = 0, 1
@@ -41,14 +41,7 @@ class MergeError(Exception):
 
 def _git(root: Path, *args: str, timeout: float | None = None) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run(
-            ["git", "-C", str(root), *args],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-            timeout=timeout,
-        )
+        return program.run("git", "-C", str(root), *args, timeout=timeout)
     except subprocess.TimeoutExpired:
         return subprocess.CompletedProcess(
             args, 124, "", f"fatal: git {args[0]} gave no answer in {timeout} s"

@@ -13,6 +13,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import program
 from .config import Config
 
 BASE = "base"
@@ -31,13 +32,7 @@ class Called:
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        ["git", "-C", str(root), *args],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
+    return program.run("git", "-C", str(root), *args)
 
 
 def _touched(root: Path, base: str, spec: str) -> list[str]:

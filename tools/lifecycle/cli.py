@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -22,6 +21,7 @@ from . import (
     land,
     lenses,
     merge,
+    program,
     ship,
     tidy,
 )
@@ -113,11 +113,8 @@ def _board_setup(args: argparse.Namespace) -> int:
 
 def _commit(config: Config, name: str) -> str:
     """``name`` as the full SHA of a commit in this repository."""
-    resolved = subprocess.run(
-        ["git", "-C", str(config.root), "rev-parse", "--verify", f"{name}^{{commit}}"],
-        capture_output=True,
-        text=True,
-        check=False,
+    resolved = program.run(
+        "git", "-C", str(config.root), "rev-parse", "--verify", f"{name}^{{commit}}"
     )
     if resolved.returncode != 0:
         raise ConfigError(f"{name} is not a commit in this repository")
@@ -436,9 +433,5 @@ def main(argv: Sequence[str] | None = None) -> int:
         merge.MergeError,
         OSError,
     ) as error:
-        # Windows' own error for a program not found names none.
-        unnamed = isinstance(error, FileNotFoundError) and not error.filename
-        windows = getattr(error, "winerror", None) is not None
-        hint = ": `git` and `gh` must be on PATH" if unnamed and windows else ""
-        print(f"lifecycle: {error}{hint}", file=sys.stderr)
+        print(f"lifecycle: {error}", file=sys.stderr)
         return 1

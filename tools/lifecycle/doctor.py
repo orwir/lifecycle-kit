@@ -9,10 +9,9 @@ Every check is offline: nothing here asks the kit's remote.
 from __future__ import annotations
 
 import json
-import subprocess
 from dataclasses import dataclass
 
-from . import is_kit, kit_version
+from . import is_kit, kit_version, program
 from . import release as _release
 from . import tidy as _tidy
 from .config import Config
@@ -129,11 +128,5 @@ def check(config: Config, installed: str | None = None) -> list[Finding]:
 
 
 def _git(config: Config, *args: str) -> str | None:
-    result = subprocess.run(
-        ["git", "-C", str(config.root), *args],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
+    result = program.run("git", "-C", str(config.root), *args)
     return result.stdout if result.returncode == 0 else None
