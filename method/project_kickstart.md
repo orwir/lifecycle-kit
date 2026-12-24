@@ -129,12 +129,13 @@ Your CI reads from it. Your runtime `/health` endpoint reads from it. When you b
 
 ### CHANGELOG style: one claim per entry, user-visible only
 
-`CHANGELOG.md` is for humans scanning what changed between versions, not a commit log or a release-notes draft. Keep it scannable or it becomes noise nobody reads.
+`CHANGELOG.md` is for humans scanning what changed between versions, not a commit log. Keep it scannable or it becomes noise nobody reads.
 
 - **One claim per entry, at most 120 characters before the `(#N)`.** "One line" is a format rule and constrains nothing, so give it a number. A semicolon or dash welding a second claim means two entries sharing the issue ref, not a longer one — split, never trim until it fits. If it needs a paragraph, the paragraph belongs in the linked issue/PR, not the CHANGELOG.
 - **Derive the cap from your own history rather than adopting 120.** Measure entry length excluding the trailing `(#N)`, and split the corpus on whether an entry welds a second clause. In the project this was derived from, 80% of 686 shipped entries carried no `;` or dash and sat at a median of 104 characters; the welded fifth ran 30-45 longer, and every entry that read as "too long" was in it. The cap is a detector for the welding — set it just above where your single-claim population already lives.
 - **User/operator-visible only.** New command, new env var, changed default, observable behaviour, user-visible fix — yes. Internal refactors, renames, new log fields nobody consumes — no. The diff and the commit log already cover those.
 - **Reference the issue/PR** (`- Fix X (#42)`). Details, rationale, and migration prose live there.
+- **Head a version's section `## [X.Y.Z] — YYYY-MM-DD`.** The release workflow looks for `## [X.Y.Z]`, publishes what stands under it as the GitHub Release's notes, and ships nothing where it finds none (*CI/CD recipe*).
 - **Group under Added / Changed / Fixed / Removed once per version.** Collapse adjacent `### Changed` blocks — one per section per release.
 - **No rationale prose.** "In production this lands at…" and "we did this because…" belong in the commit message, PR description, or deployment guide.
 
@@ -241,7 +242,7 @@ A secret scan in CI reads commits — the push's, the pull request's, or all his
 
 ### 2. `release.yml` — run on a dispatch, on the reviewed commit
 
-Triggered by `workflow_dispatch` alone, with the commit the release review read as its input: no push, tag or merge ships anything. Before it builds, it refuses a ref other than `main` or a hotfix branch, a head other than the reviewed commit, and a version tagged already; then it reuses `ci.yml` via `workflow_call`, builds, ships, and creates the tag last, so a failed release leaves no tag. The refusal steps keep the names below: `lifecycle release` reads them to say why a release was refused. On a Windows runner each refusal step sets `shell: bash`: the default pwsh cannot run them, so they would fail on every run, and `lifecycle release` would read that as a moved branch. `ship` reads the live branch head and tags again before it builds: a re-run keeps its first dispatch's head and inputs, and re-running only the failed jobs skips `refuse`, so without that second read a re-run of an old failed run would deploy over a newer release. One release runs at a time, never cancelled: a second dispatch waits for the first, then meets its tag.
+Triggered by `workflow_dispatch` alone, with the commit the release review read as its input: no push, tag or merge ships anything. Before it builds, it refuses a ref other than `main` or a hotfix branch, a head other than the reviewed commit, and a version tagged already; then it reuses `ci.yml` via `workflow_call`, reads the version's notes, builds, ships, and creates the tag last, so a failed release leaves no tag, and one with no notes ships nothing. The refusal steps keep the names below: `lifecycle release` reads them to say why a release was refused. On a Windows runner the refusal, version, notes and publish steps each set `shell: bash`, since the default pwsh cannot run them: a refusal would fail on every run, and `lifecycle release` would read that as a moved branch. `ship` reads the live branch head and tags again before it builds: a re-run keeps its first dispatch's head and inputs, and re-running only the failed jobs skips `refuse`, so without that second read a re-run of an old failed run would deploy over a newer release. One release runs at a time, never cancelled: a second dispatch waits for the first, then meets its tag.
 
 ```
 name: Release
@@ -314,6 +315,12 @@ jobs:
           if [ "$found" -ne 2 ]; then
             echo "::error::v$VERSION is tagged already, or the tags could not be read"; exit 1
           fi
+      - name: Read the release notes
+        run: |   # before the build: found missing at the tag, the version would be live already
+          awk -v head="## [$VERSION]" 'index($0, head) == 1 {on = 1; next} on && /^## / {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no notes under ## [$VERSION]"; exit 1
+          fi
       - name: Login to registry
         uses: docker/login-action@v4
         with: { registry: ghcr.io, username: ${{ github.actor }}, password: ${{ secrets.GITHUB_TOKEN }} }
@@ -331,7 +338,7 @@ jobs:
       - name: Tag and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file <the version's CHANGELOG section>
+        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
 ```
 
 For an artifact released through GitHub Releases — a desktop installer under an auto-updater, a package a registry takes from the release — publishing is the ship: build, smoke-install from the build, then publish with the tag in one step, so a failed smoke check leaves nothing tagged or published.
